@@ -2,12 +2,14 @@ import { newGame, ACTIONS_PER_WEEK } from './engine/state.js';
 import { advanceWeek } from './engine/turn.js';
 import { resolveEvent } from './engine/events.js';
 import { pickVP } from './engine/convention.js';
+import { floorMove } from './engine/floor.js';
+import { rng } from './engine/rng.js';
 import { updatePolls } from './engine/polls.js';
 import { NEEDS_TARGET, planSlots } from './engine/actions.js';
 import { saveGame, loadGame, clearSave } from './engine/save.js';
 import { renderSetup, defaultSetup } from './ui/setup.js';
 import { renderGame } from './ui/campaign.js';
-import { eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
+import { floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, REVEAL_ORDER } from './ui/results.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
@@ -26,6 +28,7 @@ function render() {
   let sheet = '';
   if (g && app.screen === 'game') {
     if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
+    else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
     else if (app.sheet) sheet = { target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g), endorse: () => endorseSheet(g) }[app.sheet.kind]?.() || withdrawSheet();
   }
@@ -106,13 +109,20 @@ const handlers = {
   'withdraw-ask': () => { app.sheet = { kind: 'withdraw' }; },
   withdraw: () => { app.sheet = null; app.game = advanceWeek(app.game, [{ action: 'withdraw' }]); afterTurn(); return true; },
   'end-week': () => {
-    if (app.game.pending.length || app.game.awaitingVp) return;
+    if (app.game.pending.length || app.game.awaitingVp || app.game.floor) return;
     app.game = advanceWeek(app.game, app.queue);
     app.queue = [];
     afterTurn();
     return true;
   },
   choose: d => { app.game = resolveEvent(app.game, d.id, Number(d.i)); saveGame(app.game); },
+  floor: d => {
+    const r = rng(app.game.seed, app.game.rngState);
+    app.game = floorMove(app.game, d.kind, d.id || null, r);
+    app.game.rngState = r.getState();
+    afterTurn();
+    return true;
+  },
   vp: d => { app.game = pickVP(app.game, app.game.playerParty, d.id); saveGame(app.game); },
   'skip-night': () => { clearInterval(nightTimer); app.night = REVEAL_ORDER.length; },
   results: () => { app.screen = 'results'; app.tab = 'campaign'; scrollTo(0, 0); },

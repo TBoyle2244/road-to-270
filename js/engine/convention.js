@@ -40,7 +40,7 @@ export function runConventionInPlace(state, party, rand) {
   const pool = Object.fromEntries(inParty.map(c => [c.id, c.delegates]));
   const total = Object.values(pool).reduce((a, b) => a + b, 0);
   const need = Math.min(e.delegatesToWin[party], Math.floor(total / 2) + 1);
-  let contenders = inParty.filter(c => c.active).map(c => c.id);
+  let contenders = inParty.filter(c => c.active && c.delegates > 0).map(c => c.id);
   if (!contenders.length) contenders = inParty.sort((a, b) => b.delegates - a.delegates).slice(0, 2).map(c => c.id);
 
   const leader = () => contenders.reduce((a, b) =>

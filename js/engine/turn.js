@@ -9,6 +9,7 @@ import { updatePolls } from './polls.js';
 import { runContestInPlace, checkDropoutsInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
 import { runConventionInPlace } from './convention.js';
+import { needsFloor } from './floor.js';
 import { fireEventsInPlace } from './events.js';
 import { finishElection } from './general.js';
 
@@ -17,13 +18,20 @@ export const GENERAL_GRANT = 3000; // 1976 public financing: equal grant to both
 function conventionStep(state, rand) {
   const e = getElection(state.year);
   for (const p of ['D', 'R'].sort((a, b) => e.conventions[a].localeCompare(e.conventions[b]))) {
-    if (state.phase === 'results' || state.awaitingVp) return;
-    if (!state.conventionsDone[p] && state.date >= e.conventions[p]) runConventionInPlace(state, p, rand);
+    if (state.phase === 'results' || state.awaitingVp || state.floor) return;
+    if (!state.conventionsDone[p] && state.date >= e.conventions[p]) {
+      if (needsFloor(state, p)) {
+        state.floor = { party: p, round: 1, vpPromise: null, notes: [] };
+        log(state, `The ${e.parties[p]} convention opens with no clear winner. The floor fight begins.`);
+        return;
+      }
+      runConventionInPlace(state, p, rand);
+    }
   }
 }
 
 export function phaseCheck(state) {
-  if (state.phase === 'results' || state.phase === 'general' || state.awaitingVp) return;
+  if (state.phase === 'results' || state.phase === 'general' || state.awaitingVp || state.floor) return;
   if (state.conventionsDone.D && state.conventionsDone.R) {
     state.phase = 'general';
     for (const c of Object.values(state.candidates)) {
@@ -81,7 +89,7 @@ function entries(state) {
 // One week: player actions, AI actions, upkeep, then the calendar moves forward and
 // whatever falls in the new week happens (contests, debates, conventions, events).
 export function advanceWeek(input, playerActions = []) {
-  if (input.phase === 'results' || input.pending.length || input.awaitingVp) return input;
+  if (input.phase === 'results' || input.pending.length || input.awaitingVp || input.floor) return input;
   const state = clone(input);
   const rand = rng(state.seed, state.rngState);
   phaseCheck(state);

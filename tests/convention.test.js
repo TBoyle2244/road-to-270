@@ -84,3 +84,13 @@ test('full season as Ford reaches a convention outcome', () => {
   assert.ok(['results', 'general'].includes(s.phase), s.phase);
   assert.ok(s.nominees.D && s.nominees.R);
 });
+
+test('candidates with no delegates do not drag out the roll call', () => {
+  const s = start();
+  Object.assign(s.candidates.carter, { delegates: 1200 });
+  Object.assign(s.candidates.udall, { delegates: 1100 });
+  Object.assign(s.candidates.brown, { delegates: 300, active: true });
+  Object.assign(s.candidates.wallace, { delegates: 400, active: false });
+  const { state } = runConvention(s, 'D', rng(1));
+  assert.ok(state.convention.D.ballots <= 3, `took ${state.convention.D.ballots} ballots`);
+});
