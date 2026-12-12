@@ -3,7 +3,11 @@ import { clone, log } from './util.js';
 
 // Who an event lands on right now.
 export function eventTargets(state, ev) {
-  const all = Object.values(state.candidates);
+  const all = Object.values(state.candidates).filter(c => {
+    if (!ev.after) return true;
+    const made = state.eventChoices?.[ev.after.event]?.[c.id];
+    return made !== undefined && (ev.after.choice === undefined || made === ev.after.choice);
+  });
   if (ev.requiresVp && !Object.values(state.vp).some(v => v && v.id === ev.requiresVp)) return [];
   const inPlay = c => (state.phase === 'general' ? state.nominees[c.party] === c.id : c.active);
   if (ev.target === 'both') return all.filter(inPlay);
@@ -11,7 +15,7 @@ export function eventTargets(state, ev) {
     if (ev.requiresVp) return all.filter(c => c.party === ev.target && state.nominees[c.party] === c.id);
     return all.filter(c => c.party === ev.target && inPlay(c));
   }
-  const c = state.candidates[ev.target];
+  const c = all.find(x => x.id === ev.target);
   return c && inPlay(c) ? [c] : [];
 }
 
@@ -28,6 +32,11 @@ const aiChoice = ev => ev.choices.reduce((best, ch, i) => {
   return v > best.v ? { i, v } : best;
 }, { i: 0, v: -Infinity }).i;
 
+function remember(state, evId, cid, idx) {
+  state.eventChoices = state.eventChoices || {};
+  (state.eventChoices[evId] = state.eventChoices[evId] || {})[cid] = idx;
+}
+
 // Mutates state. Events dated in (prev, now] fire; ones aimed at the player wait in state.pending.
 export function fireEventsInPlace(state, prev) {
   const e = getElection(state.year);
@@ -40,7 +49,9 @@ export function fireEventsInPlace(state, prev) {
     const shiftDone = new Set(targets.filter(c => c.id === state.playerId).map(c => c.party));
     for (const c of targets) {
       if (c.id === state.playerId) { state.pending.push(ev.id); continue; }
-      applyEffects(state, c, ev.choices[aiChoice(ev)].effects, !shiftDone.has(c.party));
+      const pick = aiChoice(ev);
+      remember(state, ev.id, c.id, pick);
+      applyEffects(state, c, ev.choices[pick].effects, !shiftDone.has(c.party));
       shiftDone.add(c.party);
     }
     if (!targets.some(c => c.id === state.playerId)) log(state, `${ev.title}.`);
@@ -61,7 +72,9 @@ export function resolveEvent(input, eventId, choiceIndex) {
   const state = clone(input);
   const ev = getEvent(state.year, eventId);
   if (!ev || !state.pending.includes(eventId)) return state;
-  const choice = ev.choices[choiceIndex] || ev.choices[0];
+  const idx = ev.choices[choiceIndex] ? choiceIndex : 0;
+  const choice = ev.choices[idx];
+  remember(state, eventId, state.playerId, idx);
   applyEffects(state, state.candidates[state.playerId], choice.effects);
   state.pending = state.pending.filter(id => id !== eventId);
   log(state, `${ev.title}: you chose "${choice.label}".`);

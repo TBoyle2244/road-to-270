@@ -48,7 +48,7 @@ export function newGame({ year, party, playerId, custom, seed = Date.now() % 214
     playerId: pid, playerParty: party,
     candidates,
     staff: initialStaff(e, candidates), endorsers: initialEndorsers(e),
-    contestsDone: [], debatesDone: [], eventsFired: [], pending: [],
+    contestsDone: [], debatesDone: [], eventsFired: [], pending: [], eventChoices: {},
     conventionsDone: { D: false, R: false }, nominees: { D: null, R: null }, vp: { D: null, R: null },
     general: { shift: 0, presence: { D: {}, R: {} }, ads: { D: {}, R: {} } },
     awaitingVp: false, results: null, outcome: null,

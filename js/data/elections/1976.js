@@ -18,6 +18,13 @@ export default {
   incumbentParty: 'R',
   parties: { D: 'Democratic', R: 'Republican' },
   delegatesToWin: { D: 1505, R: 1130 },
+
+  realNominees: { D: { name: 'Jimmy Carter', vp: 'Walter Mondale' }, R: { name: 'Gerald Ford', vp: 'Bob Dole' } },
+  // Who carried each state in 1976.
+  realWinners: { AL: 'D', AK: 'R', AZ: 'R', AR: 'D', CA: 'R', CO: 'R', CT: 'R', DE: 'D', DC: 'D', FL: 'D', GA: 'D', HI: 'D', ID: 'R',
+    IL: 'R', IN: 'R', IA: 'R', KS: 'R', KY: 'D', LA: 'D', ME: 'R', MD: 'D', MA: 'D', MI: 'R', MN: 'D', MS: 'D', MO: 'D', MT: 'R',
+    NE: 'R', NV: 'R', NH: 'R', NJ: 'R', NM: 'R', NY: 'D', NC: 'D', ND: 'R', OH: 'D', OK: 'R', OR: 'R', PA: 'D', RI: 'D', SC: 'D',
+    SD: 'R', TN: 'D', TX: 'D', UT: 'R', VT: 'R', VA: 'R', WA: 'R', WV: 'D', WI: 'D', WY: 'R' },
   historicalResult: 'In real life, Jimmy Carter beat Gerald Ford 297 to 240 electoral votes. One Washington elector voted for Reagan.',
   blurb: 'Two years after Watergate, Gerald Ford is the only president never elected to national office. The economy is limping out of recession, trust in Washington is at a low, and both parties have open fights: Reagan is challenging Ford from the right, and a crowded Democratic field is wide open.',
 
@@ -233,6 +240,127 @@ export default {
   // target: 'D' | 'R' (that party's candidates/nominee), or a candidate id (only fires if that person is still in it).
   // effects on the target: momentum, money ($K), org; nationalShift is + for the target's party in the general.
   events: [
+
+    { id: 'rocky-out', date: '1975-11-03', target: 'ford', title: 'Rockefeller bows out',
+      text: 'Vice President Nelson Rockefeller says he will not be on the 1976 ticket. Conservatives cheer; moderates worry.',
+      choices: [
+        { label: 'Thank him warmly and court the right', effects: { momentum: 2 } },
+        { label: 'Promise moderates they still have a home', effects: { momentum: 0, money: 80 } },
+      ] },
+    { id: 'reagan-announces', date: '1975-11-24', target: 'reagan', title: 'Reagan declares',
+      text: 'At the National Press Club, Reagan launches his challenge to a sitting president of his own party. How hard does he hit Ford?',
+      choices: [
+        { label: 'Run against Washington, not Ford', effects: { momentum: 3 } },
+        { label: 'Go straight at the President', effects: { momentum: 5, money: -50 } },
+      ] },
+    { id: 'plan90', date: '1976-01-12', target: 'reagan', title: 'The "$90 billion plan"',
+      text: 'Reagan\'s 1975 proposal to shift $90 billion in federal programs to the states is haunting him in New Hampshire, where it could mean new state taxes.',
+      choices: [
+        { label: 'Defend it as smaller government', effects: { momentum: -4 } },
+        { label: 'Say it was an idea, not a plan', effects: { momentum: -2 } },
+      ] },
+    { id: 'sotu', date: '1976-01-19', target: 'ford', title: 'State of the Union',
+      text: 'On the night of the Iowa caucuses, Ford asks Congress for tax cuts matched by spending restraint.',
+      choices: [
+        { label: 'Hit the road the next morning to sell it', effects: { momentum: 3, money: -40 } },
+        { label: 'Stay presidential in the Oval Office', effects: { momentum: 2 } },
+      ] },
+    { id: 'detente-word', date: '1976-03-01', target: 'ford', title: 'Dropping "détente"',
+      text: 'Under fire from Reagan, Ford says he will stop using the word "détente." Critics say it changes nothing but the vocabulary.',
+      choices: [
+        { label: 'Talk about "peace through strength"', effects: { momentum: 2 } },
+        { label: 'Defend Kissinger\'s policy on the merits', effects: { momentum: -2, org: 2 } },
+      ] },
+    { id: 'reagan-tv', date: '1976-03-31', target: 'reagan', title: 'Reagan buys national TV time',
+      text: 'Reagan pays for a half-hour address on NBC. Donations pour in afterward.',
+      choices: [
+        { label: 'Talk foreign policy and the canal', effects: { momentum: 4, money: 150 } },
+        { label: 'Talk the economy and Washington waste', effects: { momentum: 3, money: 200 } },
+      ] },
+    { id: 'humphrey-out', date: '1976-04-29', target: 'D', title: 'Humphrey stays out',
+      text: 'Hubert Humphrey announces he will not enter the race. The "stop Carter" movement loses its best hope.',
+      choices: [
+        { label: 'Praise him and ask for his people', effects: { momentum: 2 } },
+        { label: 'Say the party has moved on', effects: { momentum: 1, org: 1 } },
+      ] },
+    { id: 'teton', date: '1976-06-05', target: 'ford', title: 'Teton Dam collapses',
+      text: 'A new federal dam in Idaho fails, flooding towns downstream. The President must respond.',
+      choices: [
+        { label: 'Fly over the damage and promise federal aid', effects: { momentum: 2, money: -50 } },
+        { label: 'Send the Interior Secretary', effects: { momentum: -1 } },
+      ] },
+    { id: 'schweiker', date: '1976-07-26', target: 'reagan', title: 'Naming a running mate early',
+      text: 'Short of delegates, Reagan\'s team proposes naming liberal Pennsylvania Senator Richard Schweiker as his running mate before the convention, as Reagan really did.',
+      choices: [
+        { label: 'Name Schweiker now', effects: { momentum: -3, org: 4 } },
+        { label: 'Keep the slot open', effects: { momentum: 1 } },
+      ] },
+    { id: 'korea-axe', date: '1976-08-18', target: 'ford', title: 'Murders at the DMZ',
+      text: 'North Korean soldiers kill two U.S. Army officers in the Korean demilitarized zone during a tree-trimming operation.',
+      choices: [
+        { label: 'Show force: send the tree crews back with an armada', effects: { nationalShift: 1 } },
+        { label: 'Protest through diplomatic channels', effects: { nationalShift: -1 } },
+      ] },
+    { id: 'warm-springs', date: '1976-09-06', target: 'carter', title: 'Labor Day at Warm Springs',
+      text: 'Carter opens the fall campaign at FDR\'s Little White House in Georgia.',
+      choices: [
+        { label: 'Run as the heir to Roosevelt\'s coalition', effects: { nationalShift: 1 } },
+        { label: 'Run as the outsider who will clean up Washington', effects: { nationalShift: 1, momentum: 1 } },
+      ] },
+    { id: 'rose-garden', date: '1976-09-13', target: 'ford', title: 'The Rose Garden strategy',
+      text: 'Ford\'s advisers want him to stay at the White House signing bills and looking presidential instead of barnstorming.',
+      choices: [
+        { label: 'Stay in the Rose Garden', effects: { nationalShift: 1, money: 100 } },
+        { label: 'Get out on the trail', effects: { momentum: 2, money: -100 } },
+      ] },
+    { id: 'audio-gap', date: '1976-09-23', target: 'both', title: '27 minutes of silence',
+      text: 'The audio fails during the Philadelphia debate. Both candidates stand frozen at their lecterns for 27 minutes.',
+      choices: [
+        { label: 'Stand still and wait it out', effects: {} },
+        { label: 'Chat with the audience', effects: { momentum: 1 } },
+      ] },
+    { id: 'ruff-probe', date: '1976-09-27', target: 'ford', title: 'Special prosecutor looks at old campaign funds',
+      text: 'Reports say Watergate special prosecutor Charles Ruff is investigating Ford\'s old congressional campaign accounts.',
+      choices: [
+        { label: 'Say nothing until it is over', effects: { nationalShift: -1 } },
+        { label: 'Hold a press conference and deny everything', effects: { nationalShift: -1, momentum: 1 } },
+      ] },
+    { id: 'ruff-cleared', date: '1976-10-14', target: 'ford', title: 'Cleared',
+      text: 'The special prosecutor closes the investigation and finds no wrongdoing.', after: { event: 'ruff-probe' },
+      choices: [
+        { label: 'Call it vindication', effects: { nationalShift: 1 } },
+        { label: 'Move on without comment', effects: { momentum: 1 } },
+      ] },
+    { id: 'swine-flu', date: '1976-10-12', target: 'ford', title: 'Swine flu shots halted',
+      text: 'After three elderly people die following flu shots in Pittsburgh, several states suspend the national vaccination program Ford launched.',
+      choices: [
+        { label: 'Get vaccinated on camera', effects: { nationalShift: 0, momentum: 1 } },
+        { label: 'Leave it to the health officials', effects: { nationalShift: -1 } },
+      ] },
+    { id: 'pardon-redux', date: '1976-02-02', target: 'ford', title: 'The pardon question won\'t die (what-if)', game: true, after: { event: 'pardon', choice: 1 },
+      text: 'Ducking the pardon question made reporters dig harder. A new round of stories asks what you are hiding.',
+      choices: [
+        { label: 'Answer every question, once and for all', effects: { momentum: 1 } },
+        { label: 'Keep dodging', effects: { momentum: -3 } },
+      ] },
+    { id: 'canal-texas', date: '1976-04-26', target: 'R', title: 'Canal fever in Texas (what-if)', game: true, after: { event: 'panama', choice: 0 },
+      text: 'Your canal message is catching fire ahead of the Texas primary.',
+      choices: [
+        { label: 'Ride it all the way', effects: { momentum: 3 } },
+        { label: 'Broaden the message', effects: { momentum: 1, org: 1 } },
+      ] },
+    { id: 'playboy-baptists', date: '1976-10-01', target: 'carter', title: 'Uneasy in the pews (what-if)', game: true, after: { event: 'playboy', choice: 0 },
+      text: 'Laughing off the Playboy interview played badly with some Southern Baptists.',
+      choices: [
+        { label: 'Speak at a Baptist church about faith', effects: { nationalShift: 1 } },
+        { label: 'Stay on the economy', effects: { nationalShift: -1 } },
+      ] },
+    { id: 'ethnic-backlash', date: '1976-10-12', target: 'ford', title: 'Polish-American anger (what-if)', game: true, after: { event: 'eastern-europe', choice: 1 },
+      text: 'Standing by the Eastern Europe line has ethnic voters in Ohio and Pennsylvania organizing against you.',
+      choices: [
+        { label: 'Meet with Polish-American leaders', effects: { nationalShift: 1 } },
+        { label: 'Hope it blows over', effects: { nationalShift: -1 } },
+      ] },
     { id: 'pardon', date: '1975-10-20', target: 'ford', title: 'The pardon still stings',
       text: 'A year after Ford pardoned Richard Nixon, reporters keep asking whether there was a deal. How does the campaign answer?',
       choices: [

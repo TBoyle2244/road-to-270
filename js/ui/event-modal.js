@@ -10,8 +10,8 @@ import { ideologyWord } from './setup.js';
 export function eventSheet(game, id) {
   const ev = getEvent(game.year, id);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ev-title">
-    <div class="dateline">${fmtDate(ev.date)}</div>
-    <h2 id="ev-title">${esc(ev.title)}</h2>
+    <div class="dateline">${fmtDate(ev.date)}${ev.game ? ' · What-if, not history' : ' · Really happened'}</div>
+    <h2 id="ev-title">${esc(ev.title.replace(' (what-if)', ''))}</h2>
     <p>${esc(ev.text)}</p>
     ${ev.choices.map((c, i) => `<button class="opt" data-act="choose" data-id="${ev.id}" data-i="${i}">${esc(c.label)}</button>`).join('')}
   </div>`;

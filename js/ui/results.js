@@ -2,6 +2,7 @@ import { getElection } from '../data/index.js';
 import { esc, fmtDate, partyName, pin } from './common.js';
 import { generalMap } from './map.js';
 import { nightSteps } from '../engine/night.js';
+import { historyDiff } from '../engine/history.js';
 
 export function electionNight(game, step) {
   const e = getElection(game.year);
@@ -43,6 +44,7 @@ export function resultsScreen(game) {
     <p>${esc(o.text)}</p>${evLine}${delLine}
     <p class="muted">${esc(e.historicalResult || '')}</p>
   </section>
+  ${historyCard(game)}
   <section class="card"><h3>How the ${game.year} race went</h3>
     <p>${partyName('D')} nominee: <b>${esc(game.nominees.D ? game.candidates[game.nominees.D].name : 'not decided')}</b>${game.vp.D ? ` with ${esc(game.vp.D.name)}` : ''}</p>
     <p>${partyName('R')} nominee: <b>${esc(game.nominees.R ? game.candidates[game.nominees.R].name : 'not decided')}</b>${game.vp.R ? ` with ${esc(game.vp.R.name)}` : ''}</p>
@@ -51,4 +53,17 @@ export function resultsScreen(game) {
     <button class="primary" style="width:100%" data-act="new">Start a new campaign</button>
     <button style="width:100%" data-act="tab" data-tab="news">Read the campaign news</button>
   </div>`;
+}
+
+function historyCard(game) {
+  const d = historyDiff(game);
+  const line = p => {
+    const n = d.nominees[p];
+    if (!n.game) return '';
+    return `<p>${partyName(p)}: you got <b>${esc(n.game)}</b>${n.gameVp ? ` and ${esc(n.gameVp)}` : ''}. In real life: ${esc(n.real)} and ${esc(n.realVp)}.</p>`;
+  };
+  const flips = d.flipped.length
+    ? `<p>${d.flipped.length} state${d.flipped.length === 1 ? '' : 's'} went the other way: ${d.flipped.map(f => `${esc(f.name)} (${f.game === 'D' ? 'Dem' : 'Rep'})`).join(', ')}.</p>`
+    : (game.results ? '<p>Every state went the way it really did in 1976.</p>' : '');
+  return `<section class="card"><h3>How history changed</h3>${line('D')}${line('R')}${flips}</section>`;
 }
