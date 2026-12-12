@@ -3,7 +3,7 @@ import { advanceWeek } from './engine/turn.js';
 import { resolveEvent } from './engine/events.js';
 import { pickVP } from './engine/convention.js';
 import { updatePolls } from './engine/polls.js';
-import { NEEDS_TARGET } from './engine/actions.js';
+import { NEEDS_TARGET, planSlots } from './engine/actions.js';
 import { saveGame, loadGame, clearSave } from './engine/save.js';
 import { renderSetup, defaultSetup } from './ui/setup.js';
 import { renderGame } from './ui/campaign.js';
@@ -27,8 +27,9 @@ function render() {
   if (g && app.screen === 'game') {
     if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
     else if (g.awaitingVp) sheet = vpSheet(g);
-    else if (app.sheet) sheet = app.sheet.kind === 'target' ? targetSheet(g, app.sheet.action) : withdrawSheet();
+    else if (app.sheet) sheet = app.sheet.kind === 'target' ? targetSheet(g, app.sheet.action, app.queue) : withdrawSheet();
   }
+  if (app.flash) { root.insertAdjacentHTML('afterbegin', `<div class="flash" role="status">${app.flash}</div>`); app.flash = null; }
   modal.innerHTML = sheet;
   modal.hidden = !sheet;
   if (sheet) modal.querySelector('button')?.focus();
@@ -58,8 +59,10 @@ function startNight() {
 }
 
 function queueAction(action, target) {
-  if (app.queue.length >= ACTIONS_PER_WEEK) return;
-  app.queue.push(target ? { action, target } : { action });
+  const next = [...app.queue, target ? { action, target } : { action }];
+  const me = app.game.candidates[app.game.playerId];
+  if (planSlots(app.game, me, next) > ACTIONS_PER_WEEK) { app.flash = 'Not enough actions left this week for that trip.'; return; }
+  app.queue = next;
 }
 
 const handlers = {

@@ -1,6 +1,6 @@
 import { getElection } from '../data/index.js';
 import { clone, daysBetween } from './util.js';
-import { doAction } from './actions.js';
+import { doAction, slotCost } from './actions.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { generalMargin } from './general.js';
 import { bestSpeech } from './issues.js';
@@ -65,11 +65,16 @@ function generalMove(state, c, rand, marginFor) {
 export function aiTurnInPlace(state, id, rand) {
   const c = state.candidates[id];
   if (!c || !c.active) return;
-  for (let i = 0; i < ACTIONS_PER_WEEK; i++) {
-    const [action, target] = state.phase === 'general'
+  // AI plans like the player: rallies far away cost a travel action.
+  let left = ACTIONS_PER_WEEK;
+  for (let guard = 0; left > 0 && guard < 6; guard++) {
+    let [action, target] = state.phase === 'general' || state.nominees[c.party] === c.id
       ? generalMove(state, c, rand, generalMargin)
       : primaryMove(state, c, rand);
-    if (!doAction(state, c, action, target, rand)) doAction(state, c, 'fundraise', null, rand);
+    if (slotCost(state, c, action, target) > left) { action = 'fundraise'; target = null; }
+    left -= slotCost(state, c, action, target);
+    if (doAction(state, c, action, target, rand)) { if (action === 'campaignState') c.location = target; }
+    else doAction(state, c, 'fundraise', null, rand);
   }
 }
 

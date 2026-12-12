@@ -1,10 +1,9 @@
 import { getElection } from '../data/index.js';
 import { clone, addDays, log } from './util.js';
 import { rng } from './rng.js';
-import { doAction } from './actions.js';
+import { runPlan } from './actions.js';
 import { aiTurnInPlace } from './ai.js';
 import { updatePolls } from './polls.js';
-import { ACTIONS_PER_WEEK } from './state.js';
 
 import { runContestInPlace, checkDropoutsInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
@@ -86,15 +85,13 @@ export function advanceWeek(input, playerActions = []) {
   phaseCheck(state);
   const me = state.candidates[state.playerId];
 
-  for (const a of playerActions.slice(0, ACTIONS_PER_WEEK)) {
-    if (a.action === 'withdraw') {
-      me.active = false; me.exitReason = 'withdrew';
-      checkDropoutsInPlace(state);
-      state.rngState = rand.getState();
-      return state;
-    }
-    doAction(state, me, a.action, a.target, rand);
+  if (playerActions.some(a => a.action === 'withdraw')) {
+    me.active = false; me.exitReason = 'withdrew';
+    checkDropoutsInPlace(state);
+    state.rngState = rand.getState();
+    return state;
   }
+  runPlan(state, me, playerActions, rand);
   for (const c of Object.values(state.candidates)) {
     if (c.id !== state.playerId && c.active) {
       if (state.phase === 'general' && state.nominees[c.party] !== c.id) continue;

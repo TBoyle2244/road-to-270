@@ -1,4 +1,5 @@
-import { clone, log } from './util.js';
+import { clone, log, regionOf } from './util.js';
+import { ACTIONS_PER_WEEK } from './state.js';
 import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
 
@@ -35,6 +36,33 @@ export function doAction(state, c, action, target, rand) {
     case 'giveSpeech': c.emphasis[target] = SPEECH_WEEKS; break;
   }
   return true;
+}
+
+// Rallies happen in person: a rally outside your current region costs a travel action.
+export function slotCost(state, c, action, target, from = c.location) {
+  if (action !== 'campaignState' || !target || target === from) return 1;
+  const a = regionOf(state.year, target), b = regionOf(state.year, from);
+  return a && b && a === b ? 1 : 2;
+}
+
+export function planSlots(state, c, plan) {
+  let loc = c.location, used = 0;
+  for (const p of plan) {
+    used += slotCost(state, c, p.action, p.target, loc);
+    if (p.action === 'campaignState' && p.target) loc = p.target;
+  }
+  return used;
+}
+
+// Runs a week's plan for one candidate within the action budget. Mutates state.
+export function runPlan(state, c, plan, rand) {
+  let left = ACTIONS_PER_WEEK;
+  for (const p of plan) {
+    const cost = slotCost(state, c, p.action, p.target);
+    if (cost > left) break;
+    left -= cost;
+    if (doAction(state, c, p.action, p.target, rand) && p.action === 'campaignState') c.location = p.target;
+  }
 }
 
 function changeStance(state, c, target) {

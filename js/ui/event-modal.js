@@ -2,7 +2,7 @@ import { getElection } from '../data/index.js';
 import { getEvent } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
-import { ACTION_LABELS, COST } from '../engine/actions.js';
+import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
 import { esc, fmtDate, fmtShort, partyName } from './common.js';
 import { ideologyWord } from './setup.js';
 
@@ -31,8 +31,11 @@ export function vpSheet(game) {
 }
 
 // State picker for actions that need a target.
-export function targetSheet(game, action) {
+export function targetSheet(game, action, queue = []) {
   const e = getElection(game.year);
+  const me = game.candidates[game.playerId];
+  let loc = me.location;
+  for (const q of queue) if (q.action === 'campaignState') loc = q.target;
   let rows;
   if (game.phase === 'general' || game.nominees[game.playerParty] === game.playerId) {
     rows = e.states.map(st => ({ code: st.code, name: st.name, m: generalMargin(game, st.code), ev: st.ev }))
@@ -52,7 +55,8 @@ export function targetSheet(game, action) {
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t-title">
     <h2 id="t-title">${ACTION_LABELS[action]}: where?</h2>
     <p class="muted">${money(COST[action])} each time.${game.phase === 'general' ? ' Sorted by how much a state could swing the race.' : ' Sorted by contest date.'}</p>
-    ${rows.map(r => `<button class="opt" data-act="target" data-action="${action}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}</small></button>`).join('') || '<p>No states left to contest.</p>'}
+    ${rows.map(r => ({ ...r, note: action === 'campaignState' && slotCost(game, game.candidates[game.playerId], action, r.code, loc) > 1 ? `${r.note} · +1 action to travel` : r.note }))
+      .map(r => `<button class="opt" data-act="target" data-action="${action}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}</small></button>`).join('') || '<p>No states left to contest.</p>'}
     <button class="opt" data-act="close">Cancel</button>
   </div>`;
 }

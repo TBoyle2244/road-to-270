@@ -9,7 +9,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0
 
 function makeCandidate(c, startDate, e) {
   return {
-    stances: defaultStances(e, c.ideology, c.stances), emphasis: {},
+    stances: defaultStances(e, c.ideology, c.stances), emphasis: {}, location: c.home,
     id: c.id, name: c.name, party: c.party, home: c.home, title: c.title || '',
     ideology: c.ideology, ratings: { ...c.ratings }, incumbent: !!c.incumbent,
     entryDate: c.entryDate || null, historicalExit: c.historicalExit || null, custom: !!c.custom,

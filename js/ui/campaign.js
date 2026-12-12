@@ -1,5 +1,5 @@
 import { getElection } from '../data/index.js';
-import { ACTION_LABELS, COST, NEEDS_TARGET } from '../engine/actions.js';
+import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost } from '../engine/actions.js';
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
@@ -27,7 +27,7 @@ export function renderGame(app) {
   const body = tab === 'map' ? mapTab(app) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : campaignTab(app);
   return `<header class="top">
       ${pin(g, g.playerId, 'sm')}
-      <div class="when"><b>${fmtDate(g.date)}</b><span>${PHASE[g.phase]}</span></div>
+      <div class="when"><b>${fmtDate(g.date)}</b><span>${PHASE[g.phase]} · in ${esc(placeInfo(g.year, me.location).name)}</span></div>
       <div class="cash" title="Campaign money">${money(me.money)}</div>
     </header>
     <nav class="tabs">${['campaign', 'map', 'issues', 'polls', 'news'].map(t =>
@@ -60,7 +60,7 @@ function campaignTab(app) {
     }).join('') || '<p class="muted">No contests left. The convention decides.</p>'}</section>`;
 
   const debate = (e.debates || []).find(d => d.date > g.date && (general ? d.phase === 'general' : d.phase === 'primary' && d.party === me.party));
-  const left = ACTIONS_PER_WEEK - app.queue.length;
+  const left = ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue);
   const noTargets = !general && !nextContests(g, me.party, 1).length;
   const btns = Object.keys(ACTION_LABELS).filter(a => !ISSUE_ACTIONS.has(a)).map(a => {
     const afford = me.money >= COST[a] && !(noTargets && NEEDS_TARGET.has(a));
@@ -141,7 +141,7 @@ function issuesTab(app) {
   const g = app.game;
   const e = getElection(g.year);
   const me = g.candidates[g.playerId];
-  const left = ACTIONS_PER_WEEK - app.queue.length;
+  const left = ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue);
   const started = g.contestsDone.length > 0;
   const real = e.candidates.find(c => c.id === me.id);
   return `<section class="card"><h2>Where you stand</h2>
@@ -168,12 +168,16 @@ function newsTab(g) {
 }
 
 function tray(app) {
+  const g = app.game;
+  const me = g.candidates[g.playerId];
   const slots = [];
-  for (let i = 0; i < ACTIONS_PER_WEEK; i++) {
-    const a = app.queue[i];
-    slots.push(a ? `<button class="slot filled" data-act="unqueue" data-i="${i}" aria-label="Remove ${ACTION_LABELS[a.action]}">${SHORT[a.action]}${a.target && !ISSUE_ACTIONS.has(a.action) ? ` ${a.target}` : ''}</button>`
-      : '<span class="slot muted">Open</span>');
-  }
+  let loc = me.location;
+  app.queue.forEach((a, i) => {
+    if (slotCost(g, me, a.action, a.target, loc) > 1) slots.push(`<span class="slot filled travel">Travel</span>`);
+    if (a.action === 'campaignState') loc = a.target;
+    slots.push(`<button class="slot filled" data-act="unqueue" data-i="${i}" aria-label="Remove ${ACTION_LABELS[a.action]}">${SHORT[a.action]}${a.target && !ISSUE_ACTIONS.has(a.action) ? ` ${a.target}` : ''}</button>`);
+  });
+  while (slots.length < ACTIONS_PER_WEEK) slots.push('<span class="slot muted">Open</span>');
   return `<div class="tray"><div class="tray-inner"><div class="slots">${slots.join('')}</div>
     <button class="primary" data-act="end-week">End week</button></div></div>`;
 }
