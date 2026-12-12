@@ -32,7 +32,7 @@ export function renderGame(app) {
     <nav class="tabs">${['campaign', 'map', 'polls', 'news'].map(t =>
       `<button data-act="tab" data-tab="${t}" class="${tab === t ? 'on' : ''}" aria-pressed="${tab === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</nav>
     ${body}
-    ${tray(app)}`;
+    ${g.phase === 'results' ? '' : tray(app)}`;
 }
 
 function nextContests(g, party, n = 5) {
@@ -44,7 +44,7 @@ function campaignTab(app) {
   const g = app.game;
   const e = getElection(g.year);
   const me = g.candidates[g.playerId];
-  const general = g.phase === 'general';
+  const general = g.phase === 'general' || g.nominees[me.party] === me.id;
   const need = e.delegatesToWin[me.party];
 
   const status = general
@@ -73,13 +73,17 @@ function campaignTab(app) {
     ${upcoming}
     ${debate ? `<section class="card"><h3>Next debate</h3><p>${fmtShort(debate.date)}: ${esc(debate.title)}. Prep level ${me.prep}.</p></section>` : ''}
     <section class="card"><h3>This week: ${left} action${left === 1 ? '' : 's'} left</h3><p class="muted">Tap a planned action at the bottom to take it back.</p><div class="actions">${btns}</div></section>
-    ${general ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
+    ${general || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
 }
 
 function natLine(g) {
+  if (!g.nominees.D || !g.nominees.R) {
+    const other = g.nominees.D ? 'R' : 'D';
+    return `${partyName(other)} convention ${fmtShort(getElection(g.year).conventions[other])}`;
+  }
   const m = nationalMargin(g);
   const D = g.candidates[g.nominees.D], R = g.candidates[g.nominees.R];
-  return Math.abs(m) < 0.5 ? 'Dead even' : `${(m > 0 ? D : R).name} +${Math.abs(m).toFixed(1)}`;
+  return Math.abs(m) < 0.5 ? 'Dead even' : `${esc((m > 0 ? D : R).name)} +${Math.abs(m).toFixed(1)}`;
 }
 
 function mapTab(app) {

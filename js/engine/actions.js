@@ -14,7 +14,7 @@ export function doAction(state, c, action, target, rand) {
   if (!ACTIONS.includes(action)) return false;
   if (NEEDS_TARGET.has(action) && !target) return false;
   if (c.money < COST[action]) return false;
-  const general = state.phase === 'general' && state.nominees[c.party] === c.id;
+  const general = state.nominees[c.party] === c.id; // nominees campaign for November, even before the other convention
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
   c.money -= COST[action];

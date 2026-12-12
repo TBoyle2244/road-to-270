@@ -15,11 +15,11 @@ export function eventTargets(state, ev) {
   return c && inPlay(c) ? [c] : [];
 }
 
-export function applyEffects(state, c, effects = {}) {
+export function applyEffects(state, c, effects = {}, withShift = true) {
   if (effects.momentum) c.momentum += effects.momentum;
   if (effects.money) c.money += effects.money;
   if (effects.org) c.org = Math.max(1, Math.min(99, c.org + effects.org));
-  if (effects.nationalShift) state.general.shift += effects.nationalShift * (c.party === 'D' ? 1 : -1);
+  if (effects.nationalShift && withShift) state.general.shift += effects.nationalShift * (c.party === 'D' ? 1 : -1);
 }
 
 const aiChoice = ev => ev.choices.reduce((best, ch, i) => {
@@ -36,9 +36,12 @@ export function fireEventsInPlace(state, prev) {
     state.eventsFired.push(ev.id);
     const targets = eventTargets(state, ev);
     if (!targets.length) continue;
+    // A national shift lands once per party; if the player is targeted, their choice decides it.
+    const shiftDone = new Set(targets.filter(c => c.id === state.playerId).map(c => c.party));
     for (const c of targets) {
-      if (c.id === state.playerId) state.pending.push(ev.id);
-      else applyEffects(state, c, ev.choices[aiChoice(ev)].effects);
+      if (c.id === state.playerId) { state.pending.push(ev.id); continue; }
+      applyEffects(state, c, ev.choices[aiChoice(ev)].effects, !shiftDone.has(c.party));
+      shiftDone.add(c.party);
     }
     if (!targets.some(c => c.id === state.playerId)) log(state, `${ev.title}.`);
   }

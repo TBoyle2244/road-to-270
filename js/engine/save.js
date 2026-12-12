@@ -9,7 +9,13 @@ export function deserialize(str) {
   try {
     const s = JSON.parse(str);
     if (!s || s.version !== SAVE_VERSION || !YEARS.includes(s.year)) return null;
-    if (!s.candidates || !s.candidates[s.playerId] || !s.date) return null;
+    if (!s.candidates || !s.candidates[s.playerId] || typeof s.date !== 'string' || typeof s.phase !== 'string') return null;
+    for (const k of ['pending', 'log', 'contestsDone', 'debatesDone', 'eventsFired']) if (!Array.isArray(s[k])) return null;
+    for (const k of ['nominees', 'vp', 'conventionsDone']) if (!s[k] || typeof s[k] !== 'object') return null;
+    if (!s.general || !s.general.presence?.D || !s.general.ads?.R || typeof s.general.shift !== 'number') return null;
+    for (const c of Object.values(s.candidates)) {
+      if (!c || !c.ratings || typeof c.money !== 'number' || typeof c.momentum !== 'number' || !c.presence || !c.ads) return null;
+    }
     return s;
   } catch {
     return null;

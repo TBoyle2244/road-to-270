@@ -34,7 +34,7 @@ export function vpSheet(game) {
 export function targetSheet(game, action) {
   const e = getElection(game.year);
   let rows;
-  if (game.phase === 'general') {
+  if (game.phase === 'general' || game.nominees[game.playerParty] === game.playerId) {
     rows = e.states.map(st => ({ code: st.code, name: st.name, m: generalMargin(game, st.code), ev: st.ev }))
       .sort((a, b) => Math.abs(a.m) / a.ev - Math.abs(b.m) / b.ev)
       .map(r => ({ code: r.code, label: r.name, note: `${r.ev} EV · ${r.m >= 0 ? 'D' : 'R'}+${Math.abs(r.m).toFixed(1)}` }));

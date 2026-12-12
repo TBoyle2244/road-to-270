@@ -187,7 +187,7 @@ export default {
         { label: 'Apologize quickly and campaign in Black churches', effects: { momentum: -2 } },
         { label: 'Explain what you meant and move on', effects: { momentum: -6 } },
       ] },
-    { id: 'bicentennial', date: '1976-07-04', target: 'R', title: 'The Bicentennial',
+    { id: 'bicentennial', date: '1976-07-04', target: 'ford', title: 'The Bicentennial',
       text: 'The nation turns 200. Tall ships fill New York Harbor and the President presides over the celebration.',
       choices: [
         { label: 'Stay presidential, above the fray', effects: { momentum: 3, nationalShift: 1 } },

@@ -68,7 +68,8 @@ const handlers = {
   pick: d => { app.setup.pick = d.id; },
   continue: () => {
     app.game = loadGame();
-    if (!app.game) return;
+    if (!app.game) { clearSave(); return; }
+    try { renderGame({ ...app, tab: 'campaign' }); } catch { clearSave(); app.game = null; return; }
     app.queue = []; app.tab = 'campaign';
     app.screen = app.game.phase === 'results' ? 'results' : 'game';
   },
