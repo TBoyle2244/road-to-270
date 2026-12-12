@@ -2,6 +2,7 @@ import { getElection } from '../data/index.js';
 import { clone, activeIn, log, placeInfo } from './util.js';
 import { primaryShares } from './polls.js';
 import { gauss } from './rng.js';
+import { releaseStaff } from './staff.js';
 
 export const THRESHOLD = 15;
 export const DEBT_LIMIT = -200; // campaigns can run some debt before they fold
@@ -92,6 +93,7 @@ export function checkDropoutsInPlace(state) {
       else if (leader && leader.id !== c.id && leader.delegates >= need && c.delegates < need * 0.2) reason = 'nomination clinched';
       if (reason) {
         c.active = false; c.exitReason = reason;
+        releaseStaff(state, c.id);
         log(state, `${c.name} drops out (${reason}).`);
       }
     }

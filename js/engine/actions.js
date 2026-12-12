@@ -2,15 +2,16 @@ import { clone, log, regionOf } from './util.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
+import { recruit, seekEndorsement, hasRole, HIRE_COST } from './staff.js';
 
-export const ACTIONS = ['fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance'];
-export const NEEDS_TARGET = new Set(['campaignState', 'runAds', 'giveSpeech', 'changeStance']);
-export const COST = { fundraise: 0, hireStaff: 120, campaignState: 15, seekEndorsement: 10, runAds: 150, debatePrep: 0, giveSpeech: 20, changeStance: 0 };
+export const ACTIONS = ['fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
+export const NEEDS_TARGET = new Set(['campaignState', 'runAds', 'giveSpeech', 'changeStance', 'recruit']);
+export const COST = { fundraise: 0, hireStaff: 120, campaignState: 15, seekEndorsement: 10, runAds: 150, debatePrep: 0, giveSpeech: 20, changeStance: 0, recruit: HIRE_COST };
 
 export const ACTION_LABELS = {
   fundraise: 'Fundraise', hireStaff: 'Hire staff', campaignState: 'Campaign in a state',
   seekEndorsement: 'Seek endorsements', runAds: 'Run TV ads', debatePrep: 'Debate prep',
-  giveSpeech: 'Give a speech', changeStance: 'Change a position',
+  giveSpeech: 'Give a speech', changeStance: 'Change a position', recruit: 'Hire someone',
 };
 
 // Mutates c in place. In the general election, presence/ads go to the party's general-election tallies.
@@ -20,18 +21,17 @@ export function doAction(state, c, action, target, rand) {
   if (c.money < COST[action]) return false;
   if (action === 'giveSpeech' && !(getElection(state.year).issues || []).some(i => i.id === target)) return false;
   if (action === 'changeStance') return changeStance(state, c, target);
+  if (action === 'recruit') return recruit(state, c, target);
   const general = state.nominees[c.party] === c.id; // nominees campaign for November, even before the other convention
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
   c.money -= COST[action];
   switch (action) {
-    case 'fundraise': c.money += 60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0); break;
+    case 'fundraise': c.money += (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0)) * (hasRole(state, c.id, 'fundraiser') ? 1.25 : 1); break;
     case 'hireStaff': c.org = Math.min(99, c.org + 3); break;
-    case 'campaignState': pres[target] = (pres[target] || 0) + 5 + c.ratings.charisma / 15; break;
-    case 'runAds': ads[target] = (ads[target] || 0) + 8; break;
-    case 'seekEndorsement':
-      if (rand() < Math.max(0.05, (c.ratings.charisma + c.momentum * 2) / 200)) { c.endorsements += 1; c.momentum += 2; }
-      break;
+    case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (hasRole(state, c.id, 'organizer') ? 1.25 : 1); break;
+    case 'runAds': ads[target] = (ads[target] || 0) + 8 * (hasRole(state, c.id, 'admaker') ? 1.3 : 1); break;
+    case 'seekEndorsement': seekEndorsement(state, c, target, rand); break;
     case 'debatePrep': c.prep = Math.min(45, c.prep + 15); break;
     case 'giveSpeech': c.emphasis[target] = SPEECH_WEEKS; break;
   }

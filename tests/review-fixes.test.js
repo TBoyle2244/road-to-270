@@ -40,7 +40,7 @@ test('no End week button once the game is over', () => {
 });
 
 test('shallow or broken saves are rejected', () => {
-  assert.equal(deserialize(JSON.stringify({ version: 2, year: 1976, playerId: 'x', candidates: { x: {} }, date: '1976-01-01' })), null);
+  assert.equal(deserialize(JSON.stringify({ version: 3, year: 1976, playerId: 'x', candidates: { x: {} }, date: '1976-01-01' })), null);
   const good = newGame({ year: 1976, party: 'D', playerId: 'carter', seed: 1 });
   const noPending = { ...good }; delete noPending.pending;
   assert.equal(deserialize(JSON.stringify(noPending)), null);

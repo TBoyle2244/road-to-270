@@ -21,6 +21,7 @@ export function generalMargin(state, code) {
   m += (D.ratings.charisma - R.ratings.charisma) / 8;
   m -= (Math.abs(D.ideology) - Math.abs(R.ideology)) / 10; // moderates win swing voters
   m += (D.momentum - R.momentum) * 0.2;
+  m += (((st.region && D.boost?.[st.region]) || 0) - ((st.region && R.boost?.[st.region]) || 0)) * 0.5;
   m += (issueFit(state, D, st.region, 'general') - issueFit(state, R, st.region, 'general')) * 0.5;
   const pres = p => (state.general.presence[p][code] || 0) * 0.5 + (state.general.ads[p][code] || 0) * 0.4;
   m += cap(pres('D'), 8) - cap(pres('R'), 8);

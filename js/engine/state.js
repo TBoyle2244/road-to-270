@@ -1,15 +1,16 @@
 import { getElection } from '../data/index.js';
 import { rng } from './rng.js';
 import { defaultStances } from './issues.js';
+import { initialStaff, initialEndorsers } from './staff.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const ACTIONS_PER_WEEK = 3;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 
 function makeCandidate(c, startDate, e) {
   return {
-    stances: defaultStances(e, c.ideology, c.stances), emphasis: {}, location: c.home,
+    stances: defaultStances(e, c.ideology, c.stances), emphasis: {}, location: c.home, boost: {},
     id: c.id, name: c.name, party: c.party, home: c.home, title: c.title || '',
     ideology: c.ideology, ratings: { ...c.ratings }, incumbent: !!c.incumbent,
     entryDate: c.entryDate || null, historicalExit: c.historicalExit || null, custom: !!c.custom,
@@ -46,6 +47,7 @@ export function newGame({ year, party, playerId, custom, seed = Date.now() % 214
     date: e.startDate, week: 0, phase: 'invisible',
     playerId: pid, playerParty: party,
     candidates,
+    staff: initialStaff(e, candidates), endorsers: initialEndorsers(e),
     contestsDone: [], debatesDone: [], eventsFired: [], pending: [],
     conventionsDone: { D: false, R: false }, nominees: { D: null, R: null }, vp: { D: null, R: null },
     general: { shift: 0, presence: { D: {}, R: {} }, ads: { D: {}, R: {} } },

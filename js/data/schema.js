@@ -59,6 +59,9 @@ export function validateElection(e) {
       if (!i || !i.options.some(o => o.id === v)) err.push(`${c.id} stance ${k}`);
     }
   }
+  const ids = new Set(cands.map(c => c.id));
+  for (const p of e.staff || []) if (!p.id || !p.name || !p.role || (p.with && !ids.has(p.with))) err.push(`staff ${p.id}`);
+  for (const x of e.endorsers || []) if (!x.id || !['D', 'R'].includes(x.party) || !codes.has(x.home) || !(x.weight > 0)) err.push(`endorser ${x.id}`);
   for (const ev of e.events || []) {
     if (!ev.id || !DATE.test(ev.date || '')) err.push(`event ${ev.id} date`);
     if (!Array.isArray(ev.choices) || !ev.choices.length) err.push(`event ${ev.id} choices`);

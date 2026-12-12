@@ -4,6 +4,7 @@ import { doAction, slotCost } from './actions.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { generalMargin } from './general.js';
 import { bestSpeech } from './issues.js';
+import { hasRole, bestEndorser } from './staff.js';
 import { regionOf } from './util.js';
 
 // Upcoming contests for a party that haven't been held, with how much each is worth chasing.
@@ -36,7 +37,11 @@ function primaryMove(state, c, rand) {
   // Mostly the best target, sometimes the second.
   const t = targets[targets.length > 1 && rand() < 0.3 ? 1 : 0];
   if (c.money > 600 && rand() < 0.4) return ['runAds', t.state];
-  if (rand() < 0.12) return ['seekEndorsement'];
+  if (c.money > 600 && rand() < 0.15) {
+    const free = (getElection(state.year).staff || []).find(p => state.staff[p.id] === null && !hasRole(state, c.id, p.role));
+    if (free) return ['recruit', free.id];
+  }
+  if (rand() < 0.12) return ['seekEndorsement', bestEndorser(state, c)?.id];
   if (rand() < 0.15 && !Object.keys(c.emphasis).length) {
     const issue = bestSpeech(state, c, regionOf(state.year, t.state));
     if (issue) return ['giveSpeech', issue];

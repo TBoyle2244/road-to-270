@@ -3,6 +3,7 @@ import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost } from '../engin
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
+import { staffOf, ROLE_LABELS, HIRE_COST } from '../engine/staff.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName } from './common.js';
 import { primaryMap, generalMap } from './map.js';
 
@@ -15,8 +16,8 @@ const HELP = {
   debatePrep: 'Get ready for the next debate',
 };
 
-const SHORT = { fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', debatePrep: 'Prep', giveSpeech: 'Speech', changeStance: 'Switch' };
-const ISSUE_ACTIONS = new Set(['giveSpeech', 'changeStance']);
+const SHORT = { recruit: 'Hire', fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', debatePrep: 'Prep', giveSpeech: 'Speech', changeStance: 'Switch' };
+const ISSUE_ACTIONS = new Set(['giveSpeech', 'changeStance', 'recruit', 'seekEndorsement']);
 
 const PHASE = { invisible: 'Before the primaries', primaries: 'Primary season', convention: 'Conventions', general: 'General election', results: 'Results' };
 
@@ -73,8 +74,24 @@ function campaignTab(app) {
     </section>
     ${upcoming}
     ${debate ? `<section class="card"><h3>Next debate</h3><p>${fmtShort(debate.date)}: ${esc(debate.title)}. Prep level ${me.prep}.</p></section>` : ''}
+    ${teamCard(app, left)}
     <section class="card"><h3>This week: ${left} action${left === 1 ? '' : 's'} left</h3><p class="muted">Tap a planned action at the bottom to take it back.</p><div class="actions">${btns}</div></section>
     ${general || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
+}
+
+function teamCard(app, left) {
+  const g = app.game;
+  const e = getElection(g.year);
+  const me = g.candidates[g.playerId];
+  const team = staffOf(g, me.id);
+  const mine = (e.endorsers || []).filter(x => g.endorsers[x.id] === me.id);
+  return `<section class="card"><h3>Your team</h3>
+    ${team.map(p => `<div class="next"><span>${esc(p.name.replace(' (game)', ''))}</span><span class="muted">${ROLE_LABELS[p.role]}</span></div>`).join('') || '<p class="muted">No senior staff yet.</p>'}
+    <p style="margin-top:.6rem"><b>Endorsements:</b> ${mine.map(x => esc(x.name)).join(', ') || 'none yet'}</p>
+    <div class="actions">
+      <button data-act="sheet" data-kind="hire" ${left > 0 && me.money >= HIRE_COST ? '' : 'disabled'}>Hire someone<small>${money(HIRE_COST)} plus wages</small></button>
+      <button data-act="sheet" data-kind="endorse" ${left > 0 ? '' : 'disabled'}>Ask for an endorsement<small>A chance, not a promise</small></button>
+    </div></section>`;
 }
 
 function natLine(g) {

@@ -3,6 +3,7 @@ import { getEvent } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
+import { staffOf, ROLE_LABELS, ROLE_HELP, HIRE_COST } from '../engine/staff.js';
 import { esc, fmtDate, fmtShort, partyName } from './common.js';
 import { ideologyWord } from './setup.js';
 
@@ -59,6 +60,33 @@ export function targetSheet(game, action, queue = []) {
       .map(r => `<button class="opt" data-act="target" data-action="${action}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}</small></button>`).join('') || '<p>No states left to contest.</p>'}
     <button class="opt" data-act="close">Cancel</button>
   </div>`;
+}
+
+export function hireSheet(game) {
+  const e = getElection(game.year);
+  const me = game.candidates[game.playerId];
+  const taken = new Set(staffOf(game, me.id).map(p => p.role));
+  const free = (e.staff || []).filter(p => game.staff[p.id] === null && !taken.has(p.role));
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-title">
+    <h2 id="h-title">Hire someone</h2>
+    <p class="muted">${money(HIRE_COST)} to hire, then wages every week. One person per job. Staff from campaigns that fold become free.</p>
+    ${free.map(p => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${p.id}">${esc(p.name)}<small>${ROLE_LABELS[p.role]}: ${ROLE_HELP[p.role]}</small></button>`).join('') || '<p>Nobody is available right now.</p>'}
+    <button class="opt" data-act="close">Cancel</button></div>`;
+}
+
+export function endorseSheet(game) {
+  const e = getElection(game.year);
+  const me = game.candidates[game.playerId];
+  const list = (e.endorsers || []).filter(x => x.party === me.party);
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="e-title">
+    <h2 id="e-title">Ask for an endorsement</h2>
+    <p class="muted">Better odds with momentum, charisma, good polls, and views close to theirs. A win boosts you in their part of the country.</p>
+    ${list.map(x => {
+      const who = game.endorsers[x.id];
+      return `<button class="opt" data-act="qsheet" data-action="seekEndorsement" data-target="${x.id}" ${who ? 'disabled' : ''}>${esc(x.name)}
+        <small>${esc(x.title)}${who ? ` · endorsed ${esc(game.candidates[who].name)}` : ''} · In 1976: ${esc(x.real)}</small></button>`;
+    }).join('')}
+    <button class="opt" data-act="close">Cancel</button></div>`;
 }
 
 export function withdrawSheet() {

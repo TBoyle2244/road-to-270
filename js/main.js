@@ -7,7 +7,7 @@ import { NEEDS_TARGET, planSlots } from './engine/actions.js';
 import { saveGame, loadGame, clearSave } from './engine/save.js';
 import { renderSetup, defaultSetup } from './ui/setup.js';
 import { renderGame } from './ui/campaign.js';
-import { eventSheet, vpSheet, targetSheet, withdrawSheet } from './ui/event-modal.js';
+import { eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, REVEAL_ORDER } from './ui/results.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
@@ -27,7 +27,7 @@ function render() {
   if (g && app.screen === 'game') {
     if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
     else if (g.awaitingVp) sheet = vpSheet(g);
-    else if (app.sheet) sheet = app.sheet.kind === 'target' ? targetSheet(g, app.sheet.action, app.queue) : withdrawSheet();
+    else if (app.sheet) sheet = { target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g), endorse: () => endorseSheet(g) }[app.sheet.kind]?.() || withdrawSheet();
   }
   if (app.flash) { root.insertAdjacentHTML('afterbegin', `<div class="flash" role="status">${app.flash}</div>`); app.flash = null; }
   modal.innerHTML = sheet;
@@ -94,6 +94,8 @@ const handlers = {
   },
   target: d => { queueAction(d.action, d.code); app.sheet = null; },
   qissue: d => { queueAction(d.action, d.target); },
+  qsheet: d => { queueAction(d.action, d.target); app.sheet = null; },
+  sheet: d => { app.sheet = { kind: d.kind }; },
   tile: d => {
     if (app.screen !== 'game' || app.game.phase === 'results') return;
     app.sheet = null;

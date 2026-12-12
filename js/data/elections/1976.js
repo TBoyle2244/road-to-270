@@ -74,6 +74,48 @@ export default {
       ratings: { money: 65, charisma: 85, organization: 60, debate: 75 }, historicalExit: null },
   ],
 
+  // Campaign staff. "with" = who they worked for in 1976; they start on that team.
+  // Entries marked (game) are invented hires so every campaign has options.
+  staff: [
+    { id: 'hjordan', name: 'Hamilton Jordan', role: 'manager', with: 'carter' },
+    { id: 'jpowell', name: 'Jody Powell', role: 'press', with: 'carter' },
+    { id: 'pcaddell', name: 'Pat Caddell', role: 'pollster', with: 'carter' },
+    { id: 'grafshoon', name: 'Gerald Rafshoon', role: 'admaker', with: 'carter' },
+    { id: 'rmorton', name: 'Rogers Morton', role: 'manager', with: 'ford' },
+    { id: 'sspencer', name: 'Stuart Spencer', role: 'organizer', with: 'ford' },
+    { id: 'bteeter', name: 'Bob Teeter', role: 'pollster', with: 'ford' },
+    { id: 'jsears', name: 'John Sears', role: 'manager', with: 'reagan' },
+    { id: 'lnofziger', name: 'Lyn Nofziger', role: 'press', with: 'reagan' },
+    { id: 'mdeaver', name: 'Michael Deaver', role: 'organizer', with: 'reagan' },
+    { id: 'rwirthlin', name: 'Richard Wirthlin', role: 'pollster', with: 'reagan' },
+    { id: 'g-manager1', name: 'A veteran campaign manager (game)', role: 'manager' },
+    { id: 'g-manager2', name: 'A young hotshot manager (game)', role: 'manager' },
+    { id: 'g-press', name: 'A former wire-service reporter (game)', role: 'press' },
+    { id: 'g-pollster', name: 'A university pollster (game)', role: 'pollster' },
+    { id: 'g-admaker', name: 'A Madison Avenue ad man (game)', role: 'admaker' },
+    { id: 'g-organizer', name: 'A labor-union field organizer (game)', role: 'organizer' },
+    { id: 'g-fund1', name: 'A Wall Street finance chair (game)', role: 'fundraiser' },
+    { id: 'g-fund2', name: 'A Texas oilman finance chair (game)', role: 'fundraiser' },
+  ],
+
+  // Endorsers. "real" says what they actually did in 1976; in the game anyone can win them.
+  endorsers: [
+    { id: 'mlksr', name: 'Martin Luther King Sr.', title: 'Atlanta pastor', party: 'D', home: 'GA', weight: 4, ideology: -40, real: 'Backed Carter' },
+    { id: 'ayoung', name: 'Andrew Young', title: 'Congressman from Georgia', party: 'D', home: 'GA', weight: 3, ideology: -50, real: 'Backed Carter' },
+    { id: 'woodcock', name: 'Leonard Woodcock', title: 'President of the United Auto Workers', party: 'D', home: 'MI', weight: 4, ideology: -45, real: 'Backed Carter' },
+    { id: 'daley', name: 'Richard J. Daley', title: 'Mayor of Chicago', party: 'D', home: 'IL', weight: 5, ideology: -20, real: 'Backed Carter in June' },
+    { id: 'chavez', name: 'Cesar Chavez', title: 'United Farm Workers leader', party: 'D', home: 'CA', weight: 3, ideology: -70, real: 'Backed Jerry Brown' },
+    { id: 'meany', name: 'George Meany', title: 'President of the AFL-CIO', party: 'D', home: 'MD', weight: 5, ideology: -25, real: 'Stayed neutral in the primaries' },
+    { id: 'humphrey', name: 'Hubert Humphrey', title: 'Senator from Minnesota', party: 'D', home: 'MN', weight: 5, ideology: -45, real: 'Stayed out of the race' },
+    { id: 'tkennedy', name: 'Ted Kennedy', title: 'Senator from Massachusetts', party: 'D', home: 'MA', weight: 5, ideology: -65, real: 'Stayed neutral' },
+    { id: 'goldwater', name: 'Barry Goldwater', title: 'Senator from Arizona', party: 'R', home: 'AZ', weight: 4, ideology: 65, real: 'Backed Ford' },
+    { id: 'rockefeller', name: 'Nelson Rockefeller', title: 'Vice President', party: 'R', home: 'NY', weight: 4, ideology: 5, real: 'Backed Ford' },
+    { id: 'helms', name: 'Jesse Helms', title: 'Senator from North Carolina', party: 'R', home: 'NC', weight: 4, ideology: 85, real: 'Backed Reagan' },
+    { id: 'connally', name: 'John Connally', title: 'Former Governor of Texas', party: 'R', home: 'TX', weight: 4, ideology: 45, real: 'Backed Ford before the convention' },
+    { id: 'thurmond', name: 'Strom Thurmond', title: 'Senator from South Carolina', party: 'R', home: 'SC', weight: 3, ideology: 75, real: 'Backed Ford' },
+    { id: 'creed', name: 'Clarke Reed', title: 'Mississippi Republican chairman', party: 'R', home: 'MS', weight: 3, ideology: 60, real: 'Wavered, then went with Ford' },
+  ],
+
   vpShortlist: {
     D: [
       { id: 'mondale', name: 'Walter Mondale', home: 'MN', ideology: -50 },

@@ -1,4 +1,5 @@
 import { getElection } from '../data/index.js';
+import { hasRole } from './staff.js';
 
 export const SPEECH_WEEKS = 3;
 
@@ -31,7 +32,7 @@ export function issueFit(state, c, region, mode) {
     const emph = c.emphasis?.[issue.id] ? 2 : 1;
     fit += sal * (base + ((region && o.regions[region]) || 0)) * emph;
   }
-  return fit;
+  return hasRole(state, c.id, 'pollster') ? fit * 1.25 : fit;
 }
 
 // Best issue for a candidate to give a speech on in a region.
