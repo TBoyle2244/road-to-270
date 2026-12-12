@@ -15,7 +15,7 @@ export function runDebateInPlace(state, debate, rand) {
     win.momentum += 4;
     lose.momentum -= 2;
   } else {
-    const swing = Math.min(3, (scored[0].s - scored[1].s) / 10 + 0.5);
+    const swing = Math.min(2, (scored[0].s - scored[1].s) / 15 + 0.3);
     state.general.shift += win.party === 'D' ? swing : -swing;
   }
   for (const { c } of scored) c.prep = 0;

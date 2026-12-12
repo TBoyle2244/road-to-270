@@ -1,0 +1,77 @@
+import { getElection } from '../data/index.js';
+import { clone, placeInfo, regionOf, log } from './util.js';
+import { gauss } from './rng.js';
+
+const cap = (v, m) => Math.max(-m, Math.min(m, v));
+
+// Democratic margin (points) in one state. Positive = D ahead.
+export function generalMargin(state, code) {
+  const st = placeInfo(state.year, code);
+  const D = state.candidates[state.nominees.D], R = state.candidates[state.nominees.R];
+  if (!D || !R) return st.lean;
+  let m = st.lean + state.general.shift;
+  const home = (c, sign) => {
+    if (c.home === code) m += 8 * sign;
+    else if (st.region && regionOf(state.year, c.home) === st.region) m += (st.region === 'South' ? 6 : 2) * sign;
+  };
+  home(D, 1); home(R, -1);
+  if (state.vp.D?.home === code) m += 4;
+  if (state.vp.R?.home === code) m -= 4;
+  m += (D.ratings.charisma - R.ratings.charisma) / 8;
+  m -= (Math.abs(D.ideology) - Math.abs(R.ideology)) / 10; // moderates win swing voters
+  m += (D.momentum - R.momentum) * 0.2;
+  const pres = p => (state.general.presence[p][code] || 0) * 0.5 + (state.general.ads[p][code] || 0) * 0.4;
+  m += cap(pres('D'), 8) - cap(pres('R'), 8);
+  return m;
+}
+
+export function nationalMargin(state) {
+  const e = getElection(state.year);
+  let w = 0, sum = 0;
+  for (const st of e.states) { sum += generalMargin(state, st.code) * st.ev; w += st.ev; }
+  return sum / w;
+}
+
+// Two-way poll for a state from a margin.
+export const marginToPoll = m => ({ D: 50 + m / 2, R: 50 - m / 2 });
+
+export function decideWinner(ev, houseControl) {
+  if (ev.D > ev.R) return 'D';
+  if (ev.R > ev.D) return 'R';
+  return houseControl;
+}
+
+export function electionNight(state, rand) {
+  const e = getElection(state.year);
+  const national = gauss(rand) * 2;
+  const results = {};
+  const ev = { D: 0, R: 0 };
+  for (const st of e.states) {
+    const margin = generalMargin(state, st.code) + national + gauss(rand) * 3;
+    const winner = margin >= 0 ? 'D' : 'R';
+    results[st.code] = { winner, margin };
+    ev[winner] += st.ev;
+  }
+  const winner = decideWinner(ev, e.houseControl);
+  return { results, ev, winner, tie: ev.D === ev.R };
+}
+
+// Mutates state.
+export function finishElection(state, rand) {
+  const e = getElection(state.year);
+  const night = electionNight(state, rand);
+  state.results = night;
+  state.phase = 'results';
+  const winnerName = state.candidates[state.nominees[night.winner]].name;
+  const won = night.winner === state.playerParty;
+  const tieNote = night.tie ? ' The Electoral College ties 269–269 and the House decides.' : '';
+  state.outcome = { type: won ? 'won' : 'lost',
+    text: `${winnerName} wins the presidency, ${night.ev[night.winner]}–${night.ev[night.winner === 'D' ? 'R' : 'D']}.${tieNote}` };
+  log(state, `Election Day ${e.electionDay}: ${state.outcome.text}`);
+}
+
+export function generalWeek(input, rand) {
+  const state = clone(input);
+  if (state.date >= getElection(state.year).electionDay) finishElection(state, rand);
+  return state;
+}

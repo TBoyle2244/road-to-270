@@ -9,6 +9,8 @@ import { ACTIONS_PER_WEEK } from './state.js';
 import { runContestInPlace, checkDropoutsInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
 import { runConventionInPlace } from './convention.js';
+import { fireEventsInPlace } from './events.js';
+import { finishElection } from './general.js';
 
 export const GENERAL_GRANT = 3000; // 1976 public financing: equal grant to both nominees ($K, game scale)
 
@@ -109,6 +111,8 @@ export function advanceWeek(input, playerActions = []) {
   calendarStep(state, prev, rand);
   conventionStep(state, rand);
   phaseCheck(state);
+  if (state.phase !== 'results') fireEventsInPlace(state, prev);
+  if (state.phase === 'general' && state.date >= getElection(state.year).electionDay) finishElection(state, rand);
   Object.assign(state, { polls: updatePolls(state).polls });
   state.rngState = rand.getState();
   return state;

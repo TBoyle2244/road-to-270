@@ -6,6 +6,7 @@ import { runDebate } from '../js/engine/debates.js';
 import { advanceWeek } from '../js/engine/turn.js';
 import { getElection } from '../js/data/index.js';
 import { rng } from '../js/engine/rng.js';
+import { resolveEvent } from '../js/engine/events.js';
 
 const e = getElection(1976);
 const start = () => newGame({ year: 1976, party: 'D', playerId: 'carter', seed: 9 });
@@ -78,7 +79,10 @@ test('debate prep improves debate result on average', () => {
 
 test('weeks through Iowa move phase to primaries and award delegates', () => {
   let s = start();
-  for (let i = 0; i < 16; i++) s = advanceWeek(s, [{ action: 'fundraise' }, { action: 'campaignState', target: 'IA' }]);
+  for (let i = 0; i < 16; i++) {
+    while (s.pending.length) s = resolveEvent(s, s.pending[0], 0);
+    s = advanceWeek(s, [{ action: 'fundraise' }, { action: 'campaignState', target: 'IA' }]);
+  }
   assert.equal(s.phase, 'primaries');
   const total = Object.values(s.candidates).filter(c => c.party === 'D').reduce((a, c) => a + c.delegates, 0);
   assert.ok(total >= 47);
