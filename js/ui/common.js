@@ -1,0 +1,32 @@
+import { getElection } from '../data/index.js';
+
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+export const D_COLORS = ['#2f5fbf', '#1f8a70', '#6a4fb3', '#0f7c99', '#3d6b2f', '#8a5a1f', '#4b6584', '#9b3d7a', '#226b8f', '#5c7a29', '#7d5ba6', '#2c8c99'];
+export const R_COLORS = ['#c23b3b', '#d9711c', '#a3305b', '#b5651d'];
+
+export function colorOf(game, id) {
+  if (id === game.playerId && game.candidates[id].custom) return '#d4951a';
+  const e = getElection(game.year);
+  const c = game.candidates[id];
+  const same = e.candidates.filter(x => x.party === c.party).map(x => x.id);
+  const list = c.party === 'D' ? D_COLORS : R_COLORS;
+  return list[Math.max(0, same.indexOf(id)) % list.length];
+}
+
+export const lastName = name => {
+  const parts = String(name).replace(/".*?"\s*/g, '').trim().split(/\s+/);
+  const last = parts[parts.length - 1];
+  return /^(Jr\.?|III|II|IV)$/.test(last) && parts.length > 1 ? parts[parts.length - 2] : last;
+};
+
+export function pin(game, id, size = '') {
+  const c = game.candidates[id];
+  const out = !c.active && game.phase !== 'general' && game.phase !== 'results';
+  return `<span class="pin ${size} ${out ? 'out' : ''}" style="--c:${colorOf(game, id)}" aria-hidden="true">${esc(lastName(c.name))}</span>`;
+}
+
+export const fmtDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+export const fmtShort = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+export const partyName = p => (p === 'D' ? 'Democratic' : 'Republican');

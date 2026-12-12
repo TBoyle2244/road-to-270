@@ -18,6 +18,7 @@ export default {
   incumbentParty: 'R',
   parties: { D: 'Democratic', R: 'Republican' },
   delegatesToWin: { D: 1505, R: 1130 },
+  historicalResult: 'In real life, Jimmy Carter beat Gerald Ford 297 to 240 electoral votes. One Washington elector voted for Reagan.',
   blurb: 'Two years after Watergate, Gerald Ford is the only president never elected to national office. The economy is limping out of recession, trust in Washington is at a low, and both parties have open fights: Reagan is challenging Ford from the right, and a crowded Democratic field is wide open.',
 
   candidates: [

@@ -1,0 +1,67 @@
+import { getElection } from '../data/index.js';
+import { getEvent } from '../engine/events.js';
+import { generalMargin } from '../engine/general.js';
+import { placeInfo, money } from '../engine/util.js';
+import { ACTION_LABELS, COST } from '../engine/actions.js';
+import { esc, fmtDate, fmtShort, partyName } from './common.js';
+import { ideologyWord } from './setup.js';
+
+export function eventSheet(game, id) {
+  const ev = getEvent(game.year, id);
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+    <div class="dateline">${fmtDate(ev.date)}</div>
+    <h2 id="ev-title">${esc(ev.title)}</h2>
+    <p>${esc(ev.text)}</p>
+    ${ev.choices.map((c, i) => `<button class="opt" data-act="choose" data-id="${ev.id}" data-i="${i}">${esc(c.label)}</button>`).join('')}
+  </div>`;
+}
+
+export function vpSheet(game) {
+  const e = getElection(game.year);
+  const p = game.playerParty;
+  const conv = game.convention?.[p];
+  const ballots = conv ? (conv.ballots > 1 ? `after ${conv.ballots} ballots` : 'on the first ballot') : '';
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vp-title">
+    <div class="dateline">${fmtDate(e.conventions[p])}</div>
+    <h2 id="vp-title">You're the ${partyName(p)} nominee</h2>
+    <p>The convention nominated you ${ballots}. Now pick a running mate. Their home state leans your way, and the ticket's balance matters.</p>
+    ${e.vpShortlist[p].map(v => `<button class="opt" data-act="vp" data-id="${v.id}">${esc(v.name)}
+      <small>${esc(placeInfo(game.year, v.home).name)} (${placeInfo(game.year, v.home).ev} electoral votes) · ${ideologyWord(v.ideology)}</small></button>`).join('')}
+  </div>`;
+}
+
+// State picker for actions that need a target.
+export function targetSheet(game, action) {
+  const e = getElection(game.year);
+  let rows;
+  if (game.phase === 'general') {
+    rows = e.states.map(st => ({ code: st.code, name: st.name, m: generalMargin(game, st.code), ev: st.ev }))
+      .sort((a, b) => Math.abs(a.m) / a.ev - Math.abs(b.m) / b.ev)
+      .map(r => ({ code: r.code, label: r.name, note: `${r.ev} EV · ${r.m >= 0 ? 'D' : 'R'}+${Math.abs(r.m).toFixed(1)}` }));
+  } else {
+    const p = game.playerParty;
+    const seen = new Set();
+    rows = [];
+    e.calendar.forEach((c, i) => {
+      if (c.party !== p || game.contestsDone.includes(i) || seen.has(c.state)) return;
+      seen.add(c.state);
+      const poll = game.polls?.[p]?.states?.[c.state]?.[game.playerId];
+      rows.push({ code: c.state, label: placeInfo(game.year, c.state).name, note: `${fmtShort(c.date)} · ${c.delegates} delegates${poll != null ? ` · you ${poll.toFixed(0)}%` : ''}` });
+    });
+  }
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t-title">
+    <h2 id="t-title">${ACTION_LABELS[action]}: where?</h2>
+    <p class="muted">${money(COST[action])} each time.${game.phase === 'general' ? ' Sorted by how much a state could swing the race.' : ' Sorted by contest date.'}</p>
+    ${rows.map(r => `<button class="opt" data-act="target" data-action="${action}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}</small></button>`).join('') || '<p>No states left to contest.</p>'}
+    <button class="opt" data-act="close">Cancel</button>
+  </div>`;
+}
+
+export function withdrawSheet() {
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="w-title">
+    <h2 id="w-title">Drop out of the race?</h2>
+    <p>This ends your campaign. You can start a new one afterward.</p>
+    <button class="opt" data-act="withdraw">Drop out</button>
+    <button class="opt primary" data-act="close">Keep campaigning</button>
+  </div>`;
+}

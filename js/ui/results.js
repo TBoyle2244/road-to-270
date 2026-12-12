@@ -1,0 +1,50 @@
+import { getElection } from '../data/index.js';
+import { esc, fmtDate, partyName, pin } from './common.js';
+import { generalMap, TILES } from './map.js';
+
+// Reveal order on election night: east to west, like poll closings.
+export const REVEAL_ORDER = [...TILES].sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(t => t[0]);
+
+export function electionNight(game, shown) {
+  const e = getElection(game.year);
+  const revealed = {};
+  const ev = { D: 0, R: 0 };
+  for (const code of REVEAL_ORDER.slice(0, shown)) {
+    const r = game.results.results[code];
+    revealed[code] = r;
+    ev[r.winner] += e.states.find(s => s.code === code).ev;
+  }
+  const D = game.candidates[game.nominees.D], R = game.candidates[game.nominees.R];
+  const done = shown >= REVEAL_ORDER.length;
+  return `<div class="bunting"></div><section class="card">
+    <div class="dateline">${fmtDate(e.electionDay)}</div>
+    <h1>Election night</h1>
+    <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b></p>
+    <div class="ev-bar"><div style="width:${ev.D / 5.38}%;background:var(--dem)"></div><div style="flex:1"></div><div style="width:${ev.R / 5.38}%;background:var(--rep)"></div></div>
+    ${generalMap(game, revealed)}
+    <div class="pad"><button class="primary" style="width:100%" data-act="${done ? 'results' : 'skip-night'}">${done ? 'See the result' : 'Skip to the end'}</button></div>
+  </section>`;
+}
+
+export function resultsScreen(game) {
+  const e = getElection(game.year);
+  const me = game.candidates[game.playerId];
+  const o = game.outcome || { type: 'lost', text: '' };
+  const headline = { won: 'You won the presidency', lost: 'You lost the election', 'lost-nomination': 'You lost the nomination', withdrew: 'Your campaign is over' }[o.type];
+  const evLine = game.results ? `<p>Electoral votes: <b style="color:var(--dem)">${game.results.ev.D}</b> to <b style="color:var(--rep)">${game.results.ev.R}</b>.</p>` : '';
+  const delLine = o.type !== 'won' && o.type !== 'lost' ? `<p>You finished with ${me.delegates} delegates.</p>` : '';
+  return `<div class="bunting"></div><section class="card stack" style="text-align:center">
+    ${pin(game, game.playerId)}
+    <p class="big-result">${headline}</p>
+    <p>${esc(o.text)}</p>${evLine}${delLine}
+    <p class="muted">${esc(e.historicalResult || '')}</p>
+  </section>
+  <section class="card"><h3>How the ${game.year} race went</h3>
+    <p>${partyName('D')} nominee: <b>${esc(game.nominees.D ? game.candidates[game.nominees.D].name : 'not decided')}</b>${game.vp.D ? ` with ${esc(game.vp.D.name)}` : ''}</p>
+    <p>${partyName('R')} nominee: <b>${esc(game.nominees.R ? game.candidates[game.nominees.R].name : 'not decided')}</b>${game.vp.R ? ` with ${esc(game.vp.R.name)}` : ''}</p>
+  </section>
+  <div class="pad stack">
+    <button class="primary" style="width:100%" data-act="new">Start a new campaign</button>
+    <button style="width:100%" data-act="tab" data-tab="news">Read the campaign news</button>
+  </div>`;
+}

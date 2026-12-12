@@ -1,0 +1,147 @@
+import { newGame, ACTIONS_PER_WEEK } from './engine/state.js';
+import { advanceWeek } from './engine/turn.js';
+import { resolveEvent } from './engine/events.js';
+import { pickVP } from './engine/convention.js';
+import { updatePolls } from './engine/polls.js';
+import { NEEDS_TARGET } from './engine/actions.js';
+import { saveGame, loadGame, clearSave } from './engine/save.js';
+import { renderSetup, defaultSetup } from './ui/setup.js';
+import { renderGame } from './ui/campaign.js';
+import { eventSheet, vpSheet, targetSheet, withdrawSheet } from './ui/event-modal.js';
+import { electionNight, resultsScreen, REVEAL_ORDER } from './ui/results.js';
+
+const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
+const root = document.getElementById('app');
+const modal = document.getElementById('modal');
+let nightTimer = null;
+
+function render() {
+  const g = app.game;
+  if (app.screen === 'setup') root.innerHTML = renderSetup(app, !!loadGame());
+  else if (app.screen === 'night') root.innerHTML = electionNight(g, app.night);
+  else if (app.screen === 'results' && app.tab !== 'news') root.innerHTML = resultsScreen(g);
+  else root.innerHTML = renderGame(app);
+
+  // Modal priority: things the game is waiting on first.
+  let sheet = '';
+  if (g && app.screen === 'game') {
+    if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
+    else if (g.awaitingVp) sheet = vpSheet(g);
+    else if (app.sheet) sheet = app.sheet.kind === 'target' ? targetSheet(g, app.sheet.action) : withdrawSheet();
+  }
+  modal.innerHTML = sheet;
+  modal.hidden = !sheet;
+  if (sheet) modal.querySelector('button')?.focus();
+}
+
+function afterTurn() {
+  saveGame(app.game);
+  const g = app.game;
+  if (g.phase === 'results') {
+    if (g.results) startNight();
+    else app.screen = 'results';
+  }
+  render();
+}
+
+function startNight() {
+  app.screen = 'night';
+  app.night = 0;
+  clearInterval(nightTimer);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { app.night = REVEAL_ORDER.length; return; }
+  nightTimer = setInterval(() => {
+    app.night += 1;
+    if (app.night >= REVEAL_ORDER.length) clearInterval(nightTimer);
+    render();
+  }, 140);
+}
+
+function queueAction(action, target) {
+  if (app.queue.length >= ACTIONS_PER_WEEK) return;
+  app.queue.push(target ? { action, target } : { action });
+}
+
+const handlers = {
+  year: d => { app.setup.year = Number(d.year); app.setup.pick = null; },
+  party: d => { app.setup.party = d.party; app.setup.pick = null; },
+  pick: d => { app.setup.pick = d.id; },
+  continue: () => {
+    app.game = loadGame();
+    if (!app.game) return;
+    app.queue = []; app.tab = 'campaign';
+    app.screen = app.game.phase === 'results' ? 'results' : 'game';
+  },
+  start: () => {
+    const su = app.setup;
+    const opts = { year: su.year, party: su.party };
+    if (su.pick === 'custom') opts.custom = { ...su.custom, ratings: { ...su.custom.ratings } };
+    else opts.playerId = su.pick;
+    app.game = updatePolls(newGame(opts));
+    app.queue = []; app.tab = 'campaign'; app.screen = 'game';
+    saveGame(app.game);
+    scrollTo(0, 0);
+  },
+  tab: d => { app.tab = d.tab; if (app.game?.phase === 'results' && d.tab !== 'news') app.screen = 'results'; else if (app.game?.phase === 'results') app.screen = 'game'; },
+  mapParty: d => { app.mapParty = d.party; },
+  action: d => {
+    if (NEEDS_TARGET.has(d.action)) app.sheet = { kind: 'target', action: d.action };
+    else queueAction(d.action);
+  },
+  target: d => { queueAction(d.action, d.code); app.sheet = null; },
+  tile: d => {
+    if (app.screen !== 'game' || app.game.phase === 'results') return;
+    app.sheet = null;
+    queueAction('campaignState', d.code);
+  },
+  unqueue: d => { app.queue.splice(Number(d.i), 1); },
+  close: () => { app.sheet = null; },
+  'withdraw-ask': () => { app.sheet = { kind: 'withdraw' }; },
+  withdraw: () => { app.sheet = null; app.game = advanceWeek(app.game, [{ action: 'withdraw' }]); afterTurn(); return true; },
+  'end-week': () => {
+    if (app.game.pending.length || app.game.awaitingVp) return;
+    app.game = advanceWeek(app.game, app.queue);
+    app.queue = [];
+    afterTurn();
+    return true;
+  },
+  choose: d => { app.game = resolveEvent(app.game, d.id, Number(d.i)); saveGame(app.game); },
+  vp: d => { app.game = pickVP(app.game, app.game.playerParty, d.id); saveGame(app.game); },
+  'skip-night': () => { clearInterval(nightTimer); app.night = REVEAL_ORDER.length; },
+  results: () => { app.screen = 'results'; app.tab = 'campaign'; scrollTo(0, 0); },
+  new: () => { clearSave(); app.game = null; app.setup = defaultSetup(); app.screen = 'setup'; app.tab = 'campaign'; scrollTo(0, 0); },
+};
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (el === modal) return;
+  const h = handlers[el.dataset.act];
+  if (!h) return;
+  if (!h(el.dataset)) render();
+});
+
+// Tap outside a sheet closes optional sheets (never events or the VP pick).
+modal.addEventListener('click', ev => {
+  if (ev.target === modal && app.sheet) { app.sheet = null; render(); }
+});
+
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  const cu = app.setup.custom;
+  if (!el.dataset.in) return;
+  if (el.dataset.in === 'name') { cu.name = el.value; const b = root.querySelector('[data-act=start]'); if (b) b.disabled = !cu.name.trim(); return; }
+  if (el.dataset.in === 'home') cu.home = el.value;
+  if (el.dataset.in === 'ideology') cu.ideology = Number(el.value);
+  if (el.dataset.in === 'rating') cu.ratings[el.dataset.key] = Number(el.value);
+  const y = scrollY;
+  render();
+  root.querySelector(`[data-in="${el.dataset.in}"]${el.dataset.key ? `[data-key="${el.dataset.key}"]` : ''}`)?.focus();
+  scrollTo(0, y);
+});
+
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && app.sheet) { app.sheet = null; render(); }
+});
+
+render();

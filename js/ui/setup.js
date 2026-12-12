@@ -1,0 +1,89 @@
+import { getElection, YEARS } from '../data/index.js';
+import { esc, partyName, lastName, D_COLORS, R_COLORS } from './common.js';
+
+export const CUSTOM_POINTS = 240;
+const RATING_LABELS = { money: 'Fundraising', charisma: 'Charisma', organization: 'Organization', debate: 'Debating' };
+
+export function defaultSetup() {
+  return { year: YEARS[0], party: null, pick: null,
+    custom: { name: '', home: 'TX', ideology: 0, ratings: { money: 60, charisma: 60, organization: 60, debate: 60 } } };
+}
+
+export const pointsLeft = custom => CUSTOM_POINTS - Object.values(custom.ratings).reduce((a, b) => a + Number(b), 0);
+
+export function renderSetup(app, hasSave) {
+  const su = app.setup;
+  const e = getElection(su.year);
+  const yearBtns = YEARS.map(y => `<button data-act="year" data-year="${y}" class="${y === su.year ? 'on' : ''}" aria-pressed="${y === su.year}">${y}</button>`).join('');
+  const colors = { D: D_COLORS, R: R_COLORS };
+
+  let field = '';
+  if (su.party) {
+    const list = e.candidates.filter(c => c.party === su.party);
+    field = `<section class="card stack">
+      <h2>Who are you running as?</h2>
+      <div class="field">
+        ${list.map((c, i) => `<button class="badge-pick" data-act="pick" data-id="${c.id}" aria-pressed="${su.pick === c.id}">
+          <span class="pin" style="--c:${colors[su.party][i % colors[su.party].length]}">${esc(lastName(c.name))}</span>${esc(c.name)}</button>`).join('')}
+        <button class="badge-pick" data-act="pick" data-id="custom" aria-pressed="${su.pick === 'custom'}">
+          <span class="pin" style="--c:#d4951a">You</span>Create your own</button>
+      </div>
+      ${su.pick && su.pick !== 'custom' ? pickedInfo(e, su.pick) : ''}
+      ${su.pick === 'custom' ? customForm(e, su.custom) : ''}
+    </section>`;
+  }
+
+  const canStart = su.party && su.pick && (su.pick !== 'custom' || (su.custom.name.trim() && pointsLeft(su.custom) >= 0));
+  return `<div class="bunting"></div>
+  <header class="title">
+    <h1>Road to 270</h1>
+    <p>Run for president against the real candidates of a real election year, from the first handshake in Iowa to election night.</p>
+    ${hasSave ? '<button class="primary" data-act="continue">Continue saved campaign</button>' : ''}
+  </header>
+  <section class="card stack">
+    <h2>Pick an election</h2>
+    <div class="years">${yearBtns}</div>
+    <p class="muted">More years are on the way. Every cycle from 1972 to 2024 is planned.</p>
+    <p>${esc(e.blurb)}</p>
+  </section>
+  <section class="card stack">
+    <h2>Pick a party</h2>
+    <div class="choice-row">
+      <button class="dem ${su.party === 'D' ? 'on' : ''}" data-act="party" data-party="D" aria-pressed="${su.party === 'D'}">Democratic</button>
+      <button class="rep ${su.party === 'R' ? 'on' : ''}" data-act="party" data-party="R" aria-pressed="${su.party === 'R'}">Republican</button>
+    </div>
+  </section>
+  ${field}
+  <div class="pad"><button class="primary" style="width:100%" data-act="start" ${canStart ? '' : 'disabled'}>${su.party ? `Start the ${partyName(su.party)} campaign` : 'Start the campaign'}</button></div>`;
+}
+
+function pickedInfo(e, id) {
+  const c = e.candidates.find(x => x.id === id);
+  const late = c.entryDate ? ` Historically entered the race on ${c.entryDate}; as the player you start now.` : '';
+  return `<div><h3>${esc(c.name)}</h3><p class="muted">${esc(c.title)}.${late}</p>
+    <div class="ratings">${Object.entries(RATING_LABELS).map(([k, l]) => `<span>${l}</span><b>${c.ratings[k]}</b>`).join('')}</div></div>`;
+}
+
+function customForm(e, cu) {
+  const left = pointsLeft(cu);
+  const states = [...e.states].sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="stack">
+    <label>Your name<input data-in="name" value="${esc(cu.name)}" maxlength="40" autocomplete="off" placeholder="e.g. Pat Morgan"></label>
+    <label>Home state<select data-in="home">${states.map(s => `<option value="${s.code}" ${s.code === cu.home ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label>Where you stand: <b>${ideologyWord(cu.ideology)}</b>
+      <input type="range" min="-100" max="100" step="5" data-in="ideology" value="${cu.ideology}" aria-label="Ideology, liberal to conservative"></label>
+    <p class="muted">Spread ${CUSTOM_POINTS} points across your skills (10 to 95 each). <b style="color:${left < 0 ? 'var(--rep)' : 'inherit'}">${left} left.</b></p>
+    <div class="ratings">${Object.entries(RATING_LABELS).map(([k, l]) => `
+      <label for="r-${k}">${l}</label><b>${cu.ratings[k]}</b>
+      <input id="r-${k}" style="grid-column:1/3" type="range" min="10" max="95" step="5" data-in="rating" data-key="${k}" value="${cu.ratings[k]}">`).join('')}</div>
+  </div>`;
+}
+
+export function ideologyWord(v) {
+  v = Number(v);
+  if (v <= -60) return 'Liberal';
+  if (v <= -20) return 'Center-left';
+  if (v < 20) return 'Moderate';
+  if (v < 60) return 'Center-right';
+  return 'Conservative';
+}
