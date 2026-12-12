@@ -111,25 +111,37 @@ export default {
     { id: 'goldwater', name: 'Barry Goldwater', title: 'Senator from Arizona', party: 'R', home: 'AZ', weight: 4, ideology: 65, real: 'Backed Ford' },
     { id: 'rockefeller', name: 'Nelson Rockefeller', title: 'Vice President', party: 'R', home: 'NY', weight: 4, ideology: 5, real: 'Backed Ford' },
     { id: 'helms', name: 'Jesse Helms', title: 'Senator from North Carolina', party: 'R', home: 'NC', weight: 4, ideology: 85, real: 'Backed Reagan' },
-    { id: 'connally', name: 'John Connally', title: 'Former Governor of Texas', party: 'R', home: 'TX', weight: 4, ideology: 45, real: 'Backed Ford before the convention' },
+    { id: 'connally', debate: 65, name: 'John Connally', title: 'Former Governor of Texas', party: 'R', home: 'TX', weight: 4, ideology: 45, real: 'Backed Ford before the convention' },
     { id: 'thurmond', name: 'Strom Thurmond', title: 'Senator from South Carolina', party: 'R', home: 'SC', weight: 3, ideology: 75, real: 'Backed Ford' },
     { id: 'creed', name: 'Clarke Reed', title: 'Mississippi Republican chairman', party: 'R', home: 'MS', weight: 3, ideology: 60, real: 'Wavered, then went with Ford' },
   ],
 
+  // Independent and third-party candidates in the general election.
+  thirdParty: [
+    { id: 'mccarthy', name: 'Eugene McCarthy', title: 'Former Senator from Minnesota, running as an independent', home: 'MN', ideology: -50, share: 0.9, draws: { D: 0.7, R: 0.3 },
+      real: 'Won about 0.9% of the national vote' },
+  ],
+
+  // Approximate poll-closing hour (Eastern time, 24h) used to pace election night. Modern schedule, not exact 1976 times.
+  pollClose: { GA: 19, IN: 19, KY: 19, SC: 19, VT: 19, VA: 19, FL: 19, OH: 19.5, WV: 19.5, NC: 19.5,
+    AL: 20, CT: 20, DE: 20, DC: 20, IL: 20, ME: 20, MD: 20, MA: 20, MS: 20, MO: 20, NH: 20, NJ: 20, OK: 20, PA: 20, RI: 20, TN: 20, TX: 20,
+    AR: 20.5, AZ: 21, CO: 21, KS: 21, LA: 21, MI: 21, MN: 21, NE: 21, NM: 21, NY: 21, ND: 21, SD: 21, WI: 21, WY: 21,
+    IA: 22, MT: 22, NV: 22, UT: 22, CA: 23, ID: 23, OR: 23, WA: 23, HI: 23, AK: 25 },
+
   vpShortlist: {
     D: [
-      { id: 'mondale', name: 'Walter Mondale', home: 'MN', ideology: -50 },
-      { id: 'muskie', name: 'Ed Muskie', home: 'ME', ideology: -40 },
-      { id: 'glenn', name: 'John Glenn', home: 'OH', ideology: -20 },
-      { id: 'stevenson', name: 'Adlai Stevenson III', home: 'IL', ideology: -35 },
-      { id: 'rodino', name: 'Peter Rodino', home: 'NJ', ideology: -40 },
+      { id: 'mondale', debate: 65, name: 'Walter Mondale', home: 'MN', ideology: -50 },
+      { id: 'muskie', debate: 60, name: 'Ed Muskie', home: 'ME', ideology: -40 },
+      { id: 'glenn', debate: 55, name: 'John Glenn', home: 'OH', ideology: -20 },
+      { id: 'stevenson', debate: 50, name: 'Adlai Stevenson III', home: 'IL', ideology: -35 },
+      { id: 'rodino', debate: 55, name: 'Peter Rodino', home: 'NJ', ideology: -40 },
     ],
     R: [
-      { id: 'dole', name: 'Bob Dole', home: 'KS', ideology: 45 },
-      { id: 'baker', name: 'Howard Baker', home: 'TN', ideology: 30 },
+      { id: 'dole', debate: 55, name: 'Bob Dole', home: 'KS', ideology: 45 },
+      { id: 'baker', debate: 65, name: 'Howard Baker', home: 'TN', ideology: 30 },
       { id: 'connally', name: 'John Connally', home: 'TX', ideology: 45 },
-      { id: 'ruckelshaus', name: 'William Ruckelshaus', home: 'IN', ideology: 15 },
-      { id: 'schweiker', name: 'Richard Schweiker', home: 'PA', ideology: 0 },
+      { id: 'ruckelshaus', debate: 55, name: 'William Ruckelshaus', home: 'IN', ideology: 15 },
+      { id: 'schweiker', debate: 50, name: 'Richard Schweiker', home: 'PA', ideology: 0 },
     ],
   },
 

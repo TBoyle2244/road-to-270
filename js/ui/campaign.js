@@ -1,7 +1,7 @@
 import { getElection } from '../data/index.js';
 import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost } from '../engine/actions.js';
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
-import { nationalMargin, generalMargin } from '../engine/general.js';
+import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
 import { staffOf, ROLE_LABELS, HIRE_COST } from '../engine/staff.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName } from './common.js';
@@ -134,12 +134,50 @@ function bars(g, rows, max = 100) {
     <span class="num">${label}</span><span class="who">${esc(g.candidates[id].name)}${g.candidates[id].active ? '' : ' (out)'}</span></div>`).join('');
 }
 
+// Weekly poll trend: primary race lines, or the general-election margin.
+function trendChart(g) {
+  const h = (g.history || []).filter(x => (g.phase === 'general' ? x.m !== null : true));
+  if (h.length < 2) return '<p class="muted">The trend chart fills in as the weeks go by.</p>';
+  const W = 340, H = 150, pad = 26;
+  const x = i => pad + (i / (h.length - 1)) * (W - pad - 6);
+  if (g.phase === 'general') {
+    const ms = h.map(p => p.m);
+    const lim = Math.max(5, ...ms.map(Math.abs));
+    const y = v => H / 2 - (v / lim) * (H / 2 - 10);
+    const path = ms.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="National margin by week">
+      <rect x="${pad}" y="0" width="${W - pad}" height="${H / 2}" fill="rgba(47,95,191,.07)"/><rect x="${pad}" y="${H / 2}" width="${W - pad}" height="${H / 2}" fill="rgba(194,59,59,.07)"/>
+      <line x1="${pad}" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#9aa6c2"/>
+      <text x="2" y="14" class="ax">D+${lim.toFixed(0)}</text><text x="2" y="${H - 4}" class="ax">R+${lim.toFixed(0)}</text>
+      <path d="${path}" fill="none" stroke="var(--navy)" stroke-width="2.5"/></svg>`;
+  }
+  const party = g.playerParty;
+  const ids = Object.entries(g.polls?.[party]?.national || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => id);
+  if (!ids.includes(g.playerId) && g.candidates[g.playerId].active) ids.push(g.playerId);
+  const max = Math.max(20, ...h.flatMap(p => ids.map(id => p.p[party]?.[id] || 0)));
+  const y = v => H - 8 - (v / max) * (H - 18);
+  const lines = ids.map(id => {
+    const pts = h.map((p, i) => p.p[party]?.[id] != null ? `${x(i).toFixed(1)},${y(p.p[party][id]).toFixed(1)}` : null);
+    const d = pts.map((pt, i) => (pt ? `${i && pts[i - 1] ? 'L' : 'M'}${pt}` : '')).join('');
+    return `<path d="${d}" fill="none" stroke="${colorOf(g, id)}" stroke-width="${id === g.playerId ? 3.5 : 2}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${partyName(party)} national poll by week">
+    <line x1="${pad}" x2="${W}" y1="${H - 8}" y2="${H - 8}" stroke="#9aa6c2"/><text x="2" y="14" class="ax">${max.toFixed(0)}%</text>${lines}</svg>
+    <div class="legend">${ids.map(id => `<span><i style="background:${colorOf(g, id)}"></i>${esc(g.candidates[id].name)}</span>`).join('')}</div>`;
+}
+
 function pollsTab(g) {
   const e = getElection(g.year);
   if (g.phase === 'general') {
     const close = e.states.map(st => ({ st, m: generalMargin(g, st.code) }))
       .sort((a, b) => Math.abs(a.m) - Math.abs(b.m)).slice(0, 10);
-    return `<section class="card"><h2>National</h2><p class="big-result">${natLine(g)}</p></section>
+    const e2 = getElection(g.year);
+    const third = (e2.thirdParty || []).map(t => {
+      let w = 0, sum = 0;
+      for (const st of e2.states) { sum += thirdPartyShare(g, st.code, t.id) * st.ev; w += st.ev; }
+      return `<p class="muted">${esc(t.name)} (independent): about ${(sum / w).toFixed(1)}%</p>`;
+    }).join('');
+    return `<section class="card"><h2>National</h2><p class="big-result">${natLine(g)}</p>${third}${trendChart(g)}</section>
       <section class="card"><h2>Closest states</h2>${close.map(({ st, m }) =>
         `<div class="next"><span>${esc(st.name)} (${st.ev})</span><b style="color:${m >= 0 ? 'var(--dem)' : 'var(--rep)'}">${m >= 0 ? 'D' : 'R'}+${Math.abs(m).toFixed(1)}</b></div>`).join('')}</section>`;
   }
@@ -148,7 +186,7 @@ function pollsTab(g) {
     const rows = Object.entries(nat).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, value: v, label: `${v.toFixed(0)}%` }));
     const dels = Object.values(g.candidates).filter(c => c.party === p && c.delegates > 0).sort((a, b) => b.delegates - a.delegates)
       .map(c => ({ id: c.id, value: c.delegates, label: String(c.delegates) }));
-    return `<section class="card"><h2>${partyName(p)} race</h2>
+    return `${p === g.playerParty ? `<section class="card"><h2>Your race, week by week</h2>${trendChart(g)}</section>` : ''}<section class="card"><h2>${partyName(p)} race</h2>
       <h3>National poll</h3>${bars(g, rows, Math.max(50, ...rows.map(r => r.value)))}
       ${dels.length ? `<h3 style="margin-top:1rem">Delegates (${e.delegatesToWin[p]} to win)</h3>${bars(g, dels, e.delegatesToWin[p])}` : ''}</section>`;
   }).join('');

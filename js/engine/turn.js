@@ -11,7 +11,7 @@ import { runDebateInPlace } from './debates.js';
 import { runConventionInPlace } from './convention.js';
 import { needsFloor } from './floor.js';
 import { fireEventsInPlace } from './events.js';
-import { finishElection } from './general.js';
+import { finishElection, nationalMargin } from './general.js';
 
 export const GENERAL_GRANT = 3000; // 1976 public financing: equal grant to both nominees ($K, game scale)
 
@@ -122,8 +122,19 @@ export function advanceWeek(input, playerActions = []) {
   if (state.phase !== 'results') fireEventsInPlace(state, prev);
   if (state.phase === 'general' && state.date >= getElection(state.year).electionDay) finishElection(state, rand);
   Object.assign(state, { polls: updatePolls(state).polls });
+  recordHistory(state);
   state.rngState = rand.getState();
   return state;
+}
+
+function recordHistory(state) {
+  state.history = state.history || [];
+  const p = {};
+  for (const party of ['D', 'R']) {
+    p[party] = Object.fromEntries(Object.entries(state.polls?.[party]?.national || {}).map(([k, v]) => [k, Math.round(v * 10) / 10]));
+  }
+  const m = state.phase === 'general' || state.phase === 'results' && state.results ? Math.round(nationalMargin(state) * 10) / 10 : null;
+  state.history.push({ date: state.date, p, m });
 }
 
 export { getElection };

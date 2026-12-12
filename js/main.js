@@ -10,7 +10,7 @@ import { saveGame, loadGame, clearSave } from './engine/save.js';
 import { renderSetup, defaultSetup } from './ui/setup.js';
 import { renderGame } from './ui/campaign.js';
 import { floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
-import { electionNight, resultsScreen, REVEAL_ORDER } from './ui/results.js';
+import { electionNight, resultsScreen, nightLength } from './ui/results.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
 const root = document.getElementById('app');
@@ -53,12 +53,12 @@ function startNight() {
   app.night = 0;
   clearInterval(nightTimer);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { app.night = REVEAL_ORDER.length; return; }
+  if (reduce) { app.night = nightLength(app.game); return; }
   nightTimer = setInterval(() => {
     app.night += 1;
-    if (app.night >= REVEAL_ORDER.length) clearInterval(nightTimer);
+    if (app.night >= nightLength(app.game) - 1) clearInterval(nightTimer);
     render();
-  }, 140);
+  }, 1300);
 }
 
 function queueAction(action, target) {
@@ -124,7 +124,7 @@ const handlers = {
     return true;
   },
   vp: d => { app.game = pickVP(app.game, app.game.playerParty, d.id); saveGame(app.game); },
-  'skip-night': () => { clearInterval(nightTimer); app.night = REVEAL_ORDER.length; },
+  'skip-night': () => { clearInterval(nightTimer); app.night = nightLength(app.game); },
   results: () => { app.screen = 'results'; app.tab = 'campaign'; scrollTo(0, 0); },
   new: () => { clearSave(); app.game = null; app.setup = defaultSetup(); app.screen = 'setup'; app.tab = 'campaign'; scrollTo(0, 0); },
 };

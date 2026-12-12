@@ -30,7 +30,7 @@ function grid(cells) {
       const code = byPos[`${r},${c}`];
       if (!code) { html += '<span></span>'; continue; }
       const cell = cells[code] || {};
-      html += `<button class="tile ${cell.light ? 'light' : ''}" style="background:${cell.bg || '#c9d1e2'}" data-act="tile" data-code="${code}" title="${esc(cell.title || code)}">${code}</button>`;
+      html += `<button class="tile ${cell.light ? 'light' : ''} ${cell.cls || ''}" style="background:${cell.bg || '#c9d1e2'}" data-act="tile" data-code="${code}" title="${esc(cell.title || code)}">${code}</button>`;
     }
   }
   return html + '</div>';
@@ -49,13 +49,13 @@ export function primaryMap(game, party) {
   return grid(cells);
 }
 
-export function generalMap(game, revealed = null) {
+export function generalMap(game, revealed = null, tooClose = []) {
   const e = getElection(game.year);
   const cells = {};
   for (const st of e.states) {
     if (revealed) {
       const r = revealed[st.code];
-      cells[st.code] = r ? { bg: r.winner === 'D' ? '#2f5fbf' : '#c23b3b', title: st.name } : { bg: '#dde3ee', light: true };
+      cells[st.code] = r ? { bg: r.winner === 'D' ? '#2f5fbf' : '#c23b3b', title: st.name } : tooClose.includes(st.code) ? { bg: '#dde3ee', light: true, cls: 'close', title: `${st.name}: too close to call` } : { bg: '#dde3ee', light: true };
     } else {
       const m = generalMargin(game, st.code);
       cells[st.code] = { bg: marginColor(m), light: Math.abs(m) < 3, title: `${st.name}: ${m >= 0 ? 'D' : 'R'}+${Math.abs(m).toFixed(1)}` };

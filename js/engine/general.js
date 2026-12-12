@@ -5,6 +5,28 @@ import { issueFit } from './issues.js';
 
 const cap = (v, m) => Math.max(-m, Math.min(m, v));
 
+// Independent candidates' share (percent) in a state.
+export function thirdPartyShare(state, code, which) {
+  const e = getElection(state.year);
+  if (state.noThirdParty) return 0;
+  let total = 0;
+  for (const t of e.thirdParty || []) {
+    if (which && t.id !== which) continue;
+    let sh = t.share * (t.home === code ? 2.5 : 1);
+    const D = state.candidates[state.nominees.D];
+    if (D && t.draws.D > 0.5 && D.ideology > -20) sh *= 1.3; // a centrist Democrat leaves room on the left
+    total += sh;
+  }
+  return total;
+}
+
+function thirdPartyNet(state, code) {
+  const e = getElection(state.year);
+  let net = 0;
+  for (const t of e.thirdParty || []) net += thirdPartyShare(state, code, t.id) * (t.draws.D - t.draws.R);
+  return net;
+}
+
 // Democratic margin (points) in one state. Positive = D ahead.
 export function generalMargin(state, code) {
   const st = placeInfo(state.year, code);
@@ -21,6 +43,7 @@ export function generalMargin(state, code) {
   m += (D.ratings.charisma - R.ratings.charisma) / 8;
   m -= (Math.abs(D.ideology) - Math.abs(R.ideology)) / 10; // moderates win swing voters
   m += (D.momentum - R.momentum) * 0.2;
+  m -= thirdPartyNet(state, code);
   m += (((st.region && D.boost?.[st.region]) || 0) - ((st.region && R.boost?.[st.region]) || 0)) * 0.5;
   m += (issueFit(state, D, st.region, 'general') - issueFit(state, R, st.region, 'general')) * 0.5;
   const pres = p => (state.general.presence[p][code] || 0) * 0.5 + (state.general.ads[p][code] || 0) * 0.4;
@@ -56,7 +79,13 @@ export function electionNight(state, rand) {
     ev[winner] += st.ev;
   }
   const winner = decideWinner(ev, e.houseControl);
-  return { results, ev, winner, tie: ev.D === ev.R };
+  const thirdParty = {};
+  for (const t of e.thirdParty || []) {
+    let w = 0, sum = 0;
+    for (const st of e.states) { sum += thirdPartyShare(state, st.code, t.id) * st.ev; w += st.ev; }
+    thirdParty[t.id] = sum / w;
+  }
+  return { results, ev, winner, tie: ev.D === ev.R, thirdParty };
 }
 
 // Mutates state.

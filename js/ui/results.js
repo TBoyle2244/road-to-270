@@ -1,37 +1,41 @@
 import { getElection } from '../data/index.js';
 import { esc, fmtDate, partyName, pin } from './common.js';
-import { generalMap, TILES } from './map.js';
+import { generalMap } from './map.js';
+import { nightSteps } from '../engine/night.js';
 
-// Reveal order on election night: east to west, like poll closings.
-export const REVEAL_ORDER = [...TILES].sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(t => t[0]);
-
-export function electionNight(game, shown) {
+export function electionNight(game, step) {
   const e = getElection(game.year);
-  const revealed = {};
+  const steps = nightSteps(game);
+  const cur = steps[Math.min(step, steps.length - 1)];
+  const revealed = {}, closeNow = [];
   const ev = { D: 0, R: 0 };
-  for (const code of REVEAL_ORDER.slice(0, shown)) {
-    const r = game.results.results[code];
-    revealed[code] = r;
-    ev[r.winner] += e.states.find(s => s.code === code).ev;
+  const closedSoFar = new Set(steps.slice(0, Math.min(step, steps.length - 1) + 1).flatMap(s => s.closing));
+  for (const st of e.states) {
+    if (cur.called[st.code]) { revealed[st.code] = { winner: cur.called[st.code] }; ev[cur.called[st.code]] += st.ev; }
+    else if (closedSoFar.has(st.code)) closeNow.push(st.code);
   }
   const D = game.candidates[game.nominees.D], R = game.candidates[game.nominees.R];
-  const done = shown >= REVEAL_ORDER.length;
+  const done = step >= steps.length - 1;
   return `<div class="bunting"></div><section class="card">
-    <div class="dateline">${fmtDate(e.electionDay)}</div>
+    <div class="dateline">${fmtDate(e.electionDay)} · ${cur.label}</div>
     <h1>Election night</h1>
-    <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b></p>
+    <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b> <span class="muted">(270 to win)</span></p>
     <div class="ev-bar"><div style="width:${ev.D / 5.38}%;background:var(--dem)"></div><div style="flex:1"></div><div style="width:${ev.R / 5.38}%;background:var(--rep)"></div></div>
-    ${generalMap(game, revealed)}
+    ${generalMap(game, revealed, closeNow)}
+    <p class="muted">${closeNow.length ? `Too close to call: ${closeNow.join(', ')}. ` : ''}Poll-closing times are approximate.</p>
     <div class="pad"><button class="primary" style="width:100%" data-act="${done ? 'results' : 'skip-night'}">${done ? 'See the result' : 'Skip to the end'}</button></div>
   </section>`;
 }
+
+export const nightLength = game => nightSteps(game).length;
 
 export function resultsScreen(game) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
   const o = game.outcome || { type: 'lost', text: '' };
   const headline = { won: 'You won the presidency', lost: 'You lost the election', 'lost-nomination': 'You lost the nomination', withdrew: 'Your campaign is over' }[o.type];
-  const evLine = game.results ? `<p>Electoral votes: <b style="color:var(--dem)">${game.results.ev.D}</b> to <b style="color:var(--rep)">${game.results.ev.R}</b>.</p>` : '';
+  const third = game.results?.thirdParty ? Object.entries(game.results.thirdParty).map(([id, v]) => `${esc((e.thirdParty || []).find(t => t.id === id)?.name || id)} ${v.toFixed(1)}%`).join(', ') : '';
+  const evLine = game.results ? `<p>Electoral votes: <b style="color:var(--dem)">${game.results.ev.D}</b> to <b style="color:var(--rep)">${game.results.ev.R}</b>.${third ? ` Independent: ${third}.` : ''}</p>` : '';
   const delLine = o.type !== 'won' && o.type !== 'lost' ? `<p>You finished with ${me.delegates} delegates.</p>` : '';
   return `<div class="bunting"></div><section class="card stack" style="text-align:center">
     ${pin(game, game.playerId)}
