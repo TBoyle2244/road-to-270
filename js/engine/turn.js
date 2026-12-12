@@ -6,9 +6,27 @@ import { aiTurnInPlace } from './ai.js';
 import { updatePolls } from './polls.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 
-// Hooks later phases register so this file stays the single weekly loop.
-const hooks = [];
-export function registerWeeklyHook(fn) { hooks.push(fn); }
+import { runContestInPlace, checkDropoutsInPlace } from './primaries.js';
+import { runDebateInPlace } from './debates.js';
+
+// Everything dated in (prev, now]: contests, debates, then dropouts.
+function calendarStep(state, prev, rand) {
+  const e = getElection(state.year);
+  e.calendar.forEach((c, i) => {
+    if (c.date > prev && c.date <= state.date && !state.contestsDone.includes(i) && !state.nominees[c.party]) {
+      runContestInPlace(state, i, rand);
+    }
+  });
+  if (state.phase === 'invisible' && state.contestsDone.length) state.phase = 'primaries';
+  (e.debates || []).forEach((d, i) => {
+    if (d.date > prev && d.date <= state.date && !state.debatesDone.includes(i)) {
+      state.debatesDone.push(i);
+      if (d.phase === 'primary' ? !state.nominees[d.party] : state.phase === 'general') runDebateInPlace(state, d, rand);
+    }
+  });
+  state.polls = updatePolls(state).polls;
+  checkDropoutsInPlace(state);
+}
 
 function upkeep(state) {
   for (const c of Object.values(state.candidates)) {
@@ -42,7 +60,12 @@ export function advanceWeek(input, playerActions = []) {
   const me = state.candidates[state.playerId];
 
   for (const a of playerActions.slice(0, ACTIONS_PER_WEEK)) {
-    if (a.action === 'withdraw') { me.active = false; me.exitReason = 'withdrew'; break; }
+    if (a.action === 'withdraw') {
+      me.active = false; me.exitReason = 'withdrew';
+      checkDropoutsInPlace(state);
+      state.rngState = rand.getState();
+      return state;
+    }
     doAction(state, me, a.action, a.target, rand);
   }
   for (const c of Object.values(state.candidates)) {
@@ -59,7 +82,7 @@ export function advanceWeek(input, playerActions = []) {
   entries(state);
   const polled = updatePolls(state);
   Object.assign(state, { polls: polled.polls });
-  for (const h of hooks) h(state, prev, rand);
+  calendarStep(state, prev, rand);
   Object.assign(state, { polls: updatePolls(state).polls });
   state.rngState = rand.getState();
   return state;

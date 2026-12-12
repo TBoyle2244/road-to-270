@@ -2,20 +2,20 @@ import { getElection } from '../data/index.js';
 import { clone, placeInfo, regionOf, activeIn } from './util.js';
 
 // Where each party's primary electorate sits ideologically (-100 left .. +100 right).
-const ELECTORATE = { D: { South: -10, other: -40 }, R: { South: 55, other: 40 } };
+const ELECTORATE = { D: { South: -10, other: -40 }, R: { South: 50, other: 35 } };
 
 // How strong a candidate is with their party's voters in one state or territory.
 export function primaryStrength(state, c, code) {
   const place = placeInfo(state.year, code);
   const center = place.region === 'South' ? ELECTORATE[c.party].South : ELECTORATE[c.party].other;
   let s = 20
-    + c.ratings.charisma * 0.25
+    + c.ratings.charisma * 0.2
     + c.org * 0.15
     + c.momentum
     + c.endorsements
     + (c.presence[code] || 0)
     + (c.ads[code] || 0) * 0.8
-    + (c.incumbent ? 8 : 0)
+    + (c.incumbent ? 14 : 0)
     - Math.abs(c.ideology - center) * 0.25;
   if (c.home === code) s += 30;
   else if (place.region && regionOf(state.year, c.home) === place.region) s += 8;
@@ -24,7 +24,7 @@ export function primaryStrength(state, c, code) {
 
 // Shares (percent) among the given candidates for one place.
 export function primaryShares(state, cands, code) {
-  const w = cands.map(c => primaryStrength(state, c, code) ** 2);
+  const w = cands.map(c => primaryStrength(state, c, code) ** 1.6);
   const total = w.reduce((a, b) => a + b, 0) || 1;
   const out = {};
   cands.forEach((c, i) => { out[c.id] = (w[i] / total) * 100; });
