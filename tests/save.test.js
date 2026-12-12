@@ -12,7 +12,7 @@ test('round trip equal', () => {
 test('bad save ignored', () => {
   assert.equal(deserialize('not json {'), null);
   assert.equal(deserialize(JSON.stringify({ version: 0 })), null);
-  assert.equal(deserialize(JSON.stringify({ version: 1, year: 1888 })), null);
+  assert.equal(deserialize(JSON.stringify({ version: 2, year: 1888 })), null);
   assert.equal(deserialize(null), null);
 });
 

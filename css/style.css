@@ -55,7 +55,7 @@ select, input { min-height: 44px; border: 2px solid var(--line); border-radius: 
 .top .when span { font-size: .8rem; opacity: .8; }
 .top .cash { font: 700 1.1rem var(--slab); }
 .tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 56px; z-index: 4; }
-.tabs button { flex: 1; border: 0; border-radius: 0; background: none; border-bottom: 3px solid transparent; font-weight: 600; }
+.tabs button { flex: 1; padding: .5rem .2rem; font-size: .9rem; border: 0; border-radius: 0; background: none; border-bottom: 3px solid transparent; font-weight: 600; }
 .tabs button.on { border-bottom-color: var(--gold); }
 
 .card { background: var(--card); border-radius: 14px; padding: 1rem; margin: .75rem; }
@@ -107,3 +107,5 @@ select, input { min-height: 44px; border: 2px solid var(--line); border-radius: 
 .ratings { display: grid; grid-template-columns: 1fr auto; gap: .4rem .75rem; align-items: center; }
 .ratings input[type=range] { padding: 0; border: 0; min-height: 32px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.tag { display: inline-block; background: var(--gold); color: var(--navy); border-radius: 6px; padding: 0 .4rem; font-size: .75rem; font-weight: 700; }

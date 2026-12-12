@@ -90,6 +90,7 @@ const handlers = {
     else queueAction(d.action);
   },
   target: d => { queueAction(d.action, d.code); app.sheet = null; },
+  qissue: d => { queueAction(d.action, d.target); },
   tile: d => {
     if (app.screen !== 'game' || app.game.phase === 'results') return;
     app.sheet = null;

@@ -59,6 +59,7 @@ function upkeep(state) {
     for (const k in c.presence) { c.presence[k] *= 0.85; if (c.presence[k] < 0.5) delete c.presence[k]; }
     for (const k in c.ads) { c.ads[k] *= 0.7; if (c.ads[k] < 0.5) delete c.ads[k]; }
     c.momentum *= 0.9;
+    for (const k in c.emphasis) { c.emphasis[k] -= 1; if (c.emphasis[k] <= 0) delete c.emphasis[k]; }
     c.money -= c.org * 0.8;
   }
   for (const p of ['D', 'R']) {

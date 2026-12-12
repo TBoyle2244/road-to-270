@@ -1,13 +1,15 @@
 import { getElection } from '../data/index.js';
 import { rng } from './rng.js';
+import { defaultStances } from './issues.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const ACTIONS_PER_WEEK = 3;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 
-function makeCandidate(c, startDate) {
+function makeCandidate(c, startDate, e) {
   return {
+    stances: defaultStances(e, c.ideology, c.stances), emphasis: {},
     id: c.id, name: c.name, party: c.party, home: c.home, title: c.title || '',
     ideology: c.ideology, ratings: { ...c.ratings }, incumbent: !!c.incumbent,
     entryDate: c.entryDate || null, historicalExit: c.historicalExit || null, custom: !!c.custom,
@@ -20,7 +22,7 @@ function makeCandidate(c, startDate) {
 export function newGame({ year, party, playerId, custom, seed = Date.now() % 2147483647 }) {
   const e = getElection(year);
   const candidates = {};
-  for (const c of e.candidates) candidates[c.id] = makeCandidate(c, e.startDate);
+  for (const c of e.candidates) candidates[c.id] = makeCandidate(c, e.startDate, e);
 
   let pid = playerId;
   if (custom) {
@@ -31,7 +33,7 @@ export function newGame({ year, party, playerId, custom, seed = Date.now() % 214
       title: custom.title || 'Candidate', ideology: clamp(custom.ideology, -100, 100), custom: true,
       ratings: { money: clamp(r.money, 10, 95), charisma: clamp(r.charisma, 10, 95),
         organization: clamp(r.organization, 10, 95), debate: clamp(r.debate, 10, 95) },
-    }, e.startDate);
+    }, e.startDate, e);
   }
   if (!candidates[pid]) throw new Error(`Unknown candidate ${pid}`);
   if (candidates[pid].party !== party) throw new Error('Candidate is not in that party');

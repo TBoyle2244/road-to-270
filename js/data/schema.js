@@ -49,6 +49,16 @@ export function validateElection(e) {
     const vs = e.vpShortlist && e.vpShortlist[p];
     if (!Array.isArray(vs) || !vs.length) err.push(`vpShortlist ${p}`);
   }
+  for (const i of e.issues || []) {
+    if (!i.id || !i.name || !i.salience || !Array.isArray(i.options) || i.options.length < 2) err.push(`issue ${i.id}`);
+    for (const o of i.options || []) if (!o.id || !o.label || !o.appeal || !o.regions || typeof o.lean !== 'number') err.push(`issue option ${i.id}/${o.id}`);
+  }
+  for (const c of cands) {
+    for (const [k, v] of Object.entries(c.stances || {})) {
+      const i = (e.issues || []).find(x => x.id === k);
+      if (!i || !i.options.some(o => o.id === v)) err.push(`${c.id} stance ${k}`);
+    }
+  }
   for (const ev of e.events || []) {
     if (!ev.id || !DATE.test(ev.date || '')) err.push(`event ${ev.id} date`);
     if (!Array.isArray(ev.choices) || !ev.choices.length) err.push(`event ${ev.id} choices`);

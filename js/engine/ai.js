@@ -3,6 +3,8 @@ import { clone, daysBetween } from './util.js';
 import { doAction } from './actions.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { generalMargin } from './general.js';
+import { bestSpeech } from './issues.js';
+import { regionOf } from './util.js';
 
 // Upcoming contests for a party that haven't been held, with how much each is worth chasing.
 export function upcomingTargets(state, party, limit = 8) {
@@ -35,6 +37,10 @@ function primaryMove(state, c, rand) {
   const t = targets[targets.length > 1 && rand() < 0.3 ? 1 : 0];
   if (c.money > 600 && rand() < 0.4) return ['runAds', t.state];
   if (rand() < 0.12) return ['seekEndorsement'];
+  if (rand() < 0.15 && !Object.keys(c.emphasis).length) {
+    const issue = bestSpeech(state, c, regionOf(state.year, t.state));
+    if (issue) return ['giveSpeech', issue];
+  }
   return ['campaignState', t.state];
 }
 

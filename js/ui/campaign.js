@@ -15,7 +15,8 @@ const HELP = {
   debatePrep: 'Get ready for the next debate',
 };
 
-const SHORT = { fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', debatePrep: 'Prep' };
+const SHORT = { fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', debatePrep: 'Prep', giveSpeech: 'Speech', changeStance: 'Switch' };
+const ISSUE_ACTIONS = new Set(['giveSpeech', 'changeStance']);
 
 const PHASE = { invisible: 'Before the primaries', primaries: 'Primary season', convention: 'Conventions', general: 'General election', results: 'Results' };
 
@@ -23,13 +24,13 @@ export function renderGame(app) {
   const g = app.game;
   const me = g.candidates[g.playerId];
   const tab = app.tab;
-  const body = tab === 'map' ? mapTab(app) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : campaignTab(app);
+  const body = tab === 'map' ? mapTab(app) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : campaignTab(app);
   return `<header class="top">
       ${pin(g, g.playerId, 'sm')}
       <div class="when"><b>${fmtDate(g.date)}</b><span>${PHASE[g.phase]}</span></div>
       <div class="cash" title="Campaign money">${money(me.money)}</div>
     </header>
-    <nav class="tabs">${['campaign', 'map', 'polls', 'news'].map(t =>
+    <nav class="tabs">${['campaign', 'map', 'issues', 'polls', 'news'].map(t =>
       `<button data-act="tab" data-tab="${t}" class="${tab === t ? 'on' : ''}" aria-pressed="${tab === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</nav>
     ${body}
     ${g.phase === 'results' ? '' : tray(app)}`;
@@ -61,7 +62,7 @@ function campaignTab(app) {
   const debate = (e.debates || []).find(d => d.date > g.date && (general ? d.phase === 'general' : d.phase === 'primary' && d.party === me.party));
   const left = ACTIONS_PER_WEEK - app.queue.length;
   const noTargets = !general && !nextContests(g, me.party, 1).length;
-  const btns = Object.keys(ACTION_LABELS).map(a => {
+  const btns = Object.keys(ACTION_LABELS).filter(a => !ISSUE_ACTIONS.has(a)).map(a => {
     const afford = me.money >= COST[a] && !(noTargets && NEEDS_TARGET.has(a));
     return `<button data-act="action" data-action="${a}" ${left > 0 && afford ? '' : 'disabled'}>${ACTION_LABELS[a]}<small>${HELP[a]}${COST[a] ? ` · ${money(COST[a])}` : ''}</small></button>`;
   }).join('');
@@ -136,6 +137,31 @@ function pollsTab(g) {
   }).join('');
 }
 
+function issuesTab(app) {
+  const g = app.game;
+  const e = getElection(g.year);
+  const me = g.candidates[g.playerId];
+  const left = ACTIONS_PER_WEEK - app.queue.length;
+  const started = g.contestsDone.length > 0;
+  const real = e.candidates.find(c => c.id === me.id);
+  return `<section class="card"><h2>Where you stand</h2>
+    <p class="muted">A speech puts an issue front and center for ${3} weeks: it doubles that position's pull, good or bad.
+    ${started ? 'Switching a position now costs 3 momentum: the press will call it a flip-flop.' : 'You can set positions for free until Iowa votes.'}</p></section>
+    ${(e.issues || []).map(issue => {
+      const mine = issue.options.find(o => o.id === me.stances[issue.id]);
+      const emph = me.emphasis[issue.id];
+      const realPick = real?.stances?.[issue.id] ? issue.options.find(o => o.id === real.stances[issue.id]) : null;
+      return `<section class="card issue">
+        <h3>${esc(issue.name)}</h3>
+        <p>You: <b>${esc(mine.label)}</b>${emph ? ` <span class="tag">In your speeches, ${emph} wk</span>` : ''}</p>
+        ${realPick && realPick.id !== mine.id ? `<p class="muted">In 1976, ${esc(real.name)}: ${esc(realPick.label.toLowerCase())}.</p>` : ''}
+        <div class="actions">
+          <button data-act="qissue" data-action="giveSpeech" data-target="${issue.id}" ${left > 0 && me.money >= COST.giveSpeech ? '' : 'disabled'}>Give a speech<small>${money(COST.giveSpeech)}</small></button>
+          ${issue.options.filter(o => o.id !== mine.id).map(o => `<button data-act="qissue" data-action="changeStance" data-target="${issue.id}:${o.id}" ${left > 0 ? '' : 'disabled'}>Switch: ${esc(o.label)}<small>${started ? '−3 momentum' : 'Free before Iowa'}</small></button>`).join('')}
+        </div></section>`;
+    }).join('')}`;
+}
+
 function newsTab(g) {
   return `<section class="card"><h2>Campaign news</h2><ul class="log">${[...g.log].reverse().slice(0, 80).map(l =>
     `<li><time>${fmtShort(l.date)}</time>${esc(l.text)}</li>`).join('')}</ul></section>`;
@@ -145,7 +171,7 @@ function tray(app) {
   const slots = [];
   for (let i = 0; i < ACTIONS_PER_WEEK; i++) {
     const a = app.queue[i];
-    slots.push(a ? `<button class="slot filled" data-act="unqueue" data-i="${i}" aria-label="Remove ${ACTION_LABELS[a.action]}${a.target ? ` in ${a.target}` : ''}">${SHORT[a.action]}${a.target ? ` ${a.target}` : ''}</button>`
+    slots.push(a ? `<button class="slot filled" data-act="unqueue" data-i="${i}" aria-label="Remove ${ACTION_LABELS[a.action]}">${SHORT[a.action]}${a.target && !ISSUE_ACTIONS.has(a.action) ? ` ${a.target}` : ''}</button>`
       : '<span class="slot muted">Open</span>');
   }
   return `<div class="tray"><div class="tray-inner"><div class="slots">${slots.join('')}</div>

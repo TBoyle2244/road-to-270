@@ -21,16 +21,38 @@ export default {
   historicalResult: 'In real life, Jimmy Carter beat Gerald Ford 297 to 240 electoral votes. One Washington elector voted for Reagan.',
   blurb: 'Two years after Watergate, Gerald Ford is the only president never elected to national office. The economy is limping out of recession, trust in Washington is at a low, and both parties have open fights: Reagan is challenging Ford from the right, and a crowded Democratic field is wide open.',
 
+  // Issues of 1976. Appeal numbers are game estimates: primary appeal by party, general appeal, and extra pull by region.
+  issues: [
+    { id: 'economy', name: 'Jobs and the economy', salience: { NE: 1, South: 1, Midwest: 1.3, West: 1 }, options: [
+      { id: 'jobs', label: 'A federal jobs program', lean: -40, appeal: { D: 3, R: -2, general: 1 }, regions: { Midwest: 1, NE: 1 } },
+      { id: 'budget', label: 'Balance the budget and cut taxes', lean: 40, appeal: { D: -1, R: 3, general: 0.5 }, regions: { West: 1, South: 0.5 } } ] },
+    { id: 'trust', name: 'Trust after Watergate', salience: { NE: 1, South: 1.2, Midwest: 1, West: 1 }, options: [
+      { id: 'outsider', label: 'Run as a Washington outsider', lean: 0, appeal: { D: 2, R: 1, general: 1.5 }, regions: { South: 1, West: 0.5 } },
+      { id: 'experience', label: 'Stress experience and a steady hand', lean: 0, appeal: { D: 0, R: 1.5, general: 0.5 }, regions: { NE: 1 } } ] },
+    { id: 'panama', name: 'The Panama Canal', salience: { NE: 0.5, South: 1.3, Midwest: 0.7, West: 1.2 }, options: [
+      { id: 'keep', label: 'Keep the canal: we built it', lean: 50, appeal: { D: -1, R: 3, general: 1 }, regions: { South: 1.5, West: 1 } },
+      { id: 'treaty', label: 'Negotiate a new treaty', lean: -20, appeal: { D: 1, R: -2, general: -1 }, regions: { NE: 0.5 } } ] },
+    { id: 'busing', name: 'School busing', salience: { NE: 1.2, South: 1.3, Midwest: 1, West: 0.6 }, options: [
+      { id: 'support', label: 'Support court-ordered busing', lean: -60, appeal: { D: 1, R: -3, general: -2.5 }, regions: { South: -1.5, NE: -0.5 } },
+      { id: 'oppose', label: 'Oppose forced busing', lean: 30, appeal: { D: -0.5, R: 2, general: 2 }, regions: { South: 1.5, Midwest: 0.5 } } ] },
+    { id: 'abortion', name: 'Abortion', salience: { NE: 0.8, South: 0.8, Midwest: 1, West: 0.8 }, options: [
+      { id: 'choice', label: 'Leave Roe v. Wade alone', lean: -30, appeal: { D: 1, R: -1, general: 0 }, regions: { NE: 1, West: 1 } },
+      { id: 'amendment', label: 'Back a constitutional amendment', lean: 50, appeal: { D: -1, R: 2, general: 0 }, regions: { South: 1, Midwest: 1 } } ] },
+    { id: 'detente', name: 'The Soviet Union', salience: { NE: 1, South: 1, Midwest: 1, West: 1 }, options: [
+      { id: 'continue', label: 'Keep up détente', lean: -20, appeal: { D: 0.5, R: -2, general: 0 }, regions: {} },
+      { id: 'tougher', label: 'Get tougher on the Soviets', lean: 40, appeal: { D: 0, R: 2.5, general: 1 }, regions: { South: 0.5 } } ] },
+  ],
+
   candidates: [
-    { id: 'carter', name: 'Jimmy Carter', party: 'D', home: 'GA', title: 'Former Governor of Georgia', ideology: -15,
+    { id: 'carter', stances: { economy: 'budget', trust: 'outsider', panama: 'treaty', busing: 'oppose', abortion: 'choice', detente: 'tougher' }, name: 'Jimmy Carter', party: 'D', home: 'GA', title: 'Former Governor of Georgia', ideology: -15,
       ratings: { money: 45, charisma: 70, organization: 75, debate: 55 }, historicalExit: null },
-    { id: 'udall', name: 'Mo Udall', party: 'D', home: 'AZ', title: 'U.S. Representative, Arizona', ideology: -60,
+    { id: 'udall', stances: { economy: 'jobs', trust: 'experience', panama: 'treaty', busing: 'support', abortion: 'choice', detente: 'continue' }, name: 'Mo Udall', party: 'D', home: 'AZ', title: 'U.S. Representative, Arizona', ideology: -60,
       ratings: { money: 45, charisma: 65, organization: 55, debate: 70 }, historicalExit: null },
-    { id: 'jackson', name: 'Henry "Scoop" Jackson', party: 'D', home: 'WA', title: 'U.S. Senator, Washington', ideology: -25,
+    { id: 'jackson', stances: { economy: 'jobs', trust: 'experience', panama: 'treaty', busing: 'oppose', abortion: 'choice', detente: 'tougher' }, name: 'Henry "Scoop" Jackson', party: 'D', home: 'WA', title: 'U.S. Senator, Washington', ideology: -25,
       ratings: { money: 75, charisma: 40, organization: 65, debate: 50 }, historicalExit: '1976-05-01' },
-    { id: 'wallace', name: 'George Wallace', party: 'D', home: 'AL', title: 'Governor of Alabama', ideology: 40,
+    { id: 'wallace', stances: { economy: 'budget', trust: 'outsider', panama: 'keep', busing: 'oppose', abortion: 'amendment', detente: 'tougher' }, name: 'George Wallace', party: 'D', home: 'AL', title: 'Governor of Alabama', ideology: 40,
       ratings: { money: 65, charisma: 60, organization: 55, debate: 45 }, historicalExit: '1976-06-09' },
-    { id: 'brown', name: 'Jerry Brown', party: 'D', home: 'CA', title: 'Governor of California', ideology: -45, entryDate: '1976-03-12',
+    { id: 'brown', stances: { economy: 'budget', trust: 'outsider', panama: 'treaty', busing: 'support', abortion: 'choice', detente: 'continue' }, name: 'Jerry Brown', party: 'D', home: 'CA', title: 'Governor of California', ideology: -45, entryDate: '1976-03-12',
       ratings: { money: 50, charisma: 70, organization: 35, debate: 60 }, historicalExit: null },
     { id: 'church', name: 'Frank Church', party: 'D', home: 'ID', title: 'U.S. Senator, Idaho', ideology: -50, entryDate: '1976-03-18',
       ratings: { money: 40, charisma: 55, organization: 35, debate: 60 }, historicalExit: '1976-06-14' },
@@ -46,9 +68,9 @@ export default {
       ratings: { money: 50, charisma: 30, organization: 35, debate: 40 }, historicalExit: '1976-03-12' },
     { id: 'sanford', name: 'Terry Sanford', party: 'D', home: 'NC', title: 'Former Governor of North Carolina', ideology: -25,
       ratings: { money: 30, charisma: 40, organization: 30, debate: 45 }, historicalExit: '1976-01-23' },
-    { id: 'ford', name: 'Gerald Ford', party: 'R', home: 'MI', title: 'President of the United States', ideology: 25, incumbent: true,
+    { id: 'ford', stances: { economy: 'budget', trust: 'experience', panama: 'treaty', busing: 'oppose', abortion: 'amendment', detente: 'continue' }, name: 'Gerald Ford', party: 'R', home: 'MI', title: 'President of the United States', ideology: 25, incumbent: true,
       ratings: { money: 80, charisma: 45, organization: 75, debate: 45 }, historicalExit: null },
-    { id: 'reagan', name: 'Ronald Reagan', party: 'R', home: 'CA', title: 'Former Governor of California', ideology: 70,
+    { id: 'reagan', stances: { economy: 'budget', trust: 'outsider', panama: 'keep', busing: 'oppose', abortion: 'amendment', detente: 'tougher' }, name: 'Ronald Reagan', party: 'R', home: 'CA', title: 'Former Governor of California', ideology: 70,
       ratings: { money: 65, charisma: 85, organization: 60, debate: 75 }, historicalExit: null },
   ],
 
