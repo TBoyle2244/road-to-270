@@ -1,5 +1,5 @@
 import { newGame, ACTIONS_PER_WEEK } from './engine/state.js';
-import { advanceWeek } from './engine/turn.js';
+import { advanceWeek, phaseCheck } from './engine/turn.js';
 import { resolveEvent } from './engine/events.js';
 import { pickVP } from './engine/convention.js';
 import { floorMove } from './engine/floor.js';
@@ -33,7 +33,7 @@ function render() {
     else if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
     else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
-    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue)), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g), endorse: () => endorseSheet(g) }[app.sheet.kind]?.() || withdrawSheet();
+    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue)), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue) }[app.sheet.kind]?.() || withdrawSheet();
   }
   if (app.flash) { root.insertAdjacentHTML('afterbegin', `<div class="flash" role="status">${app.flash}</div>`); app.flash = null; }
   modal.innerHTML = sheet;
@@ -131,10 +131,11 @@ const handlers = {
     const r = rng(app.game.seed, app.game.rngState);
     app.game = floorMove(app.game, d.kind, d.id || null, r);
     app.game.rngState = r.getState();
+    phaseCheck(app.game);
     afterTurn();
     return true;
   },
-  vp: d => { app.game = pickVP(app.game, app.game.playerParty, d.id); saveGame(app.game); },
+  vp: d => { app.game = pickVP(app.game, app.game.playerParty, d.id); phaseCheck(app.game); saveGame(app.game); },
   'skip-night': () => { clearInterval(nightTimer); app.night = nightLength(app.game); },
   results: () => { app.screen = 'results'; app.tab = 'campaign'; scrollTo(0, 0); },
   new: () => { clearSave(); app.game = null; app.setup = defaultSetup(); app.screen = 'setup'; app.tab = 'campaign'; scrollTo(0, 0); },

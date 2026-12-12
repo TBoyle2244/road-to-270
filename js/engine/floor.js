@@ -64,12 +64,14 @@ export function floorMove(input, kind, targetId, rand) {
     if (rand() < chance) {
       f.vpPromise = target.id;
       const got = move(state, target, me, target.delegates * 0.8);
+      target.active = false; target.exitReason = 'joined ticket';
       note(`${target.name} accepts your offer to join the ticket and releases ${got} delegates to you.`);
     } else note(`${target.name} turns down the vice presidency.`);
   } else if (kind === 'rules') {
     const leader = leaderOf(state, f.party, me.id);
     if (leader && rand() < 0.4) note(`Your rules challenge peels ${move(state, leader, me, leader.delegates * 0.04)} delegates from ${leader.name}.`);
-    else if (leader) note(`The rules fight fails, and ${move(state, me, leader, me.delegates * 0.02)} of your delegates defect to ${leader.name}.`);
+    else if (!leader) { note('There is no front-runner left to fight over the rules.'); return state; }
+    else note(`The rules fight fails, and ${move(state, me, leader, me.delegates * 0.02)} of your delegates defect to ${leader.name}.`);
   } else if (kind === 'callVote') {
     return finish(state);
   }

@@ -182,7 +182,7 @@ function issuesTab(app) {
         ${realPick && realPick.id !== mine.id ? `<p class="muted">In 1976, ${esc(real.name)}: ${esc(realPick.label.toLowerCase())}.</p>` : ''}
         <div class="actions">
           <button data-act="qissue" data-action="giveSpeech" data-target="${issue.id}" ${left > 0 && me.money >= COST.giveSpeech ? '' : 'disabled'}>Give a speech<small>${money(COST.giveSpeech)}</small></button>
-          ${issue.options.filter(o => o.id !== mine.id).map(o => `<button data-act="qissue" data-action="changeStance" data-target="${issue.id}:${o.id}" ${left > 0 ? '' : 'disabled'}>Switch: ${esc(o.label)}<small>${started ? '−3 momentum' : 'Free before Iowa'}</small></button>`).join('')}
+          ${issue.options.filter(o => o.id !== mine.id).map(o => `<button data-act="qissue" data-action="changeStance" data-target="${issue.id}:${o.id}" ${left > 0 && !app.queue.some(q => q.action === 'changeStance' && q.target.startsWith(issue.id + ':')) ? '' : 'disabled'}>Switch: ${esc(o.label)}<small>${started ? '−3 momentum' : 'Free before Iowa'}</small></button>`).join('')}
         </div></section>`;
     }).join('')}`;
 }

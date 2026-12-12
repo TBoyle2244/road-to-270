@@ -22,6 +22,7 @@ export function doAction(state, c, action, target, rand) {
   if (action === 'giveSpeech' && !(getElection(state.year).issues || []).some(i => i.id === target)) return false;
   if (action === 'changeStance') return changeStance(state, c, target);
   if (action === 'recruit') return recruit(state, c, target);
+  if (action === 'seekEndorsement' && target && state.endorsers?.[target] !== null) return false;
   const general = state.nominees[c.party] === c.id; // nominees campaign for November, even before the other convention
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
@@ -62,7 +63,8 @@ export function runPlan(state, c, plan, rand) {
     const cost = slotCost(state, c, p.action, p.target);
     if (cost > left) break;
     left -= cost;
-    if (doAction(state, c, p.action, p.target, rand) && p.action === 'campaignState') c.location = p.target;
+    doAction(state, c, p.action, p.target, rand);
+    if (p.action === 'campaignState' && p.target) c.location = p.target; // the trip happens even if the rally falls through
   }
 }
 

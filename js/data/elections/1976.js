@@ -247,8 +247,8 @@ export default {
         { label: 'Thank him warmly and court the right', effects: { momentum: 2 } },
         { label: 'Promise moderates they still have a home', effects: { momentum: 0, money: 80 } },
       ] },
-    { id: 'reagan-announces', date: '1975-11-24', target: 'reagan', title: 'Reagan declares',
-      text: 'At the National Press Club, Reagan launches his challenge to a sitting president of his own party. How hard does he hit Ford?',
+    { id: 'reagan-announces', date: '1975-11-20', target: 'reagan', title: 'Reagan declares',
+      text: 'At the National Press Club in Washington, Reagan launches his challenge to a sitting president of his own party. How hard does he hit Ford?',
       choices: [
         { label: 'Run against Washington, not Ford', effects: { momentum: 3 } },
         { label: 'Go straight at the President', effects: { momentum: 5, money: -50 } },

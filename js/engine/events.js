@@ -40,8 +40,10 @@ function remember(state, evId, cid, idx) {
 // Mutates state. Events dated in (prev, now] fire; ones aimed at the player wait in state.pending.
 export function fireEventsInPlace(state, prev) {
   const e = getElection(state.year);
-  for (const ev of e.events || []) {
+  const ordered = [...(e.events || [])].sort((a, b) => a.date.localeCompare(b.date));
+  for (const ev of ordered) {
     if (state.eventsFired.includes(ev.id) || ev.date > state.date || ev.date <= prev) continue;
+    if (ev.after && !state.eventsFired.includes(ev.after.event)) continue;
     state.eventsFired.push(ev.id);
     const targets = eventTargets(state, ev);
     if (!targets.length) continue;

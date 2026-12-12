@@ -62,10 +62,11 @@ export function targetSheet(game, action, queue = []) {
   </div>`;
 }
 
-export function hireSheet(game) {
+export function hireSheet(game, queue = []) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
-  const taken = new Set(staffOf(game, me.id).map(p => p.role));
+  const queued = queue.filter(q => q.action === 'recruit').map(q => (e.staff || []).find(p => p.id === q.target)).filter(Boolean);
+  const taken = new Set([...staffOf(game, me.id), ...queued].map(p => p.role));
   const free = (e.staff || []).filter(p => game.staff[p.id] === null && !taken.has(p.role));
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-title">
     <h2 id="h-title">Hire someone</h2>
@@ -74,7 +75,7 @@ export function hireSheet(game) {
     <button class="opt" data-act="close">Cancel</button></div>`;
 }
 
-export function endorseSheet(game) {
+export function endorseSheet(game, queue = []) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
   const list = (e.endorsers || []).filter(x => x.party === me.party);
@@ -83,8 +84,9 @@ export function endorseSheet(game) {
     <p class="muted">Better odds with momentum, charisma, good polls, and views close to theirs. A win boosts you in their part of the country.</p>
     ${list.map(x => {
       const who = game.endorsers[x.id];
-      return `<button class="opt" data-act="qsheet" data-action="seekEndorsement" data-target="${x.id}" ${who ? 'disabled' : ''}>${esc(x.name)}
-        <small>${esc(x.title)}${who ? ` · endorsed ${esc(game.candidates[who].name)}` : ''} · In 1976: ${esc(x.real)}</small></button>`;
+      const asked = queue.some(q => q.action === 'seekEndorsement' && q.target === x.id);
+      return `<button class="opt" data-act="qsheet" data-action="seekEndorsement" data-target="${x.id}" ${who || asked ? 'disabled' : ''}>${esc(x.name)}
+        <small>${esc(x.title)}${who ? ` · endorsed ${esc(game.candidates[who].name)}` : asked ? ' · already asking this week' : ''} · In 1976: ${esc(x.real)}</small></button>`;
     }).join('')}
     <button class="opt" data-act="close">Cancel</button></div>`;
 }
@@ -107,7 +109,7 @@ export function floorSheet(game) {
     ${f.vpPromise ? '' : `<h3 style="margin-top:1rem">Offer the vice presidency</h3>
     ${others.map(c => `<button class="opt" data-act="floor" data-kind="offerVP" data-id="${c.id}">Offer ${esc(c.name)} the VP slot<small>If they say yes, most of their delegates come with them</small></button>`).join('')}`}
     <h3 style="margin-top:1rem">Or</h3>
-    <button class="opt" data-act="floor" data-kind="rules">Start a rules fight<small>Risky: win and you pull delegates from the leader; lose and some of yours walk</small></button>
+    ${others.some(c => c.active) ? '' : '<!-- no front-runner -->'}<button class="opt" data-act="floor" data-kind="rules" ${others.some(c => c.active) ? '' : 'disabled'}>Start a rules fight<small>Risky: win and you pull delegates from the leader; lose and some of yours walk</small></button>
     <button class="opt primary" data-act="floor" data-kind="callVote">Call the roll</button>
   </div>`;
 }
