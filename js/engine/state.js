@@ -1,0 +1,53 @@
+import { getElection } from '../data/index.js';
+import { rng } from './rng.js';
+
+export const SAVE_VERSION = 1;
+export const ACTIONS_PER_WEEK = 3;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+
+function makeCandidate(c, startDate) {
+  return {
+    id: c.id, name: c.name, party: c.party, home: c.home, title: c.title || '',
+    ideology: c.ideology, ratings: { ...c.ratings }, incumbent: !!c.incumbent,
+    entryDate: c.entryDate || null, historicalExit: c.historicalExit || null, custom: !!c.custom,
+    money: c.ratings.money * 5, momentum: 0, org: c.ratings.organization,
+    delegates: 0, active: !c.entryDate || c.entryDate <= startDate, exitReason: null,
+    presence: {}, ads: {}, prep: 0, endorsements: 0,
+  };
+}
+
+export function newGame({ year, party, playerId, custom, seed = Date.now() % 2147483647 }) {
+  const e = getElection(year);
+  const candidates = {};
+  for (const c of e.candidates) candidates[c.id] = makeCandidate(c, e.startDate);
+
+  let pid = playerId;
+  if (custom) {
+    pid = 'player';
+    const r = custom.ratings || {};
+    candidates.player = makeCandidate({
+      id: 'player', name: String(custom.name || 'You').slice(0, 40), party, home: custom.home,
+      title: custom.title || 'Candidate', ideology: clamp(custom.ideology, -100, 100), custom: true,
+      ratings: { money: clamp(r.money, 10, 95), charisma: clamp(r.charisma, 10, 95),
+        organization: clamp(r.organization, 10, 95), debate: clamp(r.debate, 10, 95) },
+    }, e.startDate);
+  }
+  if (!candidates[pid]) throw new Error(`Unknown candidate ${pid}`);
+  if (candidates[pid].party !== party) throw new Error('Candidate is not in that party');
+  candidates[pid].active = true;
+  candidates[pid].entryDate = null;
+
+  const r = rng(seed);
+  return {
+    version: SAVE_VERSION, year, seed, rngState: r.getState(),
+    date: e.startDate, week: 0, phase: 'invisible',
+    playerId: pid, playerParty: party,
+    candidates,
+    contestsDone: [], debatesDone: [], eventsFired: [], pending: [],
+    conventionsDone: { D: false, R: false }, nominees: { D: null, R: null }, vp: { D: null, R: null },
+    general: { shift: 0, presence: { D: {}, R: {} }, ads: { D: {}, R: {} } },
+    awaitingVp: false, results: null, outcome: null,
+    log: [{ date: e.startDate, text: `The ${year} campaign begins.` }],
+  };
+}
