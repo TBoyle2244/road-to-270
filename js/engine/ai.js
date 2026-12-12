@@ -1,0 +1,75 @@
+import { getElection } from '../data/index.js';
+import { clone, daysBetween } from './util.js';
+import { doAction } from './actions.js';
+import { ACTIONS_PER_WEEK } from './state.js';
+
+// Upcoming contests for a party that haven't been held, with how much each is worth chasing.
+export function upcomingTargets(state, party, limit = 8) {
+  const e = getElection(state.year);
+  const done = new Set(state.contestsDone);
+  const list = e.calendar
+    .map((c, i) => ({ ...c, idx: i }))
+    .filter(c => c.party === party && !done.has(c.idx) && c.date >= state.date);
+  const firstDates = [...new Set(list.map(c => c.date))].slice(0, 2);
+  return list.slice(0, limit).map(c => {
+    const weeks = Math.max(0, daysBetween(state.date, c.date) / 7);
+    const early = firstDates.includes(c.date) ? 60 : 0; // early wins buy momentum
+    return { ...c, weeks, value: c.delegates / (1 + weeks) + early };
+  }).sort((a, b) => b.value - a.value);
+}
+
+function debateSoon(state, party) {
+  const e = getElection(state.year);
+  return (e.debates || []).some(d => d.phase === 'primary' && (!d.party || d.party === party)
+    && d.date >= state.date && daysBetween(state.date, d.date) <= 14);
+}
+
+function primaryMove(state, c, rand) {
+  if (c.money < 150) return ['fundraise'];
+  if (debateSoon(state, c.party) && c.prep < 30) return ['debatePrep'];
+  if (c.org < 50 && c.money > 400 && rand() < 0.3) return ['hireStaff'];
+  const targets = upcomingTargets(state, c.party);
+  if (!targets.length) return ['fundraise'];
+  // Mostly the best target, sometimes the second.
+  const t = targets[targets.length > 1 && rand() < 0.3 ? 1 : 0];
+  if (c.money > 600 && rand() < 0.4) return ['runAds', t.state];
+  if (rand() < 0.12) return ['seekEndorsement'];
+  return ['campaignState', t.state];
+}
+
+// Swing states for the general: close margins weighted by electoral votes.
+function generalMove(state, c, rand, marginFor) {
+  if (c.money < 200) return ['fundraise'];
+  const e = getElection(state.year);
+  const soon = (e.debates || []).some(d => d.phase === 'general' && d.date >= state.date && daysBetween(state.date, d.date) <= 14);
+  if (soon && c.prep < 30) return ['debatePrep'];
+  const sign = c.party === 'D' ? 1 : -1;
+  const scored = e.states.map(st => {
+    const m = marginFor(state, st.code) * sign;
+    return { code: st.code, v: st.ev / (1 + Math.abs(m - 1)) };
+  }).sort((a, b) => b.v - a.v);
+  const pick = scored[Math.floor(rand() * Math.min(4, scored.length))].code;
+  if (c.money > 700 && rand() < 0.5) return ['runAds', pick];
+  return ['campaignState', pick];
+}
+
+let generalMargin = null;
+export function setGeneralMarginFn(fn) { generalMargin = fn; }
+
+// Mutates state in place.
+export function aiTurnInPlace(state, id, rand) {
+  const c = state.candidates[id];
+  if (!c || !c.active) return;
+  for (let i = 0; i < ACTIONS_PER_WEEK; i++) {
+    const [action, target] = state.phase === 'general' && generalMargin
+      ? generalMove(state, c, rand, generalMargin)
+      : primaryMove(state, c, rand);
+    if (!doAction(state, c, action, target, rand)) doAction(state, c, 'fundraise', null, rand);
+  }
+}
+
+export function aiTurn(input, id, rand) {
+  const state = clone(input);
+  aiTurnInPlace(state, id, rand);
+  return state;
+}

@@ -1,0 +1,68 @@
+import { getElection } from '../data/index.js';
+import { clone, addDays, log } from './util.js';
+import { rng } from './rng.js';
+import { doAction } from './actions.js';
+import { aiTurnInPlace } from './ai.js';
+import { updatePolls } from './polls.js';
+import { ACTIONS_PER_WEEK } from './state.js';
+
+// Hooks later phases register so this file stays the single weekly loop.
+const hooks = [];
+export function registerWeeklyHook(fn) { hooks.push(fn); }
+
+function upkeep(state) {
+  for (const c of Object.values(state.candidates)) {
+    if (!c.active) continue;
+    for (const k in c.presence) { c.presence[k] *= 0.85; if (c.presence[k] < 0.5) delete c.presence[k]; }
+    for (const k in c.ads) { c.ads[k] *= 0.7; if (c.ads[k] < 0.5) delete c.ads[k]; }
+    c.momentum *= 0.9;
+    c.money -= c.org * 0.8;
+  }
+  for (const p of ['D', 'R']) {
+    for (const k in state.general.presence[p]) state.general.presence[p][k] *= 0.85;
+    for (const k in state.general.ads[p]) state.general.ads[p][k] *= 0.7;
+  }
+}
+
+function entries(state) {
+  for (const c of Object.values(state.candidates)) {
+    if (!c.active && !c.exitReason && c.entryDate && c.entryDate <= state.date) {
+      c.active = true;
+      log(state, `${c.name} enters the race.`);
+    }
+  }
+}
+
+// One week: player actions, AI actions, upkeep, then the calendar moves forward and
+// whatever falls in the new week happens (contests, debates, conventions, events).
+export function advanceWeek(input, playerActions = []) {
+  if (input.phase === 'results' || input.pending.length || input.awaitingVp) return input;
+  const state = clone(input);
+  const rand = rng(state.seed, state.rngState);
+  const me = state.candidates[state.playerId];
+
+  for (const a of playerActions.slice(0, ACTIONS_PER_WEEK)) {
+    if (a.action === 'withdraw') { me.active = false; me.exitReason = 'withdrew'; break; }
+    doAction(state, me, a.action, a.target, rand);
+  }
+  for (const c of Object.values(state.candidates)) {
+    if (c.id !== state.playerId && c.active) {
+      if (state.phase === 'general' && state.nominees[c.party] !== c.id) continue;
+      aiTurnInPlace(state, c.id, rand);
+    }
+  }
+  upkeep(state);
+
+  const prev = state.date;
+  state.date = addDays(state.date, 7);
+  state.week += 1;
+  entries(state);
+  const polled = updatePolls(state);
+  Object.assign(state, { polls: polled.polls });
+  for (const h of hooks) h(state, prev, rand);
+  Object.assign(state, { polls: updatePolls(state).polls });
+  state.rngState = rand.getState();
+  return state;
+}
+
+export { getElection };
