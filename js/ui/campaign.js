@@ -5,7 +5,7 @@ import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/genera
 import { money, placeInfo } from '../engine/util.js';
 import { staffOf, ROLE_LABELS, HIRE_COST } from '../engine/staff.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName } from './common.js';
-import { primaryMap, generalMap } from './map.js';
+import { board } from './board.js';
 
 const HELP = {
   fundraise: 'Raise money from donors',
@@ -25,14 +25,15 @@ export function renderGame(app) {
   const g = app.game;
   const me = g.candidates[g.playerId];
   const tab = app.tab;
-  const body = tab === 'map' ? mapTab(app) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : campaignTab(app);
+  const left = ACTIONS_PER_WEEK - planSlots(g, me, app.queue);
+  const body = tab === 'team' ? teamTab(app, left) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : board(app, left);
   return `<header class="top">
       ${pin(g, g.playerId, 'sm')}
       <div class="when"><b>${fmtDate(g.date)}</b><span>${PHASE[g.phase]} · in ${esc(placeInfo(g.year, me.location).name)}</span></div>
       <div class="cash" title="Campaign money">${money(me.money)}</div>
     </header>
-    <nav class="tabs">${['campaign', 'map', 'issues', 'polls', 'news'].map(t =>
-      `<button data-act="tab" data-tab="${t}" class="${tab === t ? 'on' : ''}" aria-pressed="${tab === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</nav>
+    <nav class="tabs">${[['campaign', 'Map'], ['issues', 'Issues'], ['team', 'Team'], ['polls', 'Polls'], ['news', 'News']].map(([t, l]) =>
+      `<button data-act="tab" data-tab="${t}" class="${tab === t ? 'on' : ''}" aria-pressed="${tab === t}">${l}</button>`).join('')}</nav>
     ${body}
     ${g.phase === 'results' ? '' : tray(app)}`;
 }
@@ -60,23 +61,16 @@ function campaignTab(app) {
       return `<div class="next"><span>${fmtShort(c.date)} · ${esc(placeInfo(g.year, c.state).name)} ${c.type}</span><span>${c.delegates} del.${poll != null ? ` · you ${poll.toFixed(0)}%` : ''}</span></div>`;
     }).join('') || '<p class="muted">No contests left. The convention decides.</p>'}</section>`;
 
-  const debate = (e.debates || []).find(d => d.date > g.date && (general ? d.phase === 'general' : d.phase === 'primary' && d.party === me.party));
-  const left = ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue);
-  const noTargets = !general && !nextContests(g, me.party, 1).length;
-  const btns = Object.keys(ACTION_LABELS).filter(a => !ISSUE_ACTIONS.has(a)).map(a => {
-    const afford = me.money >= COST[a] && !(noTargets && NEEDS_TARGET.has(a));
-    return `<button data-act="action" data-action="${a}" ${left > 0 && afford ? '' : 'disabled'}>${ACTION_LABELS[a]}<small>${HELP[a]}${COST[a] ? ` · ${money(COST[a])}` : ''}</small></button>`;
-  }).join('');
-
   return `<section class="card">
       <h2>${esc(me.name)}</h2>${status}
       ${me.money < 0 ? `<p style="color:var(--rep)"><b>You're in debt.</b> Below -$200K the campaign folds. Fundraise.</p>` : ''}
-    </section>
-    ${upcoming}
-    ${debate ? `<section class="card"><h3>Next debate</h3><p>${fmtShort(debate.date)}: ${esc(debate.title)}. Prep level ${me.prep}.</p></section>` : ''}
-    ${teamCard(app, left)}
-    <section class="card"><h3>This week: ${left} action${left === 1 ? '' : 's'} left</h3><p class="muted">Tap a planned action at the bottom to take it back.</p><div class="actions">${btns}</div></section>
-    ${general || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
+    </section>${upcoming}`;
+}
+
+function teamTab(app, left) {
+  const g = app.game;
+  const me = g.candidates[g.playerId];
+  return `${campaignTab(app)}${teamCard(app, left)}${g.phase === 'general' || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
 }
 
 function teamCard(app, left) {
@@ -102,30 +96,6 @@ function natLine(g) {
   const m = nationalMargin(g);
   const D = g.candidates[g.nominees.D], R = g.candidates[g.nominees.R];
   return Math.abs(m) < 0.5 ? 'Dead even' : `${esc((m > 0 ? D : R).name)} +${Math.abs(m).toFixed(1)}`;
-}
-
-function mapTab(app) {
-  const g = app.game;
-  if (g.phase === 'general') {
-    const e = getElection(g.year);
-    let d = 0, r = 0;
-    for (const st of e.states) { if (generalMargin(g, st.code) >= 0) d += st.ev; else r += st.ev; }
-    return `<section class="card"><h2>If the election were today</h2>
-      <p><b style="color:var(--dem)">${esc(g.candidates[g.nominees.D].name)} ${d}</b> · <b style="color:var(--rep)">${esc(g.candidates[g.nominees.R].name)} ${r}</b></p>
-      <div class="ev-bar"><div style="width:${d / 5.38}%;background:var(--dem)"></div><div style="width:${r / 5.38}%;background:var(--rep)"></div></div>
-      ${generalMap(g)}
-      <div class="legend"><span><i style="background:var(--dem)"></i>Democratic</span><span><i style="background:var(--rep)"></i>Republican</span><span>Lighter = closer</span></div>
-      <p class="muted">Tap a state to campaign there.</p></section>`;
-  }
-  const party = app.mapParty || g.playerParty;
-  const who = Object.values(g.candidates).filter(c => c.party === party && (c.active || c.delegates > 0));
-  return `<section class="card"><h2>${partyName(party)} contests</h2>
-    <div class="choice-row" style="margin-bottom:.75rem">
-      <button class="dem ${party === 'D' ? 'on' : ''}" data-act="mapParty" data-party="D">Democrats</button>
-      <button class="rep ${party === 'R' ? 'on' : ''}" data-act="mapParty" data-party="R">Republicans</button></div>
-    ${primaryMap(g, party)}
-    <div class="legend">${who.map(c => `<span><i style="background:${colorOf(g, c.id)}"></i>${esc(c.name)}</span>`).join('')}<span><i style="background:#dde3ee"></i>Not voted yet</span></div>
-    <p class="muted">Tap a state to campaign there.</p></section>`;
 }
 
 function bars(g, rows, max = 100) {
@@ -234,7 +204,7 @@ function tray(app) {
   });
   while (slots.length < ACTIONS_PER_WEEK) slots.push('<span class="slot muted">Open</span>');
   return `<div class="tray"><div class="tray-inner"><div class="slots">${slots.join('')}</div>
-    <button class="primary" data-act="end-week">End week</button></div></div>`;
+    <button class="endturn" data-act="end-week">End<br>week</button></div></div>`;
 }
 
 export { NEEDS_TARGET };

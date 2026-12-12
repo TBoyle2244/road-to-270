@@ -40,6 +40,7 @@ export function recruit(state, c, staffId) {
   if (!p || state.staff[staffId] !== null || hasRole(state, c.id, p.role) || c.money < HIRE_COST) return false;
   state.staff[staffId] = c.id;
   c.money -= HIRE_COST;
+  c.spent = (c.spent || 0) + HIRE_COST;
   if (p.role === 'manager') c.org = Math.min(99, c.org + 10);
   log(state, `${c.name} hires ${p.name.replace(' (game)', '')} as ${ROLE_LABELS[p.role].toLowerCase()}.`);
   return true;

@@ -1,6 +1,6 @@
 import { getElection } from '../data/index.js';
 import { esc, fmtDate, partyName, pin } from './common.js';
-import { generalMap } from './map.js';
+import { usMap } from './board.js';
 import { nightSteps } from '../engine/night.js';
 import { historyDiff } from '../engine/history.js';
 
@@ -22,7 +22,9 @@ export function electionNight(game, step) {
     <h1>Election night</h1>
     <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b> <span class="muted">(270 to win)</span></p>
     <div class="ev-bar"><div style="width:${ev.D / 5.38}%;background:var(--dem)"></div><div style="flex:1"></div><div style="width:${ev.R / 5.38}%;background:var(--rep)"></div></div>
-    ${generalMap(game, revealed, closeNow)}
+    ${usMap(game, 'D', { cells: Object.fromEntries(e.states.map(st => [st.code, revealed[st.code]
+      ? { fill: revealed[st.code].winner === 'D' ? '#2f5fbf' : '#c23b3b', label: st.ev, dark: true, title: st.name }
+      : closeNow.includes(st.code) ? { fill: 'url(#hatch)', label: st.ev, title: `${st.name}: too close to call` } : { fill: '#e3e8f0', label: '', title: st.name }])) })}
     <p class="muted">${closeNow.length ? `Too close to call: ${closeNow.join(', ')}. ` : ''}Poll-closing times are approximate.</p>
     <div class="pad"><button class="primary" style="width:100%" data-act="${done ? 'results' : 'skip-night'}">${done ? 'See the result' : 'Skip to the end'}</button></div>
   </section>`;

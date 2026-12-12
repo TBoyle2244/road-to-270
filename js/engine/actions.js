@@ -26,6 +26,7 @@ export function doAction(state, c, action, target, rand) {
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
   c.money -= COST[action];
+  c.spent = (c.spent || 0) + COST[action];
   switch (action) {
     case 'fundraise': c.money += (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0)) * (hasRole(state, c.id, 'fundraiser') ? 1.25 : 1); break;
     case 'hireStaff': c.org = Math.min(99, c.org + 3); break;

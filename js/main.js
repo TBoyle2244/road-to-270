@@ -9,6 +9,8 @@ import { NEEDS_TARGET, planSlots } from './engine/actions.js';
 import { saveGame, loadGame, clearSave } from './engine/save.js';
 import { renderSetup, defaultSetup } from './ui/setup.js';
 import { renderGame } from './ui/campaign.js';
+import { stateSheet } from './ui/board.js';
+import { summarySheet } from './ui/summary.js';
 import { floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, nightLength } from './ui/results.js';
 
@@ -27,10 +29,11 @@ function render() {
   // Modal priority: things the game is waiting on first.
   let sheet = '';
   if (g && app.screen === 'game') {
-    if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
+    if (app.summary) sheet = summarySheet(app.summary, g);
+    else if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
     else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
-    else if (app.sheet) sheet = { target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g), endorse: () => endorseSheet(g) }[app.sheet.kind]?.() || withdrawSheet();
+    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue)), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g), endorse: () => endorseSheet(g) }[app.sheet.kind]?.() || withdrawSheet();
   }
   if (app.flash) { root.insertAdjacentHTML('afterbegin', `<div class="flash" role="status">${app.flash}</div>`); app.flash = null; }
   modal.innerHTML = sheet;
@@ -59,6 +62,12 @@ function startNight() {
     if (app.night >= nightLength(app.game) - 1) clearInterval(nightTimer);
     render();
   }, 1300);
+}
+
+function queueLoc() {
+  let loc = app.game.candidates[app.game.playerId].location;
+  for (const q of app.queue) if (q.action === 'campaignState') loc = q.target;
+  return loc;
 }
 
 function queueAction(action, target) {
@@ -99,19 +108,21 @@ const handlers = {
   qissue: d => { queueAction(d.action, d.target); },
   qsheet: d => { queueAction(d.action, d.target); app.sheet = null; },
   sheet: d => { app.sheet = { kind: d.kind }; },
-  tile: d => {
+  state: d => {
     if (app.screen !== 'game' || app.game.phase === 'results') return;
-    app.sheet = null;
-    queueAction('campaignState', d.code);
+    app.sheet = { kind: 'state', code: d.code };
   },
+  'summary-ok': () => { app.summary = null; },
   unqueue: d => { app.queue.splice(Number(d.i), 1); },
   close: () => { app.sheet = null; },
   'withdraw-ask': () => { app.sheet = { kind: 'withdraw' }; },
   withdraw: () => { app.sheet = null; app.game = advanceWeek(app.game, [{ action: 'withdraw' }]); afterTurn(); return true; },
   'end-week': () => {
     if (app.game.pending.length || app.game.awaitingVp || app.game.floor) return;
+    const prev = app.game;
     app.game = advanceWeek(app.game, app.queue);
     app.queue = [];
+    if (app.game.phase !== 'results') app.summary = prev;
     afterTurn();
     return true;
   },

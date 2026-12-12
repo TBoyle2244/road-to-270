@@ -1,0 +1,162 @@
+// The main game board: candidate chips, real-shape state map, week ribbon, round action buttons.
+import { getElection } from '../data/index.js';
+import { STATES } from './us-paths.js';
+import { generalMargin } from '../engine/general.js';
+import { money } from '../engine/util.js';
+import { COST } from '../engine/actions.js';
+import { HIRE_COST } from '../engine/staff.js';
+import { esc, pin, colorOf, fmtShort, partyName } from './common.js';
+import { marginColor } from './map.js';
+
+// Small Northeast states get labels in a column on the right with leader lines.
+const CALLOUTS = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC'];
+
+export function projectedEV(game) {
+  const e = getElection(game.year);
+  const ev = { D: 0, R: 0 };
+  for (const st of e.states) ev[generalMargin(game, st.code) >= 0 ? 'D' : 'R'] += st.ev;
+  return ev;
+}
+
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+// Fill and label for each state, by phase.
+function stateCells(game, party) {
+  const e = getElection(game.year);
+  const cells = {};
+  const general = game.phase === 'general' || game.phase === 'results';
+  if (general && game.nominees.D && game.nominees.R) {
+    for (const st of e.states) {
+      const m = generalMargin(game, st.code);
+      cells[st.code] = { fill: marginColor(m), label: st.ev, dark: Math.abs(m) >= 6, title: `${st.name}: ${m >= 0 ? 'D' : 'R'}+${Math.abs(m).toFixed(1)}` };
+    }
+    return cells;
+  }
+  // Primary season: winner's color where the party has voted; current poll leader (pale) where it hasn't.
+  const byState = {};
+  e.calendar.forEach((c, i) => { if (c.party === party) byState[c.state] = { c, i }; });
+  for (const st of e.states) {
+    const hit = byState[st.code];
+    if (!hit) { cells[st.code] = { fill: '#f4f6f9', label: '', title: st.name }; continue; }
+    const res = game.contestResults?.[hit.i];
+    if (res) {
+      cells[st.code] = { fill: colorOf(game, res.winner), label: hit.c.delegates, dark: true, title: `${st.name}: won by ${game.candidates[res.winner].name}` };
+    } else {
+      const polls = game.polls?.[party]?.states?.[st.code] || {};
+      const lead = Object.entries(polls).sort((a, b) => b[1] - a[1])[0];
+      cells[st.code] = { fill: lead ? hexA(colorOf(game, lead[0]), 0.45) : '#eef1f6', label: hit.c.delegates, title: `${st.name}: votes ${fmtShort(hit.c.date)}${lead ? `, ${game.candidates[lead[0]].name} leads` : ''}` };
+    }
+  }
+  return cells;
+}
+
+export function usMap(game, party, opts = {}) {
+  const cells = opts.cells || stateCells(game, party);
+  const me = game.candidates[game.playerId];
+  let shapes = '', labels = '', callouts = '';
+  for (const [code, s] of Object.entries(STATES)) {
+    const cell = cells[code] || {};
+    const here = me.location === code && !opts.cells;
+    shapes += `<path d="${s.d}" fill="${cell.fill || '#eef1f6'}" class="st${cell.hatch ? ' hatch' : ''}${here ? ' here' : ''}" data-act="state" data-code="${code}"><title>${esc(cell.title || code)}</title></path>`;
+    if (CALLOUTS.includes(code)) continue;
+    if (cell.label !== '' && cell.label !== undefined && s.a > 700) {
+      labels += `<g class="evl" pointer-events="none"><circle cx="${s.c[0]}" cy="${s.c[1]}" r="13" class="${cell.dark ? 'dk' : ''}"/><text x="${s.c[0]}" y="${s.c[1] + 4.5}">${cell.label}</text></g>`;
+    }
+  }
+  CALLOUTS.forEach((code, i) => {
+    const s = STATES[code], cell = cells[code] || {};
+    const y = 150 + i * 34, x = 1000;
+    callouts += `<line x1="${s.c[0]}" y1="${s.c[1]}" x2="${x - 16}" y2="${y}" class="lead"/>
+      <g data-act="state" data-code="${code}" class="co"><rect x="${x - 16}" y="${y - 13}" width="58" height="26" rx="6" fill="${cell.fill || '#eef1f6'}"/>
+      <text x="${x + 13}" y="${y + 5}" class="${cell.dark ? 'lt' : ''}">${code}${cell.label !== '' && cell.label !== undefined ? ` ${cell.label}` : ''}</text></g>`;
+  });
+  const pinHere = !opts.cells && STATES[me.location]
+    ? `<g pointer-events="none" class="you"><circle cx="${STATES[me.location].c[0]}" cy="${STATES[me.location].c[1] - 24}" r="9" fill="${colorOf(game, me.id)}" stroke="#fff" stroke-width="3"/></g>` : '';
+  return `<svg class="usmap" viewBox="0 0 1060 610" role="img" aria-label="Map of the United States. Tap a state."><defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#e3e8f0"/><rect width="5" height="10" fill="#c7cfdd"/></pattern></defs>${shapes}${labels}${callouts}${pinHere}</svg>`;
+}
+
+function chip(game, id, big, sub) {
+  const c = game.candidates[id];
+  return `<div class="chip" style="--c:${colorOf(game, id)}">${pin(game, id, 'md')}<div class="chip-box"><b>${big}</b><span>${sub}</span></div></div>`;
+}
+
+function chips(game) {
+  const e = getElection(game.year);
+  const me = game.candidates[game.playerId];
+  if ((game.phase === 'general' || game.phase === 'results') && game.nominees.D && game.nominees.R) {
+    const ev = projectedEV(game);
+    return ['D', 'R'].map(p => chip(game, game.nominees[p], ev[p], `electors · ${money(game.candidates[game.nominees[p]].money)}`)).join('');
+  }
+  const party = game.playerParty;
+  const field = Object.values(game.candidates).filter(c => c.party === party && c.active && c.id !== me.id)
+    .sort((a, b) => b.delegates - a.delegates || (game.polls?.[party]?.national?.[b.id] || 0) - (game.polls?.[party]?.national?.[a.id] || 0)).slice(0, 2);
+  const nat = id => (game.polls?.[party]?.national?.[id] ?? 0).toFixed(0);
+  const sub = () => (game.contestsDone.length ? 'delegates' : 'national poll');
+  const big = id => (game.contestsDone.length ? game.candidates[id].delegates : `${nat(id)}%`);
+  return chip(game, me.id, big(me.id), `${sub()} · ${money(me.money)}`) + field.map(c => chip(game, c.id, big(c.id), sub())).join('')
+    + (game.contestsDone.length ? `<div class="need">${e.delegatesToWin[party]} to win</div>` : '');
+}
+
+const ROUND = [
+  { act: 'action', action: 'fundraise', label: 'Raise money', cls: 'gold' },
+  { act: 'action', action: 'debatePrep', label: 'Debate prep', cls: 'gold' },
+  { act: 'sheet', kind: 'endorse', label: 'Endorse­ments', cls: 'ring' },
+  { act: 'sheet', kind: 'hire', label: 'Hire staff', cls: 'ring' },
+  { act: 'action', action: 'hireStaff', label: 'Field offices', cls: 'ring' },
+  { act: 'tab', tab: 'issues', label: 'Speeches & issues', cls: 'ring' },
+];
+
+export function board(app, left) {
+  const g = app.game;
+  const e = getElection(g.year);
+  const me = g.candidates[g.playerId];
+  const general = g.phase === 'general' || g.nominees[me.party] === me.id;
+  const party = app.mapParty || g.playerParty;
+  const next = e.calendar.map((c, i) => ({ ...c, i })).filter(c => c.party === g.playerParty && !g.contestsDone.includes(c.i) && c.date > g.date).slice(0, 3);
+  const debate = (e.debates || []).find(d => d.date > g.date && (general ? d.phase !== 'primary' : d.phase === 'primary' && d.party === me.party));
+  const sub = general ? `${fmtShort(e.electionDay)} is Election Day · tap a state to campaign`
+    : next.length ? `Next: ${next.map(c => `${c.state} ${fmtShort(c.date)}`).join(' · ')}` : 'All contests are in. The convention decides.';
+  const roundBtns = ROUND.map(b => {
+    const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
+    const dis = (b.act !== 'tab' && left <= 0) || me.money < cost;
+    const data = Object.entries(b).filter(([k]) => !['label', 'cls'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
+    return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
+  }).join('');
+  return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : 'var(--rep)'}">
+    <div class="chips">${chips(g)}</div>
+    <div class="ribbon"><b>Week ${g.week + 1}</b><span>${esc(sub)}</span></div>
+    ${!general ? `<div class="party-toggle"><button data-act="mapParty" data-party="D" class="${party === 'D' ? 'on' : ''}">Democrats</button><button data-act="mapParty" data-party="R" class="${party === 'R' ? 'on' : ''}">Republicans</button></div>` : ''}
+    ${usMap(g, party)}
+    ${debate ? `<p class="board-note">Next debate ${fmtShort(debate.date)}: ${esc(debate.title)} · your prep ${me.prep}</p>` : ''}
+    <div class="rounds">${roundBtns}</div>
+  </section>`;
+}
+
+// Sheet shown when a state is tapped.
+export function stateSheet(game, code, loc, left) {
+  const e = getElection(game.year);
+  const st = e.states.find(s => s.code === code);
+  const me = game.candidates[game.playerId];
+  const general = game.phase === 'general' || game.nominees[me.party] === me.id;
+  let info = '';
+  if (general && game.nominees.D && game.nominees.R) {
+    const m = generalMargin(game, code);
+    info = `<p class="big-result" style="color:${m >= 0 ? 'var(--dem)' : 'var(--rep)'}">${m >= 0 ? 'D' : 'R'}+${Math.abs(m).toFixed(1)}</p><p>${st.ev} electoral votes.</p>`;
+  } else {
+    const ct = e.calendar.map((c, i) => ({ ...c, i })).find(c => c.state === code && c.party === me.party);
+    const polls = Object.entries(game.polls?.[me.party]?.states?.[code] || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const done = ct && game.contestResults?.[ct.i];
+    info = ct ? `<p>${partyName(me.party)} ${ct.type}: <b>${fmtShort(ct.date)}</b>, ${ct.delegates} delegates.${done ? ` Won by ${esc(game.candidates[done.winner].name)}.` : ''}</p>` : '<p>No contest here for your party.</p>';
+    if (!done) info += polls.map(([id, v]) => `<div class="next"><span>${esc(game.candidates[id].name)}</span><b>${v.toFixed(0)}%</b></div>`).join('');
+  }
+  const travel = code !== loc && (e.states.find(s => s.code === loc)?.region !== st.region);
+  const rallyCost = travel ? 2 : 1;
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
+    <h2 id="s-title">${esc(st.name)}</h2>${info}
+    <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || me.money < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
+    <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || me.money < COST.runAds ? 'disabled' : ''}>Run TV ads<small>${money(COST.runAds)} · 1 action, no travel needed</small></button>
+    <button class="opt" data-act="close">Close</button></div>`;
+}

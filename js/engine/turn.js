@@ -94,6 +94,7 @@ export function advanceWeek(input, playerActions = []) {
   const rand = rng(state.seed, state.rngState);
   phaseCheck(state);
   const me = state.candidates[state.playerId];
+  for (const c of Object.values(state.candidates)) c.spent = 0;
 
   if (playerActions.some(a => a.action === 'withdraw')) {
     me.active = false; me.exitReason = 'withdrew';
