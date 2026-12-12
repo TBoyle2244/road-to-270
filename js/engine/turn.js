@@ -8,6 +8,29 @@ import { ACTIONS_PER_WEEK } from './state.js';
 
 import { runContestInPlace, checkDropoutsInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
+import { runConventionInPlace } from './convention.js';
+
+export const GENERAL_GRANT = 3000; // 1976 public financing: equal grant to both nominees ($K, game scale)
+
+function conventionStep(state, rand) {
+  const e = getElection(state.year);
+  for (const p of ['D', 'R'].sort((a, b) => e.conventions[a].localeCompare(e.conventions[b]))) {
+    if (state.phase === 'results' || state.awaitingVp) return;
+    if (!state.conventionsDone[p] && state.date >= e.conventions[p]) runConventionInPlace(state, p, rand);
+  }
+}
+
+export function phaseCheck(state) {
+  if (state.phase === 'results' || state.phase === 'general' || state.awaitingVp) return;
+  if (state.conventionsDone.D && state.conventionsDone.R) {
+    state.phase = 'general';
+    for (const c of Object.values(state.candidates)) {
+      if (state.nominees[c.party] === c.id) { c.active = true; c.money += GENERAL_GRANT; c.prep = 0; }
+      else c.active = false;
+    }
+    log(state, 'The general election campaign begins.');
+  }
+}
 
 // Everything dated in (prev, now]: contests, debates, then dropouts.
 function calendarStep(state, prev, rand) {
@@ -57,6 +80,7 @@ export function advanceWeek(input, playerActions = []) {
   if (input.phase === 'results' || input.pending.length || input.awaitingVp) return input;
   const state = clone(input);
   const rand = rng(state.seed, state.rngState);
+  phaseCheck(state);
   const me = state.candidates[state.playerId];
 
   for (const a of playerActions.slice(0, ACTIONS_PER_WEEK)) {
@@ -83,6 +107,8 @@ export function advanceWeek(input, playerActions = []) {
   const polled = updatePolls(state);
   Object.assign(state, { polls: polled.polls });
   calendarStep(state, prev, rand);
+  conventionStep(state, rand);
+  phaseCheck(state);
   Object.assign(state, { polls: updatePolls(state).polls });
   state.rngState = rand.getState();
   return state;
