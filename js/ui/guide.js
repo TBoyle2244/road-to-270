@@ -108,7 +108,8 @@ export const FAQ = [
   ['Can I play as myself?', 'Yes. Pick "Create your own" on the start screen: choose a name, home state, where you stand, and spread 240 skill points.'],
   ['Does the game save?', 'Yes, automatically after every week, in your phone\'s browser. Open it again and tap "Continue saved campaign." Clearing Safari\'s website data erases the save.'],
   ['How do I put it on my home screen?', 'In Safari, tap Share, then Add to Home Screen.'],
-  ['How do I know I have the newest version?', `The version number is at the bottom of the start screen and on the Team tab. Tap "Check for updates" on the start screen; if a newer version is out, tap "Update now". This guide is for version ${VERSION}.`],
+  ['How do I know I have the newest version?', `The version number is at the bottom of the start screen and on the Team tab. Tap "Check for updates" on the start screen; if a newer version is out, tap "Update now" and the game reloads with the new version. This guide is for version ${VERSION}.`],
+  ['Does it work without WiFi?', 'Yes, after you have opened it once while online. The game saves a copy of itself on your phone, so it opens and plays in airplane mode. Only "Check for updates" needs a connection, and the fonts fall back to your phone\'s own.'],
   ['Which years can I play?', '1976 for now. Other years from 1972 to 2024 are planned.'],
 ];
 

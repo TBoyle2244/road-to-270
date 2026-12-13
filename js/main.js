@@ -42,6 +42,24 @@ async function checkUpdate(manual) {
   if (app.screen === 'setup') render();
 }
 
+// Throw away the old saved copy of the game and load the new version fresh.
+async function installUpdate(latest) {
+  app.update = { newer: false, text: 'Updating…' };
+  render();
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) { await reg.update(); reg.waiting?.postMessage('skipWaiting'); }
+    const keys = (await caches?.keys?.()) || [];
+    await Promise.all(keys.filter(k => k.startsWith('road-to-270-')).map(k => caches.delete(k)));
+  } catch { /* fall through to reload */ }
+  location.replace(`${location.pathname}?v=${latest || Date.now()}`);
+}
+
+// Save a copy of the game on the device so it opens offline.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
 function render() {
   const g = app.game;
   if (app.screen === 'guide') root.innerHTML = guideScreen(!!g, app.guideFocus);
@@ -108,7 +126,7 @@ const handlers = {
   pick: d => { app.setup.pick = d.id; },
   difficulty: d => { app.setup.difficulty = d.level; },
   'check-update': () => { checkUpdate(true); return true; },
-  'do-update': () => { location.replace(`${location.pathname}?v=${app.update?.latest || Date.now()}`); return true; },
+  'do-update': () => { installUpdate(app.update?.latest); return true; },
   continue: () => {
     app.game = loadGame();
     if (!app.game) { clearSave(); return; }

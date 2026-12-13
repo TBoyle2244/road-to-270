@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.7.0';
+export const VERSION = '1.7.1';
 
 export const CHANGELOG = [
+  { version: '1.7.1', date: '2026-12-13', notes: 'Update now really updates. The game saves a copy of itself on your phone so it plays without WiFi.' },
   { version: '1.7.0', date: '2026-12-13', notes: 'Debate advice from your team: good when you are prepped with a strong staff, misleading when you are not. Endorsers become free when their candidate drops out, and dropped-out candidates can endorse you and bring delegates. Field offices explained. Late entrants like Brown and Church get six weeks before they can drop out.' },
   { version: '1.6.0', date: '2026-12-13', notes: 'Easy, Normal and Hard difficulty. Version number and update check on the start screen.' },
   { version: '1.5.0', date: '2026-12-13', notes: '? buttons on every screen open How to Play at the right section.' },
