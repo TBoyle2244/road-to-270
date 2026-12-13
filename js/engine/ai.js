@@ -1,6 +1,6 @@
 import { getElection } from '../data/index.js';
 import { clone, daysBetween } from './util.js';
-import { doAction, slotCost, actionCost } from './actions.js';
+import { doAction, slotCost, actionCost, attackTarget } from './actions.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { generalMargin } from './general.js';
 import { bestSpeech } from './issues.js';
@@ -36,6 +36,12 @@ function primaryMove(state, c, rand) {
   if (!targets.length) return ['fundraise'];
   // Mostly the best target, sometimes the second.
   const t = targets[targets.length > 1 && rand() < 0.3 ? 1 : 0];
+  // Go negative now and then when a rival leads you in the target state, but not twice in a row.
+  if (c.money > 600 && (c.negativity || 0) < 0.5 && rand() < 0.1) {
+    const rival = attackTarget(state, c, t.state);
+    const poll = state.polls?.[c.party]?.states?.[t.state] || {};
+    if (rival && (poll[rival.id] || 0) > (poll[c.id] || 0)) return ['attackAds', t.state];
+  }
   if (c.money > 600 && rand() < 0.4) return ['runAds', t.state];
   if (c.money > 600 && rand() < 0.15) {
     const free = (getElection(state.year).staff || []).find(p => state.staff[p.id] === null && !hasRole(state, c.id, p.role));
@@ -67,6 +73,7 @@ function generalMove(state, c, rand, marginFor) {
   const weeksLeft = Math.max(1, Math.ceil(daysBetween(state.date, e.electionDay) / 7));
   const adCost = actionCost(state, c, 'runAds', pick);
   if (c.money - 1500 > weeksLeft * 600 && rand() < 0.2) return ['nationalAd'];
+  if (c.money - adCost > weeksLeft * 150 && (c.negativity || 0) < 0.5 && marginFor(state, pick) * sign < 0 && rand() < 0.15) return ['attackAds', pick];
   if (c.money - adCost > weeksLeft * 150 && rand() < 0.75) return ['runAds', pick];
   return ['campaignState', pick];
 }

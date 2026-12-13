@@ -7,17 +7,22 @@ import { diff } from './difficulty.js';
 import { finance, inGeneral, canAfford, recordSpend, optedOut, primaryLimitFor } from './finance.js';
 import { LIMITS } from './limits.js';
 
-export const ACTIONS = ['nationalAd', 'fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
-export const NEEDS_TARGET = new Set(['campaignState', 'runAds', 'giveSpeech', 'changeStance', 'recruit']);
+export const ACTIONS = ['nationalAd', 'fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'attackAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
+export const NEEDS_TARGET = new Set(['campaignState', 'runAds', 'attackAds', 'giveSpeech', 'changeStance', 'recruit']);
 // A prime-time address on all three networks: reaches the whole country at once.
 export const NATIONAL_TV = { primaryCost: 400, generalCost: 1500, momentum: 3, general: 0.8, cap: 2 };
 
-export const COST = { nationalAd: NATIONAL_TV.primaryCost, fundraise: 0, hireStaff: 120, campaignState: 15, seekEndorsement: 10, runAds: 150, debatePrep: 0, giveSpeech: 20, changeStance: 0, recruit: HIRE_COST };
+// Attack ads: TV time spent against a rival in one state. They knock the rival down there (in the
+// primaries, the rival polling best in that state; in the general, the other nominee), but going
+// negative over and over costs you momentum: each attack's backlash grows with your recent attacks.
+export const ATTACK = { hit: 6, cap: 12, general: 0.4, generalCap: 4, backlash: 0.75, fade: 0.7, cool: 0.6 };
+
+export const COST = { nationalAd: NATIONAL_TV.primaryCost, fundraise: 0, hireStaff: 120, campaignState: 15, seekEndorsement: 10, runAds: 150, attackAds: 150, debatePrep: 0, giveSpeech: 20, changeStance: 0, recruit: HIRE_COST };
 
 export const ACTION_LABELS = {
   nationalAd: 'National TV address',
   fundraise: 'Fundraise', hireStaff: 'Hire staff', campaignState: 'Campaign in a state',
-  seekEndorsement: 'Seek endorsements', runAds: 'Run TV ads', debatePrep: 'Debate prep',
+  seekEndorsement: 'Seek endorsements', runAds: 'Run TV ads', attackAds: 'Run attack ads', debatePrep: 'Debate prep',
   giveSpeech: 'Give a speech', changeStance: 'Change a position', recruit: 'Hire someone',
 };
 
@@ -36,7 +41,7 @@ export const GENERAL_AD = { base: 100, perElector: 25 };
 const isNominee = (state, c) => !!c && state.nominees?.[c.party] === c.id;
 export function actionCost(state, c, action, target) {
   if (action === 'nationalAd') return isNominee(state, c) ? NATIONAL_TV.generalCost : NATIONAL_TV.primaryCost;
-  if (action === 'runAds' && target && isNominee(state, c)) {
+  if ((action === 'runAds' || action === 'attackAds') && target && isNominee(state, c)) {
     const ev = placeInfo(state.year, target)?.ev || 3;
     return GENERAL_AD.base + GENERAL_AD.perElector * ev;
   }
@@ -71,6 +76,7 @@ export function doAction(state, c, action, target, rand) {
   if (action === 'changeStance') return changeStance(state, c, target);
   if (action === 'recruit') return recruit(state, c, target);
   if (action === 'seekEndorsement' && target && state.endorsers?.[target] !== null) return false; // taken, or not (yet) able to endorse
+  if (action === 'attackAds' && !attackTarget(state, c, target)) return false;
   const general = state.nominees[c.party] === c.id; // nominees campaign for November, even before the other convention
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
@@ -92,11 +98,48 @@ export function doAction(state, c, action, target, rand) {
     }
     case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (1 + 0.25 * roleFactor(state, c.id, 'organizer')) * power; break;
     case 'runAds': ads[target] = (ads[target] || 0) + 8 * (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power; break;
+    case 'attackAds': attack(state, c, target, (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power); break;
     case 'seekEndorsement': seekEndorsement(state, c, target, rand); break;
     case 'debatePrep': c.prep = Math.min(LIMITS.prep, c.prep + 15); break;
     case 'giveSpeech': c.emphasis[target] = SPEECH_WEEKS; break;
   }
   return true;
+}
+
+// Who an attack ad in this state would hit: the other nominee in the general, otherwise the
+// rival in your party polling best in that state.
+export function attackTarget(state, c, code) {
+  if (!code) return null;
+  if (isNominee(state, c)) {
+    const other = state.candidates[state.nominees[c.party === 'D' ? 'R' : 'D']];
+    if (other) return other;
+    // Before the other convention, aim at their likely nominee: whoever leads their race.
+    const p = c.party === 'D' ? 'R' : 'D';
+    return Object.values(state.candidates).filter(x => x.party === p && x.active && !x.uncommitted)
+      .sort((a, b) => b.delegates - a.delegates || (state.polls?.[p]?.national?.[b.id] || 0) - (state.polls?.[p]?.national?.[a.id] || 0))[0] || null;
+  }
+  const poll = state.polls?.[c.party]?.states?.[code] || {};
+  return Object.values(state.candidates).filter(x => x.party === c.party && x.active && x.id !== c.id && !x.uncommitted)
+    .sort((a, b) => (poll[b.id] || 0) - (poll[a.id] || 0))[0] || null;
+}
+
+// Momentum an attack would cost you right now (it grows with your recent attacks; a press secretary softens it).
+export const backlashOf = (state, c) => ATTACK.backlash * (c.negativity || 0) * (1 - 0.3 * roleFactor(state, c.id, 'press'));
+
+function attack(state, c, code, f) {
+  const t = attackTarget(state, c, code);
+  if (isNominee(state, c)) {
+    state.general.hits = state.general.hits || { D: {}, R: {} };
+    const h = state.general.hits[t.party];
+    h[code] = (h[code] || 0) + ATTACK.hit * f;
+  } else {
+    t.hits = t.hits || {};
+    t.hits[code] = (t.hits[code] || 0) + ATTACK.hit * f;
+  }
+  const lash = backlashOf(state, c);
+  c.momentum = Math.max(-LIMITS.momentum, c.momentum - lash);
+  log(state, `${c.name} runs attack ads against ${t.name} in ${placeInfo(state.year, code)?.name || code}.${lash >= 0.05 ? ' Voters tire of the negativity.' : ''}`);
+  c.negativity = (c.negativity || 0) + 1;
 }
 
 // Rallies happen in person: a rally outside your current region costs a travel action.

@@ -3,6 +3,7 @@ import { clone, placeInfo, regionOf, log } from './util.js';
 import { gauss } from './rng.js';
 import { issueFit } from './issues.js';
 import { diff } from './difficulty.js';
+import { ATTACK } from './actions.js';
 
 const cap = (v, m) => Math.max(-m, Math.min(m, v));
 export const NATIONAL_TV_CAP = 2; // must match NATIONAL_TV.cap in actions.js (tested)
@@ -73,6 +74,9 @@ export function generalMargin(state, code) {
   m += (issueFit(state, D, st.region, 'general') - issueFit(state, R, st.region, 'general')) * 0.5;
   const pres = p => (state.general.presence[p][code] || 0) * 0.5 + (state.general.ads[p][code] || 0) * 0.4;
   m += cap(pres('D'), 8) - cap(pres('R'), 8);
+  const hits = state.general.hits || {};
+  m -= cap((hits.D?.[code] || 0) * ATTACK.general, ATTACK.generalCap);
+  m += cap((hits.R?.[code] || 0) * ATTACK.general, ATTACK.generalCap);
   const nat = state.general.national || {};
   m += cap(nat.D || 0, NATIONAL_TV_CAP) - cap(nat.R || 0, NATIONAL_TV_CAP);
   // Endorsers far from the political center cost a little with swing voters everywhere.

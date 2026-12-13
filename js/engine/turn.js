@@ -1,7 +1,7 @@
 import { getElection } from '../data/index.js';
 import { clone, addDays, log } from './util.js';
 import { rng } from './rng.js';
-import { runPlan } from './actions.js';
+import { runPlan, ATTACK } from './actions.js';
 import { finance, recordSpend } from './finance.js';
 import { LIMITS } from './limits.js';
 import { staffOf, roleFactor, WAGE } from './staff.js';
@@ -77,6 +77,8 @@ function upkeep(state) {
     for (const k in c.ads) { c.ads[k] *= 0.7; if (c.ads[k] < 0.5) delete c.ads[k]; }
     c.momentum = Math.max(-LIMITS.momentum, Math.min(LIMITS.momentum, c.momentum * 0.9));
     for (const k in c.emphasis) { c.emphasis[k] -= 1; if (c.emphasis[k] <= 0) delete c.emphasis[k]; }
+    for (const k in c.hits || {}) { c.hits[k] *= ATTACK.fade; if (c.hits[k] < 0.5) delete c.hits[k]; }
+    if (c.negativity) c.negativity = c.negativity * ATTACK.cool < 0.1 ? 0 : c.negativity * ATTACK.cool;
     const upkeep = c.org * 0.8 + staffOf(state, c.id).length * WAGE;
     c.money -= upkeep;
     if (state.phase !== 'general') c.primarySpent = (c.primarySpent || 0) + upkeep;
@@ -85,6 +87,8 @@ function upkeep(state) {
   for (const p of ['D', 'R']) {
     for (const k in state.general.presence[p]) state.general.presence[p][k] *= 0.85;
     for (const k in state.general.ads[p]) state.general.ads[p][k] *= 0.7;
+    const h = state.general.hits?.[p] || {};
+    for (const k in h) { h[k] *= ATTACK.fade; if (h[k] < 0.5) delete h[k]; }
     if (state.general.national) state.general.national[p] = (state.general.national[p] || 0) * 0.7;
   }
 }

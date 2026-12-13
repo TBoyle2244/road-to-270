@@ -157,7 +157,7 @@ export default {
     realMoment: 'Some debates include a choice that really happened. Play Reagan at Nashua and you may be offered "I am paying for this microphone!" Play Carter in Cleveland and you may be offered the line about your daughter Amy.',
     realMomentHurts: 'Not every real moment was a good one.',
     historyRepeat: 'Kennedy can beat Carter, Bush can stop Reagan, and states can flip.',
-    whoFirst: 'Ronald Reagan is the easiest start: charisma, money and a clear message. Jimmy Carter has the presidency but a bad economy and a primary challenge. Ted Kennedy and George H. W. Bush are real challenges.',
+    whoFirst: 'Ronald Reagan is the easiest start: charisma, money and a clear message. Jimmy Carter has the presidency but a bad economy and a primary challenge. Ted Kennedy and George H. W. Bush are real challenges. As Kennedy, the real path is the one he tried: keep Carter short of a majority, then win the convention floor by offering Jerry Brown the vice presidency and courting his delegates.',
   },
 
   // Independents in the general election. John Anderson left the Republican race on April 24, 1980.
@@ -382,6 +382,13 @@ export default {
         { label: 'Wait and hope it eases', effects: { momentum: -3 } },
       ],
       real: [{ who: 'carter', choice: 0, text: 'Carter announced credit controls on March 14. They helped tip the economy into a sharp recession that spring.' }] },
+    { id: 'un-vote', date: '1980-03-04', target: 'carter', title: 'The UN vote on Israeli settlements',
+      text: 'On March 1 the United States voted for a UN Security Council resolution condemning Israeli settlements, including in Jerusalem. Jewish voters and New York Democrats are angry, and the New York primary is three weeks away.',
+      choices: [
+        { label: 'Disavow the vote as a failure of communication', effects: { momentum: -3 } },
+        { label: 'Stand by the vote on principle', effects: { momentum: -4, nationalShift: 0.5 } },
+      ],
+      real: [{ who: 'carter', choice: 0, text: 'Carter said the vote was a mistake in communication. Kennedy won New York and Connecticut on March 25.' }] },
     { id: 'coppola', date: '1980-03-31', target: 'brown', title: 'Live from Madison',
       text: 'Francis Ford Coppola offers to direct a live TV broadcast of your speech the night before the Wisconsin primary.',
       choices: [
