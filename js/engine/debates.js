@@ -2,7 +2,7 @@ import { clone, activeIn, log } from './util.js';
 import { gauss } from './rng.js';
 
 // Mutates state. Primary debates move momentum; general debates move the national shift.
-export function runDebateInPlace(state, debate, rand) {
+export function runDebateInPlace(state, debate, rand, scores = {}) {
   let field;
   if (debate.phase === 'primary') field = activeIn(state, debate.party);
   else if (debate.phase === 'general') field = ['D', 'R'].map(p => state.candidates[state.nominees[p]]).filter(Boolean);
@@ -19,7 +19,7 @@ export function runDebateInPlace(state, debate, rand) {
     return;
   } else return;
   if (field.length < 2) return;
-  const scored = field.map(c => ({ c, s: c.ratings.debate + c.prep + gauss(rand) * 12 }))
+  const scored = field.map(c => ({ c, s: scores[c.id] ?? simScore(c, rand) }))
     .sort((a, b) => b.s - a.s);
   const win = scored[0].c, lose = scored[scored.length - 1].c;
   if (debate.phase === 'primary') {
@@ -32,6 +32,15 @@ export function runDebateInPlace(state, debate, rand) {
   for (const { c } of scored) c.prep = 0;
   state.lastDebate = { date: debate.date, winner: win.id, title: debate.title || 'Debate' };
   log(state, `${debate.title || 'Debate'}: ${win.name} is judged the winner.`);
+}
+
+export const simScore = (c, rand) => c.ratings.debate + c.prep + gauss(rand) * 12;
+
+// Who is on stage for a debate right now.
+export function debateField(state, debate) {
+  if (debate.phase === 'primary') return activeIn(state, debate.party);
+  if (debate.phase === 'general') return ['D', 'R'].map(p => state.candidates[state.nominees[p]]).filter(Boolean);
+  return [];
 }
 
 export function runDebate(input, debate, rand) {

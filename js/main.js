@@ -3,6 +3,7 @@ import { advanceWeek, phaseCheck } from './engine/turn.js';
 import { resolveEvent } from './engine/events.js';
 import { pickVP } from './engine/convention.js';
 import { floorMove } from './engine/floor.js';
+import { simulateDebate, startDebate, answerDebate } from './engine/debatePlay.js';
 import { rng } from './engine/rng.js';
 import { updatePolls } from './engine/polls.js';
 import { NEEDS_TARGET, planSlots } from './engine/actions.js';
@@ -12,7 +13,7 @@ import { guideScreen } from './ui/guide.js';
 import { renderGame } from './ui/campaign.js';
 import { stateSheet } from './ui/board.js';
 import { summarySheet } from './ui/summary.js';
-import { floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
+import { debateSheet, floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, nightLength } from './ui/results.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
@@ -33,6 +34,7 @@ function render() {
   if (g && app.screen === 'game') {
     if (app.summary) sheet = summarySheet(app.summary, g);
     else if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
+    else if (g.pendingDebate != null || g.liveDebate) sheet = debateSheet(g);
     else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
     else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue)), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue) }[app.sheet.kind]?.() || withdrawSheet();
@@ -122,7 +124,7 @@ const handlers = {
   'withdraw-ask': () => { app.sheet = { kind: 'withdraw' }; },
   withdraw: () => { app.sheet = null; app.game = advanceWeek(app.game, [{ action: 'withdraw' }]); afterTurn(); return true; },
   'end-week': () => {
-    if (app.game.pending.length || app.game.awaitingVp || app.game.floor) return;
+    if (app.game.pending.length || app.game.awaitingVp || app.game.floor || app.game.pendingDebate != null || app.game.liveDebate) return;
     const prev = app.game;
     app.game = advanceWeek(app.game, app.queue);
     app.queue = [];
@@ -131,6 +133,19 @@ const handlers = {
     return true;
   },
   choose: d => { app.game = resolveEvent(app.game, d.id, Number(d.i)); saveGame(app.game); },
+  debate: d => {
+    const r = rng(app.game.seed, app.game.rngState);
+    if (d.kind === 'play') app.game = startDebate(app.game, r);
+    else if (d.kind === 'answer') app.game = answerDebate(app.game, Number(d.i), r);
+    else {
+      const idx = app.game.pendingDebate;
+      app.game = simulateDebate(app.game, r);
+      app.game.liveDebate = { idx, simulated: true, result: { winner: app.game.lastDebate?.winner } };
+    }
+    app.game.rngState = r.getState();
+    saveGame(app.game);
+  },
+  'debate-done': () => { app.game.liveDebate = null; saveGame(app.game); },
   floor: d => {
     const r = rng(app.game.seed, app.game.rngState);
     app.game = floorMove(app.game, d.kind, d.id || null, r);

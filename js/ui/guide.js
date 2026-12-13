@@ -53,7 +53,6 @@ export const GUIDE = [
     I('How delegates are split', 'Most contests are proportional: anyone with 15% or more splits the delegates by vote share. The 1976 Republican primary in California was winner-take-all.', 'Second place still earns delegates.', 'Under 15% earns nothing.'),
     I('Dropouts', 'Rivals quit when they run out of money or fall too far behind. Their staff become free and their delegates wait for the convention.', 'A thinner field means more votes for you.', ''),
     I('Late entrants', 'Jerry Brown and Frank Church joined the real race in March 1976, and they enter on those dates here.', '', 'New rivals can split your vote late.'),
-    I('Debates (primary)', 'Candidate forums (marked "game" because they are not specific historical debates).', 'Winning gives momentum.', 'Finishing last costs momentum.'),
   ]),
   S('Conventions', 'Democrats meet July 12, Republicans August 16.', [
     I('Clear winner', 'If someone has a majority of delegates, they are nominated on the first ballot.', '', 'If that is a rival with a big lead, your run ends.'),
@@ -66,9 +65,18 @@ export const GUIDE = [
   ]),
   S('General election', 'Both nominees get an equal $3M of public money, like the real 1976 rules. Win 270 electoral votes.', [
     I('What moves a state', 'How the state usually votes, your home state (big) and region (small, bigger in the South), your running mate\'s home state, charisma, being more moderate than your opponent, momentum, your rallies and ads there (capped so you can\'t buy a state forever), issue positions, endorsement boosts, and national swings from debates and events.', '', ''),
-    I('Debates', 'Three presidential debates and one VP debate on their real dates.', 'A clear win moves the whole country up to 2 points (VP debate up to 1).', 'So can a clear loss. Prep in the weeks before.'),
     I('Eugene McCarthy', 'Ran as an independent in 1976 and took about 1% nationally, more in his home state of Minnesota.', '', 'He mostly pulls votes from the Democrat, and more if the Democratic nominee is a centrist.'),
     I('Election night', 'States are called hour by hour as polls close (times approximate). States within 2 points stay "too close to call" until late.', '', 'A 269–269 tie goes to the House, where Democrats held the majority.'),
+  ]),
+  S('Debates', 'Debates happen on their dates: primary candidate forums (marked "game"), the three real 1976 presidential debates, and the VP debate. When you are on stage, the week pauses and you choose how to handle it.', [
+    I('Simulate it', 'The debate plays out on its own, decided by debate skill, prep and luck.', 'Quick.', 'You have no control over how it goes.'),
+    I('Play the debate', 'Answer 4 moderator questions on real 1976 issues. Your answers, your debate skill and your prep add up to your score; the other candidates are scored on skill, prep and luck.', 'Smart answers can beat a better debater.', 'Bad answers can lose a debate you should have won.'),
+    I('Defend your position', 'Stand by your stance on the issue asked about.', 'Strong when the audience likes your position: your party\'s voters in a primary, everyone in the general. Even stronger if you have given a speech on it recently or have a pollster.', 'Weak, even harmful, when your position is unpopular.'),
+    I('Go after your opponent', 'Attack the leading rival on stage over their position.', 'Strong when their position is unpopular. Charisma helps.', 'If you both hold the same position, it turns into a personal attack and is worth less.'),
+    I('Pivot to your core message', 'Dodge and stay on message.', 'Safe and steady; better with high debate skill.', 'Never a big moment.'),
+    I('Memorable one-liner', 'Swing for the fences.', 'If it lands (more likely with high charisma), it is the best answer in the game.', 'If it flops, it is one of the worst.'),
+    I('Real moments', 'Some debates include a choice that really happened. Play Ford in the second debate and you may be offered his "no Soviet domination of Eastern Europe" line.', '', 'History says don\'t.'),
+    I('What a win is worth', 'Primary debates: the winner gains momentum and the last-place finisher loses some. General debates: the winner gains up to 2 points nationwide. The VP debate is always simulated and is worth up to 1 point.', '', 'Prep is used up at every debate, win or lose. Prep in the 1–2 weeks before.'),
   ]),
   S('Events', 'Real things that happened in 1975–76 pop up on their real dates, and you choose how to respond.', [
     I('Choices', 'Each choice changes momentum, money, organization, or the national race.', 'A good answer can turn a bad story around.', 'Some answers trade a short-term hit for something later, or the other way around.'),
@@ -78,6 +86,7 @@ export const GUIDE = [
 ];
 
 export const FAQ = [
+  ['Do I have to play every debate?', 'No. Each time you are in a debate you can play it yourself or simulate it. Playing well beats simulating; playing badly is worse.'],
   ['Is everything in the game real?', 'The candidates, dates, primary calendar, delegate counts, electoral votes, staff, endorsers and most events are real 1976 history. Candidate ratings, state leanings, issue effects and some debates and follow-up events are game inventions; they are marked "game" or "What-if" where they appear.'],
   ['Will history repeat itself?', 'No. Rivals play to win, not to replay 1976. Reagan can beat Ford, Udall can win the Democratic nomination, and states can flip.'],
   ['Who should I play first?', 'Jimmy Carter is a good start: strong organization and a Southern base. Ford has the presidency on his side. Reagan has charisma and the conservative wing. Long shots like Fred Harris or a custom candidate are a real challenge.'],

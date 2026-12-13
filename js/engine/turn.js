@@ -8,6 +8,7 @@ import { updatePolls } from './polls.js';
 
 import { runContestInPlace, checkDropoutsInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
+import { playerInDebate } from './debatePlay.js';
 import { runConventionInPlace } from './convention.js';
 import { needsFloor } from './floor.js';
 import { fireEventsInPlace } from './events.js';
@@ -54,7 +55,9 @@ function calendarStep(state, prev, rand) {
   (e.debates || []).forEach((d, i) => {
     if (d.date > prev && d.date <= state.date && !state.debatesDone.includes(i)) {
       state.debatesDone.push(i);
-      if (d.phase === 'primary' ? !state.nominees[d.party] : state.phase === 'general') runDebateInPlace(state, d, rand);
+      const on = d.phase === 'primary' ? !state.nominees[d.party] : state.phase === 'general';
+      if (on && playerInDebate(state, d) && state.phase !== 'results') state.pendingDebate = i; // player chooses: play or simulate
+      else if (on) runDebateInPlace(state, d, rand);
     }
   });
   state.polls = updatePolls(state).polls;
@@ -89,7 +92,7 @@ function entries(state) {
 // One week: player actions, AI actions, upkeep, then the calendar moves forward and
 // whatever falls in the new week happens (contests, debates, conventions, events).
 export function advanceWeek(input, playerActions = []) {
-  if (input.phase === 'results' || input.pending.length || input.awaitingVp || input.floor) return input;
+  if (input.phase === 'results' || input.pending.length || input.awaitingVp || input.floor || input.pendingDebate != null) return input;
   const state = clone(input);
   const rand = rng(state.seed, state.rngState);
   phaseCheck(state);

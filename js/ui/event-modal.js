@@ -4,7 +4,8 @@ import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
 import { staffOf, ROLE_LABELS, ROLE_HELP, HIRE_COST } from '../engine/staff.js';
-import { esc, fmtDate, fmtShort, partyName } from './common.js';
+import { debateOptions, DEBATE_ROUNDS } from '../engine/debatePlay.js';
+import { esc, fmtDate, fmtShort, partyName, pin } from './common.js';
 import { ideologyWord } from './setup.js';
 
 export function eventSheet(game, id) {
@@ -111,6 +112,47 @@ export function floorSheet(game) {
     <h3 style="margin-top:1rem">Or</h3>
     ${others.some(c => c.active) ? '' : '<!-- no front-runner -->'}<button class="opt" data-act="floor" data-kind="rules" ${others.some(c => c.active) ? '' : 'disabled'}>Start a rules fight<small>Risky: win and you pull delegates from the leader; lose and some of yours walk</small></button>
     <button class="opt primary" data-act="floor" data-kind="callVote">Call the roll</button>
+  </div>`;
+}
+
+export function debateSheet(game) {
+  const e = getElection(game.year);
+  const me = game.candidates[game.playerId];
+  const live = game.liveDebate;
+  const idx = live ? live.idx : game.pendingDebate;
+  const d = e.debates[idx];
+  const title = esc(d.title.replace(' (game)', ''));
+  if (live?.result) {
+    const w = game.candidates[live.result.winner];
+    const won = w?.id === me.id;
+    return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <div class="ribbon ${won ? '' : 'red'}"><b id="d-title">${won ? 'You won the debate' : `${esc(w?.name || 'Your opponent')} won the debate`}</b></div>
+      <p>${title}${live.simulated ? ' (simulated)' : ''}.</p>
+      <p class="muted">${d.phase === 'primary' ? 'Debate winners gain momentum; the last-place finisher loses some.' : 'The winner gains up to 2 points nationwide.'}</p>
+      <button class="primary" style="width:100%" data-act="debate-done">Continue</button></div>`;
+  }
+  const stage = d.phase === 'primary'
+    ? Object.values(game.candidates).filter(c => c.party === d.party && c.active)
+    : ['D', 'R'].map(p => game.candidates[game.nominees[p]]);
+  if (!live) {
+    return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <div class="dateline">${fmtDate(d.date)}</div>
+      <h2 id="d-title">${title}</h2>
+      ${d.note ? `<p class="muted">${esc(d.note)}</p>` : ''}
+      <div class="stage">${stage.map(c => pin(game, c.id, 'md')).join('')}</div>
+      <p>Your debate prep: <b>${me.prep}</b> of 45. Play it yourself and answer ${DEBATE_ROUNDS} questions, or let it play out on its own.</p>
+      <button class="opt primary" data-act="debate" data-kind="play">Play the debate<small>Answer the moderator's questions yourself</small></button>
+      <button class="opt" data-act="debate" data-kind="sim">Simulate it<small>Decided by debate skill, prep and luck</small></button></div>`;
+  }
+  const opts = debateOptions(game);
+  const issueId = live.questions[live.round];
+  const meter = Math.max(5, Math.min(95, 50 + live.points * 1.6));
+  return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <div class="dateline">${title} · Question ${live.round + 1} of ${DEBATE_ROUNDS}</div>
+    ${live.last ? `<div class="last"><p class="muted">Last question: you chose "${esc(live.last.answer)}"</p><p><b>${esc(live.last.feedback)}</b></p><p class="muted">${esc(live.last.rival)}</p></div>` : ''}
+    <div class="meter" aria-label="Audience reaction"><span>Audience</span><div class="track"><div class="fill" style="width:${meter}%"></div></div></div>
+    <h2 id="d-title">"${esc(e.debateQuestions?.[issueId] || issueId)}"</h2>
+    ${opts.map((o, i) => `<button class="opt" data-act="debate" data-kind="answer" data-i="${i}">${esc(o.label)}<small>${esc(o.hint)}</small></button>`).join('')}
   </div>`;
 }
 

@@ -202,3 +202,13 @@ details.guide[open] summary { margin-bottom: .6rem; }
 details.faq { border-top: 1px solid var(--line); padding: .6rem 0; }
 details.faq summary { font-weight: 700; }
 details.faq p { margin: .4rem 0 0; }
+
+.sheet.debate .ribbon { margin: -1.25rem -1rem 1rem; clip-path: none; border-left: 0; background: var(--dem); color: #fff; padding: .8rem 1rem; }
+.sheet.debate .ribbon.red { background: var(--rep); }
+.stage { display: flex; gap: .4rem; flex-wrap: wrap; margin: .6rem 0; }
+.meter { display: grid; grid-template-columns: 70px 1fr; gap: .5rem; align-items: center; font: 600 .8rem var(--slab); text-transform: uppercase; margin: .4rem 0 .8rem; }
+.meter .track { height: 12px; background: linear-gradient(90deg, #f3c6c3, #eef1f6 50%, #c7e6cf); border-radius: 6px; overflow: hidden; }
+.meter .fill { height: 100%; background: var(--navy); opacity: .85; }
+.sheet.debate .last { background: var(--paper); border-radius: 10px; padding: .6rem .8rem; margin-bottom: .6rem; }
+.sheet.debate .last p { margin: 0 0 .3rem; }
+.sheet.debate h2 { font-size: 1.25rem; line-height: 1.25; }

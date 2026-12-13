@@ -50,7 +50,18 @@ export default {
       { id: 'tougher', label: 'Get tougher on the Soviets', lean: 40, appeal: { D: 0, R: 2.5, general: 1 }, regions: { South: 0.5 } } ] },
   ],
 
+  // Moderator questions for playable debates (game-written; topics are real 1976 issues).
+  debateQuestions: {
+    economy: 'Unemployment is close to 8 percent and prices keep rising. What would you do about jobs?',
+    trust: 'After Watergate and the pardon, why should Americans trust you with the presidency?',
+    panama: 'Should the United States give up control of the Panama Canal?',
+    busing: 'Should courts be able to order busing to integrate public schools?',
+    abortion: 'What is your position on abortion and the Supreme Court\'s decision in Roe v. Wade?',
+    detente: 'Is the United States getting a fair deal from the Soviet Union under détente?',
+  },
+
   candidates: [
+
     { id: 'carter', stances: { economy: 'budget', trust: 'outsider', panama: 'treaty', busing: 'oppose', abortion: 'choice', detente: 'tougher' }, name: 'Jimmy Carter', party: 'D', home: 'GA', title: 'Former Governor of Georgia', ideology: -15,
       ratings: { money: 45, charisma: 70, organization: 75, debate: 55 }, historicalExit: null },
     { id: 'udall', stances: { economy: 'jobs', trust: 'experience', panama: 'treaty', busing: 'support', abortion: 'choice', detente: 'continue' }, name: 'Mo Udall', party: 'D', home: 'AZ', title: 'U.S. Representative, Arizona', ideology: -60,
@@ -228,13 +239,18 @@ export default {
   // Debates: 1976 had the first general-election debates since 1960 and the first VP debate.
   // Primary-season forums here are game events, not specific historical debates.
   debates: [
-    { date: '1976-02-16', phase: 'primary', party: 'D', title: 'Candidate forum (game)' },
-    { date: '1976-03-29', phase: 'primary', party: 'D', title: 'Candidate forum (game)' },
-    { date: '1976-03-29', phase: 'primary', party: 'R', title: 'Candidate forum (game)' },
-    { date: '1976-09-23', phase: 'general', title: 'First presidential debate, Philadelphia' },
-    { date: '1976-10-06', phase: 'general', title: 'Second presidential debate, San Francisco' },
+    { date: '1976-02-16', phase: 'primary', party: 'D', title: 'Candidate forum (game)', topics: ['economy', 'trust', 'busing', 'detente'] },
+    { date: '1976-03-29', phase: 'primary', party: 'D', title: 'Candidate forum (game)', topics: ['economy', 'abortion', 'panama', 'trust'] },
+    { date: '1976-03-29', phase: 'primary', party: 'R', title: 'Candidate forum (game)', topics: ['panama', 'detente', 'economy', 'trust'] },
+    { date: '1976-09-23', phase: 'general', title: 'First presidential debate, Philadelphia', topics: ['economy', 'trust', 'busing', 'abortion'],
+      note: 'The real first debate covered domestic and economic policy.' },
+    { date: '1976-10-06', phase: 'general', title: 'Second presidential debate, San Francisco', topics: ['detente', 'panama', 'trust', 'economy'],
+      note: 'The real second debate covered foreign policy and defense.',
+      trap: { issue: 'detente', who: 'ford', label: 'Say there is "no Soviet domination of Eastern Europe"', points: -14,
+        feedback: 'The moderator asks you to repeat it. Reporters in the press room are already writing the headline: it is exactly what Ford really said.' } },
     { date: '1976-10-15', phase: 'vp', title: 'Vice-presidential debate, Houston' },
-    { date: '1976-10-22', phase: 'general', title: 'Third presidential debate, Williamsburg' },
+    { date: '1976-10-22', phase: 'general', title: 'Third presidential debate, Williamsburg', topics: ['economy', 'trust', 'abortion', 'detente'],
+      note: 'The real third debate was open to any topic.' },
   ],
 
   // target: 'D' | 'R' (that party's candidates/nominee), or a candidate id (only fires if that person is still in it).

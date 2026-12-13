@@ -69,6 +69,7 @@ export function validateElection(e) {
     if (ev.after && !(e.events || []).some(x => x.id === ev.after.event && x.date <= ev.date)) err.push(`event ${ev.id} after`);
   }
   for (const d of e.debates || []) {
+    for (const t of d.topics || []) if (!(e.issues || []).some(i => i.id === t)) err.push(`debate ${d.date} topic ${t}`);
     if (!DATE.test(d.date || '') || !['primary', 'general', 'vp'].includes(d.phase)) err.push(`debate ${d.date}`);
   }
   return err;
