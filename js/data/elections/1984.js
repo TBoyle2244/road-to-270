@@ -151,7 +151,7 @@ export default {
     IA: 22, MT: 22, NV: 22, UT: 22, CA: 23, ID: 23, OR: 23, WA: 23, HI: 23, AK: 25 },
 
   // Real campaign-finance rules for 1984 (Federal Election Campaign Act as amended).
-  // $40.4M general grant: Reagan-Bush '84 received $40.4 million from the FEC. $20.2M primary limit: to verify (docs/1984-todo.md).
+  // $20.2M primary limit and $40.4M general grant: FEC Annual Report 1984 (chapter 1 and table II).
   rules: {
     moneyScale: 1,
     primary: { matching: true, matchingRate: 0.5, matchingStart: '1984-01-01', spendingLimit: 20200 },
@@ -246,12 +246,14 @@ export default {
   debates: [
     { date: '1984-01-15', phase: 'primary', party: 'D', title: 'Dartmouth debate, Hanover', topics: ['economy', 'arms', 'centralam', 'direction'],
       note: 'All eight Democrats on one stage, with Ted Koppel and Phil Donahue. Glenn accused Mondale of "gobbledygook."' },
-    { date: '1984-02-11', phase: 'primary', party: 'D', title: 'Des Moines Register debate', topics: ['economy', 'deficit', 'arms', 'direction'] },
+    { date: '1984-02-11', phase: 'primary', party: 'D', title: 'Des Moines Register debate', topics: ['economy', 'deficit', 'arms', 'direction'],
+      note: 'All eight Democrats, nine days before the Iowa caucuses.' },
     { date: '1984-03-11', phase: 'primary', party: 'D', title: 'Atlanta debate', topics: ['direction', 'economy', 'deficit', 'centralam'],
-      note: 'Two days before Super Tuesday, with Hart surging after New Hampshire.',
+      note: 'A League of Women Voters debate at the Fox Theatre, two days before Super Tuesday, with Hart surging after New Hampshire.',
       traps: [{ who: 'mondale', issue: 'direction', label: 'Borrow the burger ad: "Where\'s the beef?"', points: 12,
         feedback: 'You mock Hart\'s "new ideas" with a fast-food slogan, and the line is on every newscast. It really happened.' }] },
-    { date: '1984-03-28', phase: 'primary', party: 'D', title: 'New York debate', topics: ['economy', 'arms', 'centralam', 'deficit'] },
+    { date: '1984-03-28', phase: 'primary', party: 'D', title: 'New York debate, Columbia University', topics: ['economy', 'arms', 'centralam', 'deficit'],
+      note: 'Mondale, Hart and Jackson, moderated by Dan Rather of CBS News, a week before the New York primary.' },
     { date: '1984-10-07', phase: 'general', title: 'Reagan–Mondale debate, Louisville', topics: ['economy', 'deficit', 'direction', 'centralam'],
       traps: [{ who: 'reagan', issue: 'deficit', label: 'Read through every statistic in your closing statement', points: -8,
         feedback: 'You lose your place and ramble, and the papers ask whether the oldest president is showing his age. It really happened.' }] },
