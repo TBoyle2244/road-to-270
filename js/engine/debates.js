@@ -4,7 +4,7 @@ import { gauss } from './rng.js';
 import { getElection } from '../data/index.js';
 import { placeInfo } from './util.js';
 import { primaryShares } from './polls.js';
-import { nationalMargin, marginToPoll } from './general.js';
+import { nationalMargin, marginToPoll, activeThirdParty, nationalThirdShare } from './general.js';
 
 // Momentum by finish in a primary debate: winner, runner-up (3+ on stage), last place.
 export const DEBATE_MOMENTUM = { first: 4, second: 1, last: -2 };
@@ -13,6 +13,8 @@ export const GENERAL_DEBATE_MAX = 0.8;
 // How much each point of debate prep is worth on debate night.
 export const PREP_WEIGHT = 0.6;
 export const VP_DEBATE_MAX = 0.5;
+// How much an independent's support changes (fraction of their share) after a debate win or loss.
+export const INDEPENDENT_DEBATE = { win: 0.2, lose: -0.15 };
 
 // National primary poll for one party (same weighting as the weekly polls).
 function partyPoll(state, party) {
@@ -29,7 +31,11 @@ function partyPoll(state, party) {
   for (const id in out) out[id] /= total || 1;
   return out;
 }
-const generalPoll = state => marginToPoll(nationalMargin(state));
+const generalPoll = state => {
+  const p = marginToPoll(nationalMargin(state));
+  for (const t of activeThirdParty(state)) p[`ind:${t.from}`] = nationalThirdShare(state, t.id);
+  return p;
+};
 
 // Mutates state. Primary debates move momentum; general debates move the national shift.
 // Records the full finishing order and what each campaign gained or lost in state.lastDebate.
@@ -50,10 +56,8 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
     log(state, `${title}: ${order[0][0].name} is judged the winner.`);
     return;
   }
-  let field;
-  if (debate.phase === 'primary') field = activeIn(state, debate.party);
-  else if (debate.phase === 'general') field = ['D', 'R'].map(p => state.candidates[state.nominees[p]]).filter(Boolean);
-  else return;
+  if (debate.phase !== 'primary' && debate.phase !== 'general') return;
+  const field = debateField(state, debate);
   if (field.length < 2) return;
   const before = debate.phase === 'primary' ? partyPoll(state, debate.party) : generalPoll(state);
   const scored = field.map(c => ({ c, s: scores[c.id] ?? simScore(c, rand) })).sort((a, b) => b.s - a.s);
@@ -67,11 +71,20 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
     });
   } else {
     const swing = Math.min(GENERAL_DEBATE_MAX, (scored[0].s - scored[1].s) / 20 + 0.2);
-    state.general.shift += win.party === 'D' ? swing : -swing;
+    const indep = c => !Object.values(state.nominees).includes(c.id);
+    if (!indep(win)) state.general.shift += win.party === 'D' ? swing : -swing;
+    // An independent on stage gains or loses support by how they did.
+    for (const { c } of scored) if (indep(c)) {
+      const t = activeThirdParty(state).find(x => x.from === c.id);
+      if (!t) continue;
+      state.general.thirdBoost = state.general.thirdBoost || {};
+      state.general.thirdBoost[t.id] = (state.general.thirdBoost[t.id] || 0) + (c.id === win.id ? INDEPENDENT_DEBATE.win : INDEPENDENT_DEBATE.lose);
+    }
   }
   for (const { c } of scored) c.prep = 0;
   const after = debate.phase === 'primary' ? partyPoll(state, debate.party) : generalPoll(state);
-  const key = c => (debate.phase === 'primary' ? c.id : c.party);
+  const nomineeIds = Object.values(state.nominees);
+  const key = c => (debate.phase === 'primary' ? c.id : nomineeIds.includes(c.id) ? c.party : `ind:${c.id}`);
   state.lastDebate = { date: debate.date, phase: debate.phase, party: debate.party, title, winner: win.id,
     ranking: scored.map(({ c }, i) => ({ id: c.id, name: c.name, party: c.party, rank: i + 1, momentum: moved[c.id] || 0,
       pollBefore: before[key(c)] ?? 0, pollAfter: after[key(c)] ?? 0 })) };
@@ -82,10 +95,24 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
 export const simScore = (c, rand) => c.ratings.debate + c.prep * PREP_WEIGHT + gauss(rand) * 12;
 
 // Who is on stage for a debate right now.
+// participants: limit the stage to these candidate ids or nominee tokens ('D', 'R'), e.g. the Nashua debate.
+// absent: candidates who really skipped it (Reagan in Des Moines, January 1980).
+// skippedBy: a party whose nominee refused (Carter and the Reagan–Anderson debate) unless the player
+// opted in through an event flag listed in joinFlag.
 export function debateField(state, debate) {
-  if (debate.phase === 'primary') return activeIn(state, debate.party);
-  if (debate.phase === 'general') return ['D', 'R'].map(p => state.candidates[state.nominees[p]]).filter(Boolean);
-  return [];
+  const absent = new Set(debate.absent || []);
+  let field;
+  if (debate.phase === 'primary') field = activeIn(state, debate.party);
+  else if (debate.phase === 'general') {
+    const parties = ['D', 'R'].filter(p => !(debate.skippedBy === p && !(debate.joinFlag && state.flags?.[debate.joinFlag] && state.nominees[p] === state.playerId)));
+    field = parties.map(p => state.candidates[state.nominees[p]]).filter(Boolean);
+    for (const t of activeThirdParty(state)) if (debate.independents?.includes(t.from) && state.candidates[t.from]) field.push(state.candidates[t.from]);
+  } else return [];
+  if (debate.participants) {
+    const want = new Set(debate.participants.map(x => (x === 'D' || x === 'R' ? state.nominees[x] : x)).filter(Boolean));
+    field = field.filter(c => want.has(c.id));
+  }
+  return [...new Map(field.filter(c => !absent.has(c.id) || c.id === state.playerId).map(c => [c.id, c])).values()];
 }
 
 export function runDebate(input, debate, rand) {

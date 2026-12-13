@@ -12,6 +12,7 @@ test('an independent who left a party joins only after the switch, and not if no
   const saved = e.thirdParty;
   try {
     e.thirdParty = [{ id: 'x', name: 'X', from: 'reagan', startDate: '1976-04-24', home: 'CA', ideology: 0, share: 5, draws: { D: 0.5, R: 0.5 } }];
+    s.candidates.reagan.active = false;
     s.date = '1976-04-01'; assert.equal(activeThirdParty(s).length, 0);
     s.date = '1976-05-01'; assert.equal(activeThirdParty(s).length, 1);
     s.nominees = { D: 'carter', R: 'reagan' }; assert.equal(activeThirdParty(s).length, 0);

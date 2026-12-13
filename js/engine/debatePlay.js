@@ -111,8 +111,8 @@ function answerOptions(state) {
     { kind: 'pivot', label: 'Pivot to your core message', hint: 'Safe, but your rival can say you ducked it', expected: 3 + me.ratings.debate / 30 },
     { kind: 'zinger', label: 'Go for a memorable one-liner', hint: 'Risky: big win or a flop', expected: pZing * 12 + (1 - pZing) * -5, p: pZing },
   ].filter(Boolean);
-  const trap = d.trap;
-  if (trap && trap.issue === issueId && trap.who === me.id) opts.push({ kind: 'trap', label: trap.label, hint: 'What really happened', expected: trap.points, feedback: trap.feedback });
+  const trap = (d.traps || (d.trap ? [d.trap] : [])).find(t => t.issue === issueId && t.who === me.id);
+  if (trap) opts.push({ kind: 'trap', label: trap.label, hint: 'What really happened', expected: trap.points, feedback: trap.feedback });
   return opts;
 }
 

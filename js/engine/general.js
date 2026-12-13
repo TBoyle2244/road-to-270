@@ -13,8 +13,17 @@ export function activeThirdParty(state) {
   return (e.thirdParty || []).filter(t => {
     if (t.startDate && state.date < t.startDate) return false;
     if (t.from && Object.values(state.nominees || {}).includes(t.from)) return false;
+    if (t.from && (state.candidates?.[t.from]?.active || t.from === state.playerId)) return false; // still running for a nomination
     return true;
   });
+}
+
+// An independent's national share (percent), weighted by electoral votes.
+export function nationalThirdShare(state, id) {
+  const e = getElection(state.year);
+  let w = 0, sum = 0;
+  for (const st of e.states) { sum += thirdPartyShare(state, st.code, id) * st.ev; w += st.ev; }
+  return sum / (w || 1);
 }
 
 // Independent candidates' share (percent) in a state.
@@ -24,7 +33,7 @@ export function thirdPartyShare(state, code, which) {
   let total = 0;
   for (const t of activeThirdParty(state)) {
     if (which && t.id !== which) continue;
-    let sh = t.share * (t.home === code ? 2.5 : 1);
+    let sh = t.share * (t.home === code ? 2.5 : 1) * Math.max(0.2, 1 + (state.general?.thirdBoost?.[t.id] || 0));
     const D = state.candidates[state.nominees.D];
     if (D && t.draws.D > 0.5 && D.ideology > -20) sh *= 1.3; // a centrist Democrat leaves room on the left
     total += sh;
