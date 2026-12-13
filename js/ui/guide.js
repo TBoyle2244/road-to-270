@@ -34,7 +34,7 @@ export const GUIDE = [
   S('polls', 'Polls, momentum and money', 'The numbers that decide votes.', [
     I('What makes you strong in a state', 'Charisma, organization, momentum, endorsements, your rallies and ads there, your home state (big bonus) and home region (small bonus), how close your views are to your party\'s voters there, and how your issue positions play in that region. Presidents running for re-election get a sizable edge in their own primary.', '', ''),
     I('Momentum', 'Winning contests builds it; losing drains it. Early wins (Iowa, New Hampshire) count double. It fades about 10% a week.', 'Momentum lifts you everywhere at once.', 'Flip-flops, gaffes and losses take it away.'),
-    I('Money and debt', 'On Normal you can run up to $200K in debt (more on Easy, less on Hard).', 'Debt lets you push hard before a big state.', 'Past the limit your campaign folds and the game ends.'),
+    I('Money and debt', 'You can keep spending after your money runs out: on Normal down to -$200K (-$400K on Easy, -$100K on Hard). The bar above the End week button shows roughly where you will be after this week, counting your plans, fundraising and weekly costs.', 'Debt lets you push hard before a big state and pay it back later.', 'Weekly costs keep coming even in debt. End a week past the limit and your campaign folds and the game ends.'),
   ]),
   S('issues', 'Issues and speeches', 'Six real issues from 1976. Each position plays differently with your party\'s voters, with general-election voters, and by region.', [
     I('Your positions', 'Real candidates start with their real 1976 stands. Custom candidates start with the stand closest to their views.', 'A good fit lifts you in the regions that care about that issue.', 'A bad fit drags you down there.'),
@@ -104,7 +104,7 @@ export const FAQ = [
   ['Why did I lose a state I was winning?', 'Polls are not votes. Every contest and every state on election night has some luck in it, and rivals may have rallied or run ads there that same week.'],
   ['Why did my momentum drop?', 'Momentum fades about 10% every week on its own, and drops with losses, flip-flops and some event choices. A press secretary helps it recover.'],
   ['My actions disappeared or cost more than I expected.', 'A rally outside your current region uses 2 actions because you have to travel. If a week runs out of actions, the last ones are dropped.'],
-  ['I ran out of money. What now?', 'You can go $200K into debt. Spend a week or two fundraising. Field offices and staff raise your weekly costs, so cut back if money is tight.'],
+  ['I ran out of money. What now?', 'You can keep spending into debt: down to -$200K on Normal. Watch the "After this week" line above End week. Spend a week or two fundraising. Field offices and staff raise your weekly costs, so cut back if money is tight.'],
   ['Can I play as myself?', 'Yes. Pick "Create your own" on the start screen: choose a name, home state, where you stand, and spread 240 skill points.'],
   ['Does the game save?', 'Yes, automatically after every week, in your phone\'s browser. Open it again and tap "Continue saved campaign." Clearing Safari\'s website data erases the save.'],
   ['How do I put it on my home screen?', 'In Safari, tap Share, then Add to Home Screen.'],

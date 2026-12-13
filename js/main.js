@@ -76,7 +76,7 @@ function render() {
     else if (g.pendingDebate != null || g.liveDebate) sheet = debateSheet(g);
     else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
-    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue)), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue) }[app.sheet.kind]?.() || withdrawSheet();
+    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue), app.queue), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue) }[app.sheet.kind]?.() || withdrawSheet();
   }
   if (app.flash) { root.insertAdjacentHTML('afterbegin', `<div class="flash" role="status">${app.flash}</div>`); app.flash = null; }
   modal.innerHTML = sheet;

@@ -3,7 +3,7 @@ import { getElection } from '../data/index.js';
 import { STATES } from './us-paths.js';
 import { generalMargin } from '../engine/general.js';
 import { money } from '../engine/util.js';
-import { COST } from '../engine/actions.js';
+import { COST, budgetLeft } from '../engine/actions.js';
 import { HIRE_COST } from '../engine/staff.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
@@ -111,6 +111,7 @@ const ROUND = [
 
 export function board(app, left) {
   const g = app.game;
+  const budget = budgetLeft(g, g.candidates[g.playerId], app.queue);
   const e = getElection(g.year);
   const me = g.candidates[g.playerId];
   const general = g.phase === 'general' || g.nominees[me.party] === me.id;
@@ -121,7 +122,7 @@ export function board(app, left) {
     : next.length ? `Next: ${next.map(c => `${c.state} ${fmtShort(c.date)}`).join(' · ')}` : 'All contests are in. The convention decides.';
   const roundBtns = ROUND.map(b => {
     const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
-    const dis = (b.act !== 'tab' && left <= 0) || me.money < cost;
+    const dis = (b.act !== 'tab' && left <= 0) || budget < cost;
     const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
     return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${b.sub ? `<small>${b.sub}</small>` : ''}${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
   }).join('');
@@ -137,7 +138,8 @@ export function board(app, left) {
 }
 
 // Sheet shown when a state is tapped.
-export function stateSheet(game, code, loc, left) {
+export function stateSheet(game, code, loc, left, queue = []) {
+  const budget = budgetLeft(game, game.candidates[game.playerId], queue);
   const e = getElection(game.year);
   const st = e.states.find(s => s.code === code);
   const me = game.candidates[game.playerId];
@@ -157,7 +159,7 @@ export function stateSheet(game, code, loc, left) {
   const rallyCost = travel ? 2 : 1;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
     <h2 id="s-title">${esc(st.name)} ${helpLink(general ? 'general' : 'primaries')}</h2>${info}
-    <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || me.money < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
-    <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || me.money < COST.runAds ? 'disabled' : ''}>Run TV ads<small>${money(COST.runAds)} · 1 action, no travel needed</small></button>
+    <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || budget < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
+    <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || budget < COST.runAds ? 'disabled' : ''}>Run TV ads<small>${money(COST.runAds)} · 1 action, no travel needed</small></button>
     <button class="opt" data-act="close">Close</button></div>`;
 }

@@ -230,3 +230,7 @@ details.faq p { margin: .4rem 0 0; }
 .opt.advised .tag { display: block; width: fit-content; margin-bottom: .3rem; }
 .advice-q { border-radius: 10px; padding: .5rem .7rem; font-size: .9rem; }
 .advice-q.strong { background: #e1f3e6; } .advice-q.mixed { background: #fff4cc; } .advice-q.shaky { background: #fbe1df; }
+
+.proj { max-width: 1100px; margin: 0 auto .35rem; font-size: .78rem; color: var(--muted); }
+.proj.debt { color: #9a6700; font-weight: 600; }
+.proj.danger { color: var(--rep); font-weight: 700; }

@@ -1,5 +1,5 @@
 import { getElection } from '../data/index.js';
-import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost } from '../engine/actions.js';
+import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost, budgetLeft, projectedMoney, weeklyCost } from '../engine/actions.js';
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
@@ -67,7 +67,7 @@ function campaignTab(app) {
 
   return `<section class="card">
       <h2>${esc(me.name)} ${helpLink('polls')}</h2>${status}
-      ${me.money < 0 ? `<p style="color:var(--rep)"><b>You're in debt.</b> Below -${money(-diff(g).debtLimit)} the campaign folds. Fundraise.</p>` : ''}
+      ${me.money < 0 ? `<p style="color:var(--rep)"><b>You're in debt.</b> You can keep spending, but if you end a week below -${money(-diff(g).debtLimit)} the campaign folds. Weekly costs alone are ${money(weeklyCost(g, me))}.</p>` : ''}
     </section>${upcoming}`;
 }
 
@@ -87,7 +87,7 @@ function teamCard(app, left) {
     ${team.map(p => `<div class="next"><span>${esc(p.name.replace(' (game)', ''))}</span><span class="muted">${ROLE_LABELS[p.role]}</span></div>`).join('') || '<p class="muted">No senior staff yet.</p>'}
     <p style="margin-top:.6rem"><b>Endorsements</b> ${helpLink('endorsements')}<b>:</b> ${mine.map(x => esc(x.name)).join(', ') || 'none yet'}</p>
     <div class="actions">
-      <button data-act="sheet" data-kind="hire" ${left > 0 && me.money >= HIRE_COST ? '' : 'disabled'}>Hire someone<small>${money(HIRE_COST)} plus wages</small></button>
+      <button data-act="sheet" data-kind="hire" ${left > 0 && budgetLeft(g, me, app.queue) >= HIRE_COST ? '' : 'disabled'}>Hire someone<small>${money(HIRE_COST)} plus wages</small></button>
       <button data-act="sheet" data-kind="endorse" ${left > 0 ? '' : 'disabled'}>Ask for an endorsement<small>A chance, not a promise</small></button>
     </div></section>`;
 }
@@ -185,7 +185,7 @@ function issuesTab(app) {
         <p>You: <b>${esc(mine.label)}</b>${emph ? ` <span class="tag">In your speeches, ${emph} wk</span>` : ''}</p>
         ${realPick && realPick.id !== mine.id ? `<p class="muted">In 1976, ${esc(real.name)}: ${esc(realPick.label.toLowerCase())}.</p>` : ''}
         <div class="actions">
-          <button data-act="qissue" data-action="giveSpeech" data-target="${issue.id}" ${left > 0 && me.money >= COST.giveSpeech ? '' : 'disabled'}>Give a speech<small>${money(COST.giveSpeech)}</small></button>
+          <button data-act="qissue" data-action="giveSpeech" data-target="${issue.id}" ${left > 0 && budgetLeft(g, me, app.queue) >= COST.giveSpeech ? '' : 'disabled'}>Give a speech<small>${money(COST.giveSpeech)}</small></button>
           ${issue.options.filter(o => o.id !== mine.id).map(o => `<button data-act="qissue" data-action="changeStance" data-target="${issue.id}:${o.id}" ${left > 0 && !app.queue.some(q => q.action === 'changeStance' && q.target.startsWith(issue.id + ':')) ? '' : 'disabled'}>Switch: ${esc(o.label)}<small>${started ? '−3 momentum' : 'Free before Iowa'}</small></button>`).join('')}
         </div></section>`;
     }).join('')}`;
@@ -207,7 +207,11 @@ function tray(app) {
     slots.push(`<button class="slot filled" data-act="unqueue" data-i="${i}" aria-label="Remove ${ACTION_LABELS[a.action]}">${SHORT[a.action]}${a.target && !ISSUE_ACTIONS.has(a.action) ? ` ${a.target}` : ''}</button>`);
   });
   while (slots.length < ACTIONS_PER_WEEK) slots.push('<span class="slot muted">Open</span>');
-  return `<div class="tray"><div class="tray-inner"><div class="slots">${slots.join('')}</div>
+  const after = projectedMoney(g, me, app.queue);
+  const limit = diff(g).debtLimit;
+  const warn = after < limit ? 'danger' : after < 0 ? 'debt' : '';
+  const proj = `<div class="proj ${warn}">After this week: about ${after < 0 ? '-' : ''}${money(Math.abs(after))}${after < limit ? ` (below -${money(-limit)}: your campaign would fold)` : after < 0 ? ' (in debt)' : ''}</div>`;
+  return `<div class="tray">${proj}<div class="tray-inner"><div class="slots">${slots.join('')}</div>
     <button class="endturn" data-act="end-week">End<br>week</button></div></div>`;
 }
 

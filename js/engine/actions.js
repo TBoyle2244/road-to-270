@@ -2,7 +2,7 @@ import { clone, log, regionOf } from './util.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
-import { recruit, seekEndorsement, hasRole, HIRE_COST } from './staff.js';
+import { recruit, seekEndorsement, hasRole, HIRE_COST, staffOf, WAGE } from './staff.js';
 import { diff } from './difficulty.js';
 
 export const ACTIONS = ['fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
@@ -15,11 +15,34 @@ export const ACTION_LABELS = {
   giveSpeech: 'Give a speech', changeStance: 'Change a position', recruit: 'Hire someone',
 };
 
+// The player may spend into debt down to their difficulty's limit; rivals pay cash.
+export function canAfford(state, c, amount) {
+  const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
+  return c.money - amount >= floor;
+}
+
+export function fundraiseGain(state, c) {
+  const general = state.nominees[c.party] === c.id;
+  return (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0))
+    * (hasRole(state, c.id, 'fundraiser') ? 1.25 : 1) * (c.id === state.playerId ? diff(state).raise : 1);
+}
+
+// Money left to spend this week after what's already planned (can go into debt for the player).
+export const planCost = plan => plan.reduce((a, p) => a + (COST[p.action] || 0), 0);
+export const budgetLeft = (state, c, plan) => c.money - planCost(plan) - (c.id === state.playerId ? diff(state).debtLimit : 0);
+
+// Rough balance after this week: planned spending, fundraising, and weekly costs.
+export const projectedMoney = (state, c, plan) =>
+  c.money - planCost(plan) + plan.filter(p => p.action === 'fundraise').length * fundraiseGain(state, c) - weeklyCost(state, c);
+
+// What a campaign pays every week for its organization and senior staff ($K).
+export const weeklyCost = (state, c) => Math.round(c.org * 0.8 + staffOf(state, c.id).length * WAGE);
+
 // Mutates c in place. In the general election, presence/ads go to the party's general-election tallies.
 export function doAction(state, c, action, target, rand) {
   if (!ACTIONS.includes(action)) return false;
   if (NEEDS_TARGET.has(action) && !target) return false;
-  if (c.money < COST[action]) return false;
+  if (!canAfford(state, c, COST[action])) return false;
   if (action === 'giveSpeech' && !(getElection(state.year).issues || []).some(i => i.id === target)) return false;
   if (action === 'changeStance') return changeStance(state, c, target);
   if (action === 'recruit') return recruit(state, c, target);
@@ -32,7 +55,7 @@ export function doAction(state, c, action, target, rand) {
   c.money -= COST[action];
   c.spent = (c.spent || 0) + COST[action];
   switch (action) {
-    case 'fundraise': c.money += (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0)) * (hasRole(state, c.id, 'fundraiser') ? 1.25 : 1) * (you ? diff(state).raise : 1); break;
+    case 'fundraise': c.money += fundraiseGain(state, c); break;
     case 'hireStaff': c.org = Math.min(99, c.org + 3); break;
     case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (hasRole(state, c.id, 'organizer') ? 1.25 : 1) * power; break;
     case 'runAds': ads[target] = (ads[target] || 0) + 8 * (hasRole(state, c.id, 'admaker') ? 1.3 : 1) * power; break;

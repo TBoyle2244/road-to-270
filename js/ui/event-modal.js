@@ -5,6 +5,7 @@ import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
 import { staffOf, ROLE_LABELS, ROLE_HELP, HIRE_COST, endorserList } from '../engine/staff.js';
 import { debateOptions, DEBATE_ROUNDS, advice } from '../engine/debatePlay.js';
+import { diff } from '../engine/difficulty.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink } from './common.js';
 import { ideologyWord } from './setup.js';
 
@@ -107,7 +108,7 @@ export function floorSheet(game) {
     ${people.map(c => `<div class="next"><span>${esc(c.name)}${c.active ? '' : ' (released)'}</span><b>${c.delegates}</b></div>`).join('')}
     ${f.notes.length ? `<p class="muted" style="margin-top:.5rem">${esc(f.notes[f.notes.length - 1])}</p>` : ''}
     <h3 style="margin-top:1rem">Court delegates (${money(300)})</h3>
-    ${others.map(c => `<button class="opt" data-act="floor" data-kind="court" data-id="${c.id}" ${me.money < 300 ? 'disabled' : ''}>Work ${esc(c.name)}'s delegates<small>${c.active ? 'Pledged to a rival: only a few are soft' : 'Released and up for grabs'}</small></button>`).join('')}
+    ${others.map(c => `<button class="opt" data-act="floor" data-kind="court" data-id="${c.id}" ${me.money - 300 < diff(game).debtLimit ? 'disabled' : ''}>Work ${esc(c.name)}'s delegates<small>${c.active ? 'Pledged to a rival: only a few are soft' : 'Released and up for grabs'}</small></button>`).join('')}
     ${f.vpPromise ? '' : `<h3 style="margin-top:1rem">Offer the vice presidency</h3>
     ${others.map(c => `<button class="opt" data-act="floor" data-kind="offerVP" data-id="${c.id}">Offer ${esc(c.name)} the VP slot<small>If they say yes, most of their delegates come with them</small></button>`).join('')}`}
     <h3 style="margin-top:1rem">Or</h3>

@@ -1,5 +1,6 @@
 import { getElection } from '../data/index.js';
 import { log, regionOf } from './util.js';
+import { diff } from './difficulty.js';
 
 export const HIRE_COST = 200;
 export const WAGE = 15;
@@ -37,7 +38,8 @@ export const staffOf = (state, cid) => (getElection(state.year).staff || []).fil
 // Mutates state. Returns true if hired.
 export function recruit(state, c, staffId) {
   const p = (getElection(state.year).staff || []).find(x => x.id === staffId);
-  if (!p || state.staff[staffId] !== null || hasRole(state, c.id, p.role) || c.money < HIRE_COST) return false;
+  const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
+  if (!p || state.staff[staffId] !== null || hasRole(state, c.id, p.role) || c.money - HIRE_COST < floor) return false;
   state.staff[staffId] = c.id;
   c.money -= HIRE_COST;
   c.spent = (c.spent || 0) + HIRE_COST;
