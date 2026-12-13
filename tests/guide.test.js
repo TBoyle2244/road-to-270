@@ -43,3 +43,11 @@ test('guide opens at the requested section', () => {
   assert.match(html, /id="g-debates" open/);
   assert.doesNotMatch(html, /id="g-week" open/);
 });
+
+test('guide explains debate advice staff and dropout endorsements', async () => {
+  const { ADVICE_STAFF } = await import('../js/engine/debatePlay.js');
+  const t = text.toLowerCase();
+  for (const role of ['pollster', 'press secretary', 'campaign manager']) assert.ok(t.includes(role), role);
+  assert.equal(Object.keys(ADVICE_STAFF).length, 3);
+  assert.ok(t.includes('half of their delegates'));
+});

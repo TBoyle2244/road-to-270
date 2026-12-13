@@ -3,6 +3,7 @@
 import { getElection } from '../data/index.js';
 import { clone, log } from './util.js';
 import { runConventionInPlace } from './convention.js';
+import { releaseStaff } from './staff.js';
 
 export const FLOOR_ROUNDS = 3;
 export const COURT_COST = 300;
@@ -65,6 +66,8 @@ export function floorMove(input, kind, targetId, rand) {
       f.vpPromise = target.id;
       const got = move(state, target, me, target.delegates * 0.8);
       target.active = false; target.exitReason = 'joined ticket';
+      releaseStaff(state, target.id);
+      state.endorsers[`c:${target.id}`] = me.id; // they're on your ticket now
       note(`${target.name} accepts your offer to join the ticket and releases ${got} delegates to you.`);
     } else note(`${target.name} turns down the vice presidency.`);
   } else if (kind === 'rules') {

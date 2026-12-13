@@ -23,7 +23,7 @@ export function doAction(state, c, action, target, rand) {
   if (action === 'giveSpeech' && !(getElection(state.year).issues || []).some(i => i.id === target)) return false;
   if (action === 'changeStance') return changeStance(state, c, target);
   if (action === 'recruit') return recruit(state, c, target);
-  if (action === 'seekEndorsement' && target && state.endorsers?.[target] !== null) return false;
+  if (action === 'seekEndorsement' && target && state.endorsers?.[target] !== null) return false; // taken, or not (yet) able to endorse
   const general = state.nominees[c.party] === c.id; // nominees campaign for November, even before the other convention
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;

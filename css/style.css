@@ -225,3 +225,8 @@ details.faq p { margin: .4rem 0 0; }
 .version .update { margin-top: .6rem; color: var(--navy); }
 .version .update.newer { background: #fff4cc; border-radius: 10px; padding: .6rem; }
 .years.diff button { flex: 1; }
+
+.opt.advised { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.opt.advised .tag { display: block; width: fit-content; margin-bottom: .3rem; }
+.advice-q { border-radius: 10px; padding: .5rem .7rem; font-size: .9rem; }
+.advice-q.strong { background: #e1f3e6; } .advice-q.mixed { background: #fff4cc; } .advice-q.shaky { background: #fbe1df; }

@@ -19,7 +19,7 @@ export const GUIDE = [
     I('Hold a rally (tap a state)', '$15K. Raises your support in that one state. Charisma makes rallies stronger; a field organizer adds 25%.', 'The cheapest way to win a specific state.', 'You have to be there: a rally outside your current region costs an extra action to travel. Rally support fades about 15% a week.'),
     I('Run TV ads (tap a state)', '$150K. Raises your support in a state without traveling. An ad maker adds 30%.', 'Reach any state from anywhere, good for big or far-off states.', 'Expensive, and ads fade fast (about 30% a week).'),
     I('Debate prep', 'Free. Adds 15 prep points (max 45), used up at your next debate.', 'Prep plus debate skill decides who wins a debate.', 'Only worth it in the 1–2 weeks before a debate. Prep is spent at the debate whether you win or not.'),
-    I('Field offices', '$120K. Raises your organization by 3.', 'Organization helps you in every state at once.', 'A bigger organization also raises your weekly costs.'),
+    I('Field offices', '$120K. Opens local offices: your organization goes up by 3. Organization is your ground game. Every point adds a little to your support in every state at once, and your organization number is on the Team tab.', 'A slow, steady lift everywhere, and it never fades like rallies and ads do.', 'Each point of organization costs about $0.8K a week to run, so a big organization eats into your money every week.'),
     I('Hire staff', '$200K plus $15K a week. One person per job (see Staff).', 'Each role gives a lasting bonus.', 'Wages add up; you can only hire people no one else has.'),
     I('Endorsements', '$10K a try. Ask a real party figure for their backing (see Endorsements).', 'A win gives momentum and a lasting boost in their region.', 'It is a chance, not a promise. Asking someone already taken does nothing.'),
     I('Speeches & issues', 'Give a speech ($20K) or switch a position (see Issues).', 'Puts your strongest issue front and center.', 'A speech on an unpopular stance hurts you just as much.'),
@@ -52,11 +52,12 @@ export const GUIDE = [
   ]),
   S('endorsements', 'Endorsements', 'Real party figures. Each one shows who they really backed in 1976, but here anyone can win them.', [
     I('Your odds', 'Better with high charisma, momentum and polls, and with views close to theirs.', 'A win adds momentum equal to their weight and a lasting boost in their home region, in the primaries and (half as much) in November.', 'Rivals ask too. Once someone endorses, they are off the board.'),
+    I('When candidates drop out', 'Anyone who had endorsed them is free again and can be asked. The dropped-out candidate can be asked for an endorsement too: they are listed first, with their delegate count.', 'A former rival\'s endorsement brings half of their delegates to you right away.', 'Your rivals will be asking them too.'),
   ]),
   S('primaries', 'Primaries and delegates', 'Every state votes on its real 1976 date. Win delegates; reach the number needed at the convention.', [
     I('How delegates are split', 'Most contests are proportional: anyone with 15% or more splits the delegates by vote share. The 1976 Republican primary in California was winner-take-all.', 'Second place still earns delegates.', 'Under 15% earns nothing.'),
-    I('Dropouts', 'Rivals quit when they run out of money or fall too far behind. Their staff become free and their delegates wait for the convention.', 'A thinner field means more votes for you.', ''),
-    I('Late entrants', 'Jerry Brown and Frank Church joined the real race in March 1976, and they enter on those dates here.', '', 'New rivals can split your vote late.'),
+    I('Dropouts', 'Rivals quit when they run out of money or fall too far behind. Their staff and endorsers become free, they can be asked for an endorsement, and their delegates wait for the convention.', 'A thinner field means more votes for you, and a chance at their delegates.', ''),
+    I('Late entrants', 'Jerry Brown and Frank Church joined the real race in March 1976, and they enter on those dates here. They get six weeks to build support before low polls can push them out.', '', 'New rivals can split your vote late.'),
   ]),
   S('conventions', 'Conventions', 'Democrats meet July 12, Republicans August 16.', [
     I('Clear winner', 'If someone has a majority of delegates, they are nominated on the first ballot.', '', 'If that is a rival with a big lead, your run ends.'),
@@ -75,6 +76,7 @@ export const GUIDE = [
   S('debates', 'Debates', 'Debates happen on their dates: primary candidate forums (marked "game"), the three real 1976 presidential debates, and the VP debate. When you are on stage, the week pauses and you choose how to handle it.', [
     I('Simulate it', 'The debate plays out on its own, decided by debate skill, prep and luck.', 'Quick.', 'You have no control over how it goes.'),
     I('Play the debate', 'Answer 4 moderator questions on real 1976 issues. Your answers, your debate skill and your prep add up to your score; the other candidates are scored on skill, prep and luck.', 'Smart answers can beat a better debater.', 'Bad answers can lose a debate you should have won.'),
+    I('Your team\'s advice', 'On every question one answer is marked "Your team says: go with this." Before the debate you see how good your team\'s read is: Strong, Hit or miss, or Shaky. It depends on your debate prep plus a pollster, press secretary and campaign manager on staff.', 'Well prepped with a strong team, the advice is almost always the best answer.', 'Unprepared with no team, the advice usually points to a bad answer. Don\'t trust it blindly.'),
     I('Defend your position', 'Stand by your stance on the issue asked about.', 'Strong when the audience likes your position: your party\'s voters in a primary, everyone in the general. Even stronger if you have given a speech on it recently or have a pollster.', 'Weak, even harmful, when your position is unpopular.'),
     I('Go after your opponent', 'Attack the leading rival on stage over their position.', 'Strong when their position is unpopular. Charisma helps.', 'If you both hold the same position, it turns into a personal attack and is worth less.'),
     I('Pivot to your core message', 'Dodge and stay on message.', 'Safe and steady; better with high debate skill.', 'Never a big moment.'),
@@ -95,6 +97,7 @@ export const GUIDE = [
 
 export const FAQ = [
   ['Do I have to play every debate?', 'No. Each time you are in a debate you can play it yourself or simulate it. Playing well beats simulating; playing badly is worse.'],
+  ['How do I know which debate answer is right?', 'Look at your team\'s read before the debate starts. If it is Strong, follow the marked answer. If it is Shaky, think for yourself: defend positions that are popular with this audience, and attack positions that are not.'],
   ['Is everything in the game real?', 'The candidates, dates, primary calendar, delegate counts, electoral votes, staff, endorsers and most events are real 1976 history. Candidate ratings, state leanings, issue effects and some debates and follow-up events are game inventions; they are marked "game" or "What-if" where they appear.'],
   ['Will history repeat itself?', 'No. Rivals play to win, not to replay 1976. Reagan can beat Ford, Udall can win the Democratic nomination, and states can flip.'],
   ['Who should I play first?', 'Jimmy Carter is a good start: strong organization and a Southern base. Ford has the presidency on his side. Reagan has charisma and the conservative wing. Long shots like Fred Harris or a custom candidate are a real challenge.'],

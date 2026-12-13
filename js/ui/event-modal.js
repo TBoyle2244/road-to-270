@@ -3,8 +3,8 @@ import { getEvent } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
-import { staffOf, ROLE_LABELS, ROLE_HELP, HIRE_COST } from '../engine/staff.js';
-import { debateOptions, DEBATE_ROUNDS } from '../engine/debatePlay.js';
+import { staffOf, ROLE_LABELS, ROLE_HELP, HIRE_COST, endorserList } from '../engine/staff.js';
+import { debateOptions, DEBATE_ROUNDS, advice } from '../engine/debatePlay.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink } from './common.js';
 import { ideologyWord } from './setup.js';
 
@@ -79,15 +79,16 @@ export function hireSheet(game, queue = []) {
 export function endorseSheet(game, queue = []) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
-  const list = (e.endorsers || []).filter(x => x.party === me.party);
+  const list = endorserList(game).filter(x => x.party === me.party && x.candidate !== me.id)
+    .sort((a, b) => (b.candidate ? 1 : 0) - (a.candidate ? 1 : 0));
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="e-title">
     <h2 id="e-title">Ask for an endorsement ${helpLink('endorsements')}</h2>
-    <p class="muted">Better odds with momentum, charisma, good polls, and views close to theirs. A win boosts you in their part of the country.</p>
+    <p class="muted">Better odds with momentum, charisma, good polls, and views close to theirs. A win boosts you in their part of the country. Candidates who have dropped out can endorse too, and bring delegates with them.</p>
     ${list.map(x => {
       const who = game.endorsers[x.id];
       const asked = queue.some(q => q.action === 'seekEndorsement' && q.target === x.id);
       return `<button class="opt" data-act="qsheet" data-action="seekEndorsement" data-target="${x.id}" ${who || asked ? 'disabled' : ''}>${esc(x.name)}
-        <small>${esc(x.title)}${who ? ` · endorsed ${esc(game.candidates[who].name)}` : asked ? ' · already asking this week' : ''} · In 1976: ${esc(x.real)}</small></button>`;
+        <small>${esc(x.title)}${who ? ` · endorsed ${esc(game.candidates[who].name)}` : asked ? ' · already asking this week' : ''}${x.candidate ? ' · Wins you half their delegates' : ` · In 1976: ${esc(x.real)}`}</small></button>`;
     }).join('')}
     <button class="opt" data-act="close">Cancel</button></div>`;
 }
@@ -141,6 +142,7 @@ export function debateSheet(game) {
       ${d.note ? `<p class="muted">${esc(d.note)}</p>` : ''}
       <div class="stage">${stage.map(c => pin(game, c.id, 'md')).join('')}</div>
       <p>Your debate prep: <b>${me.prep}</b> of 45. Play it yourself and answer ${DEBATE_ROUNDS} questions, or let it play out on its own.</p>
+      <p class="advice-q ${advice(game).quality}">Your team's read on this crowd: <b>${{ strong: 'Strong', mixed: 'Hit or miss', shaky: 'Shaky' }[advice(game).quality]}</b>. ${{ strong: 'Their advice should be good.', mixed: 'Their advice could go either way.', shaky: 'Their advice may steer you wrong. Prep and a pollster or press secretary would help.' }[advice(game).quality]}</p>
       <button class="opt primary" data-act="debate" data-kind="play">Play the debate<small>Answer the moderator's questions yourself</small></button>
       <button class="opt" data-act="debate" data-kind="sim">Simulate it<small>Decided by debate skill, prep and luck</small></button></div>`;
   }
@@ -152,7 +154,7 @@ export function debateSheet(game) {
     ${live.last ? `<div class="last"><p class="muted">Last question: you chose "${esc(live.last.answer)}"</p><p><b>${esc(live.last.feedback)}</b></p><p class="muted">${esc(live.last.rival)}</p></div>` : ''}
     <div class="meter" aria-label="Audience reaction"><span>Audience</span><div class="track"><div class="fill" style="width:${meter}%"></div></div></div>
     <h2 id="d-title">"${esc(e.debateQuestions?.[issueId] || issueId)}"</h2>
-    ${opts.map((o, i) => `<button class="opt" data-act="debate" data-kind="answer" data-i="${i}">${esc(o.label)}<small>${esc(o.hint)}</small></button>`).join('')}
+    ${opts.map((o, i) => `<button class="opt ${o.advised ? 'advised' : ''}" data-act="debate" data-kind="answer" data-i="${i}">${o.advised ? '<span class="tag">Your team says: go with this</span>' : ''}${esc(o.label)}<small>${esc(o.hint)}</small></button>`).join('')}
   </div>`;
 }
 

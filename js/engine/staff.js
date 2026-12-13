@@ -48,17 +48,33 @@ export function recruit(state, c, staffId) {
 
 export function releaseStaff(state, cid) {
   for (const id in state.staff || {}) if (state.staff[id] === cid) state.staff[id] = null;
+  // Endorsers are free to back someone else once their candidate is out.
+  for (const id in state.endorsers || {}) if (state.endorsers[id] === cid) state.endorsers[id] = null;
+  // ...and the candidate who left can now endorse someone.
+  if (state.endorsers && state.candidates[cid] && cid !== state.playerId) state.endorsers[`c:${cid}`] = null;
+}
+
+// Real endorsers from the data, plus candidates who have dropped out (id "c:<candidate>").
+export function endorserList(state) {
+  const list = [...(getElection(state.year).endorsers || [])];
+  for (const key of Object.keys(state.endorsers || {})) {
+    if (!key.startsWith('c:')) continue;
+    const c = state.candidates[key.slice(2)];
+    if (!c) continue;
+    list.push({ id: key, name: c.name, title: `Dropped out of the race · ${c.delegates} delegates`, party: c.party, home: c.home,
+      weight: 2 + Math.min(4, Math.round(c.delegates / 150)), ideology: c.ideology, real: 'A former rival', candidate: c.id });
+  }
+  return list;
 }
 
 export function bestEndorser(state, c) {
-  const list = (getElection(state.year).endorsers || []).filter(x => x.party === c.party && state.endorsers[x.id] === null);
+  const list = endorserList(state).filter(x => x.party === c.party && state.endorsers[x.id] === null);
   return list.sort((a, b) => Math.abs(a.ideology - c.ideology) - Math.abs(b.ideology - c.ideology))[0] || null;
 }
 
 // Mutates state. Returns true if the endorsement was won.
 export function seekEndorsement(state, c, endorserId, rand) {
-  const e = getElection(state.year);
-  const x = endorserId ? (e.endorsers || []).find(y => y.id === endorserId) : bestEndorser(state, c);
+  const x = endorserId ? endorserList(state).find(y => y.id === endorserId) : bestEndorser(state, c);
   if (!x || x.party !== c.party || state.endorsers[x.id] !== null) return false;
   const poll = state.polls?.[c.party]?.national?.[c.id] ?? 10;
   const chance = Math.max(0.03, Math.min(0.6,
@@ -69,6 +85,14 @@ export function seekEndorsement(state, c, endorserId, rand) {
   c.momentum += x.weight;
   const region = regionOf(state.year, x.home);
   c.boost[region] = (c.boost[region] || 0) + x.weight;
+  if (x.candidate) {
+    // A former rival's endorsement brings half of their delegates along.
+    const from = state.candidates[x.candidate];
+    const n = Math.floor(from.delegates / 2);
+    from.delegates -= n; c.delegates += n;
+    log(state, `${x.name} endorses ${c.name} and urges ${n} delegates to follow.`);
+    return true;
+  }
   log(state, `${x.name} endorses ${c.name}.`);
   return true;
 }

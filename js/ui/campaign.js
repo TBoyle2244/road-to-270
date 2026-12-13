@@ -3,7 +3,7 @@ import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost } from '../engin
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
-import { staffOf, ROLE_LABELS, HIRE_COST } from '../engine/staff.js';
+import { staffOf, ROLE_LABELS, HIRE_COST, endorserList } from '../engine/staff.js';
 import { diff } from '../engine/difficulty.js';
 import { VERSION } from '../version.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
@@ -57,7 +57,8 @@ function campaignTab(app) {
     ? `<p>${partyName(me.party)} nominee. Running mate: <b>${esc(g.vp[me.party]?.name || '—')}</b></p>
        <p>National race: <b>${natLine(g)}</b>. Election Day is ${fmtDate(e.electionDay)}.</p>`
     : `<p>Delegates: <b>${me.delegates}</b> of ${need} needed${g.phase === 'invisible' ? ` · Iowa votes ${fmtShort(e.calendar[0].date)}` : ''}</p>
-       <p>National poll: <b>${(g.polls?.[me.party]?.national?.[me.id] ?? 0).toFixed(0)}%</b> · Momentum <b>${me.momentum >= 0 ? '+' : ''}${me.momentum.toFixed(0)}</b> · Staff <b>${Math.round(me.org)}</b></p>`;
+       <p>National poll: <b>${(g.polls?.[me.party]?.national?.[me.id] ?? 0).toFixed(0)}%</b> · Momentum <b>${me.momentum >= 0 ? '+' : ''}${me.momentum.toFixed(0)}</b> · Organization <b>${Math.round(me.org)}</b></p>
+       <p class="muted">Organization (field offices and staff) lifts your support a little in every state and costs about ${money(me.org * 0.8)} a week to run.</p>`;
 
   const upcoming = general ? '' : `<section class="card"><h3>Coming up</h3>${nextContests(g, me.party).map(c => {
       const poll = g.polls?.[me.party]?.states?.[c.state]?.[me.id];
@@ -81,7 +82,7 @@ function teamCard(app, left) {
   const e = getElection(g.year);
   const me = g.candidates[g.playerId];
   const team = staffOf(g, me.id);
-  const mine = (e.endorsers || []).filter(x => g.endorsers[x.id] === me.id);
+  const mine = endorserList(g).filter(x => g.endorsers[x.id] === me.id);
   return `<section class="card"><h3>Your team ${helpLink('staff')}</h3>
     ${team.map(p => `<div class="next"><span>${esc(p.name.replace(' (game)', ''))}</span><span class="muted">${ROLE_LABELS[p.role]}</span></div>`).join('') || '<p class="muted">No senior staff yet.</p>'}
     <p style="margin-top:.6rem"><b>Endorsements</b> ${helpLink('endorsements')}<b>:</b> ${mine.map(x => esc(x.name)).join(', ') || 'none yet'}</p>

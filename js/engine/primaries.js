@@ -1,5 +1,5 @@
 import { getElection } from '../data/index.js';
-import { clone, activeIn, log, placeInfo } from './util.js';
+import { clone, activeIn, log, placeInfo, daysBetween } from './util.js';
 import { primaryShares } from './polls.js';
 import { gauss } from './rng.js';
 import { releaseStaff } from './staff.js';
@@ -88,6 +88,7 @@ export function checkDropoutsInPlace(state) {
       const poll = state.polls?.[party]?.national?.[c.id] ?? 100;
       let reason = null;
       if (c.money < DEBT_LIMIT) reason = 'out of money';
+      else if (c.entryDate && daysBetween(c.entryDate, state.date) < 42) reason = null; // late entrants get six weeks
       else if (held >= 4 && poll < 4 && c.delegates < need * 0.05) reason = 'low support';
       else if (held >= 10 && poll < 9 && c.delegates < need * 0.1) reason = 'low support';
       else if (held >= 20 && poll < 14 && c.delegates < need * 0.2) reason = 'low support';

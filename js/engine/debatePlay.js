@@ -8,6 +8,17 @@ import { hasRole } from './staff.js';
 
 export const DEBATE_ROUNDS = 4;
 
+// How good your team's debate advice is: prep plus the right staff.
+export const ADVICE_STAFF = { pollster: 15, press: 10, manager: 5 };
+export function advice(state) {
+  const me = state.candidates[state.playerId];
+  let insight = me.prep;
+  for (const [role, pts] of Object.entries(ADVICE_STAFF)) if (hasRole(state, me.id, role)) insight += pts;
+  const chance = Math.max(0.1, Math.min(0.95, 0.1 + insight / 60));
+  const quality = chance >= 0.75 ? 'strong' : chance >= 0.45 ? 'mixed' : 'shaky';
+  return { insight, chance, quality };
+}
+
 const debateOf = state => getElection(state.year).debates[state.pendingDebate];
 
 export const playerInDebate = (state, d) => debateField(state, d).some(c => c.id === state.playerId);
@@ -45,7 +56,9 @@ export function startDebate(input, rand) {
   while (topics.length < DEBATE_ROUNDS) topics = topics.concat(e.issues.map(i => i.id));
   // Keep the trap question (if any) in; shuffle the rest lightly.
   const qs = topics.slice(0, DEBATE_ROUNDS).sort(() => rand() - 0.5);
-  state.liveDebate = { idx: state.pendingDebate, round: 0, questions: qs, points: 0, last: null, result: null };
+  // One roll per question decides whether the team's advice is right.
+  state.liveDebate = { idx: state.pendingDebate, round: 0, questions: qs, points: 0, last: null, result: null,
+    adviceRolls: qs.map(() => rand()), adviceChance: advice(state).chance };
   return state;
 }
 
@@ -70,6 +83,11 @@ export function debateOptions(state) {
   ].filter(Boolean);
   const trap = d.trap;
   if (trap && trap.issue === issueId && trap.who === me.id) opts.push({ kind: 'trap', label: trap.label, hint: 'What really happened', expected: trap.points, feedback: trap.feedback });
+  // Team advice: right if the roll beats your prep-and-staff odds, otherwise it points somewhere bad.
+  const byValue = [...opts].sort((a, b) => b.expected - a.expected);
+  const good = (live.adviceRolls?.[live.round] ?? 1) < (live.adviceChance ?? 0);
+  const pick = good ? byValue[0] : byValue[byValue.length - 1];
+  pick.advised = true;
   return opts;
 }
 

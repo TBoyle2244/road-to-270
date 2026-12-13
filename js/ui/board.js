@@ -105,7 +105,7 @@ const ROUND = [
   { act: 'action', action: 'debatePrep', label: 'Debate prep', cls: 'gold' },
   { act: 'sheet', kind: 'endorse', label: 'Endorse­ments', cls: 'ring' },
   { act: 'sheet', kind: 'hire', label: 'Hire staff', cls: 'ring' },
-  { act: 'action', action: 'hireStaff', label: 'Field offices', cls: 'ring' },
+  { act: 'action', action: 'hireStaff', label: 'Field offices', sub: '+3 organization', cls: 'ring' },
   { act: 'tab', tab: 'issues', label: 'Speeches & issues', cls: 'ring' },
 ];
 
@@ -122,8 +122,8 @@ export function board(app, left) {
   const roundBtns = ROUND.map(b => {
     const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
     const dis = (b.act !== 'tab' && left <= 0) || me.money < cost;
-    const data = Object.entries(b).filter(([k]) => !['label', 'cls'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
-    return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
+    const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
+    return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${b.sub ? `<small>${b.sub}</small>` : ''}${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
   }).join('');
   return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : 'var(--rep)'}">
     <div class="chips">${chips(g)}</div>
