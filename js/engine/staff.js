@@ -18,6 +18,28 @@ export const ROLE_HELP = {
   fundraiser: 'Fundraising 25% better',
 };
 
+// Full description of each job, for the hire screen and the guide. Same job = same effect, whoever holds it.
+export const ROLE_DETAIL = {
+  manager: { what: 'Runs the whole operation. Organization +10 the moment they are hired.',
+    helps: 'A bigger organization lifts your support a little in every state, forever.',
+    hurts: 'More organization also costs more to run each week (on top of the wage).' },
+  press: { what: 'Handles the reporters. When your momentum is negative, it recovers faster each week.',
+    helps: 'Bounce back sooner from lost primaries, flip-flops and bad news. Improves your team\'s debate advice.',
+    hurts: 'Does nothing while things are going well.' },
+  pollster: { what: 'Tells you what voters want. Your issue positions count 25% more.',
+    helps: 'Big boost if your positions are popular. Greatly improves your team\'s debate advice.',
+    hurts: 'Unpopular positions also hurt 25% more.' },
+  admaker: { what: 'Makes your TV ads. Ads are 30% stronger.',
+    helps: 'Best if you plan to buy lots of ads in big or far-away states.',
+    hurts: 'Worthless if you don\'t run ads.' },
+  organizer: { what: 'Runs your rallies on the ground. Rallies are 25% stronger.',
+    helps: 'Best for candidates who travel and rally a lot.',
+    hurts: 'Doesn\'t help ads, fundraising or debates.' },
+  fundraiser: { what: 'Works the donors. Every fundraiser raises 25% more.',
+    helps: 'Pays for itself quickly if you fundraise most weeks.',
+    hurts: 'Only helps on weeks you actually fundraise.' },
+};
+
 export function initialStaff(e, candidates) {
   const out = {};
   for (const p of e.staff || []) out[p.id] = p.with && candidates[p.with]?.active ? p.with : null;

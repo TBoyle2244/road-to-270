@@ -1,4 +1,5 @@
 import { newGame, ACTIONS_PER_WEEK } from './engine/state.js';
+import { getElection } from './data/index.js';
 import { advanceWeek, phaseCheck } from './engine/turn.js';
 import { resolveEvent } from './engine/events.js';
 import { pickVP } from './engine/convention.js';
@@ -78,7 +79,11 @@ function render() {
     else if (g.awaitingVp) sheet = vpSheet(g);
     else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue), app.queue), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue) }[app.sheet.kind]?.() || withdrawSheet();
   }
-  if (app.flash) { root.insertAdjacentHTML('afterbegin', `<div class="flash" role="status">${app.flash}</div>`); app.flash = null; }
+  if (app.flash) {
+    const f = typeof app.flash === 'string' ? { text: app.flash } : app.flash;
+    root.insertAdjacentHTML('afterbegin', `<div class="flash ${f.ok ? 'ok' : ''}" role="status">${f.text.replace(/</g, '&lt;')}</div>`);
+    app.flash = null;
+  }
   modal.innerHTML = sheet;
   modal.hidden = !sheet;
   if (sheet) modal.querySelector('button')?.focus();
@@ -153,7 +158,15 @@ const handlers = {
   },
   target: d => { queueAction(d.action, d.code); app.sheet = null; },
   qissue: d => { queueAction(d.action, d.target); },
-  qsheet: d => { queueAction(d.action, d.target); app.sheet = null; },
+  qsheet: d => {
+    const before = app.queue.length;
+    queueAction(d.action, d.target);
+    if (app.queue.length > before && d.action === 'recruit') {
+      const p = (getElection(app.game.year).staff || []).find(x => x.id === d.target);
+      app.flash = { ok: true, text: `${p.name.replace(' (game)', '')} will join your team when you end the week.` };
+    }
+    app.sheet = null;
+  },
   sheet: d => { app.sheet = { kind: d.kind }; },
   state: d => {
     if (app.screen !== 'game' || app.game.phase === 'results') return;

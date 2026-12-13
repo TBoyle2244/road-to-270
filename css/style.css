@@ -234,3 +234,10 @@ details.faq p { margin: .4rem 0 0; }
 .proj { max-width: 1100px; margin: 0 auto .35rem; font-size: .78rem; color: var(--muted); }
 .proj.debt { color: #9a6700; font-weight: 600; }
 .proj.danger { color: var(--rep); font-weight: 700; }
+
+.flash.ok { background: #1f7a3a; }
+.job { border-top: 1px solid var(--line); padding: .7rem 0 .4rem; }
+.job h3 { margin-bottom: .2rem; }
+.job p { margin: 0 0 .3rem; font-size: .92rem; }
+.job.done h3::after { content: ' ✓'; color: #1f7a3a; }
+.job .who { margin-top: .3rem; }

@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.7.2';
+export const VERSION = '1.7.3';
 
 export const CHANGELOG = [
+  { version: '1.7.3', date: '2026-12-13', notes: 'Hiring is clearer: the hire screen lists all six jobs with what each does, helps and costs, shows who is on your team or joining this week, and confirms each hire. The Hire staff button shows how many jobs you have filled.' },
   { version: '1.7.2', date: '2026-12-13', notes: 'You can now spend into debt, down to your difficulty\'s limit. A new line above End week shows roughly where your money will be after the week.' },
   { version: '1.7.1', date: '2026-12-13', notes: 'Update now really updates. The game saves a copy of itself on your phone so it plays without WiFi.' },
   { version: '1.7.0', date: '2026-12-13', notes: 'Debate advice from your team: good when you are prepped with a strong staff, misleading when you are not. Endorsers become free when their candidate drops out, and dropped-out candidates can endorse you and bring delegates. Field offices explained. Late entrants like Brown and Church get six weeks before they can drop out.' },

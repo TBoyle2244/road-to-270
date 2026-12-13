@@ -3,6 +3,7 @@ import { esc } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 import { VERSION, CHANGELOG } from '../version.js';
 import { money } from '../engine/util.js';
+import { ROLE_DETAIL, ROLE_LABELS, HIRE_COST, WAGE } from '../engine/staff.js';
 
 const S = (id, title, intro, items = []) => ({ id, title, intro, items });
 const I = (name, what, helps, hurts) => ({ name, what, helps, hurts });
@@ -42,14 +43,8 @@ export const GUIDE = [
     I('Switch a position', 'Free and silent before Iowa votes.', 'Fix a bad fit early.', 'After the first contest it costs 3 momentum and the press calls it a flip-flop.'),
     I('Pollster', 'Having a pollster on staff makes all your positions land 25% harder.', '', 'Also makes bad positions hurt 25% more.'),
   ]),
-  S('staff', 'Staff', 'Real 1976 operatives start on the campaigns they worked for. When a campaign folds, its people become free to hire. Some made-up hires (marked "game") are always available.', [
-    I('Campaign manager', 'Organization +10 when hired.', 'Stronger everywhere.', 'Also raises weekly organization costs.'),
-    I('Press secretary', 'Bad momentum fades faster.', 'Recover from losses and scandals sooner.', ''),
-    I('Pollster', 'Issue positions land 25% harder.', 'Great with popular positions.', 'Bad positions hurt more too.'),
-    I('Ad maker', 'TV ads 30% stronger.', '', ''),
-    I('Field organizer', 'Rallies 25% stronger.', '', ''),
-    I('Finance chair', 'Fundraising 25% better.', '', ''),
-  ]),
+  S('staff', 'Staff', `Real 1976 operatives start on the campaigns they worked for. When a campaign folds, its people become free to hire. Some made-up hires (marked "game") are always available. Each hire costs $${HIRE_COST}K up front plus $${WAGE}K a week, uses 1 action, and starts work when you end the week. One person per job; anyone in the same job does the same thing. The Hire staff button shows how many of the 6 jobs you have filled.`,
+    Object.entries(ROLE_DETAIL).map(([role, d]) => I(ROLE_LABELS[role], d.what, d.helps, d.hurts))),
   S('endorsements', 'Endorsements', 'Real party figures. Each one shows who they really backed in 1976, but here anyone can win them.', [
     I('Your odds', 'Better with high charisma, momentum and polls, and with views close to theirs.', 'A win adds momentum equal to their weight and a lasting boost in their home region, in the primaries and (half as much) in November.', 'Rivals ask too. Once someone endorses, they are off the board.'),
     I('When candidates drop out', 'Anyone who had endorsed them is free again and can be asked. The dropped-out candidate can be asked for an endorsement too: they are listed first, with their delegate count.', 'A former rival\'s endorsement brings half of their delegates to you right away.', 'Your rivals will be asking them too.'),

@@ -3,7 +3,8 @@ import { getEvent } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
-import { staffOf, ROLE_LABELS, ROLE_HELP, HIRE_COST, endorserList } from '../engine/staff.js';
+import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList } from '../engine/staff.js';
+import { budgetLeft } from '../engine/actions.js';
 import { debateOptions, DEBATE_ROUNDS, advice } from '../engine/debatePlay.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink } from './common.js';
@@ -67,14 +68,27 @@ export function targetSheet(game, action, queue = []) {
 export function hireSheet(game, queue = []) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
-  const queued = queue.filter(q => q.action === 'recruit').map(q => (e.staff || []).find(p => p.id === q.target)).filter(Boolean);
-  const taken = new Set([...staffOf(game, me.id), ...queued].map(p => p.role));
-  const free = (e.staff || []).filter(p => game.staff[p.id] === null && !taken.has(p.role));
+  const staff = e.staff || [];
+  const queued = queue.filter(q => q.action === 'recruit').map(q => staff.find(p => p.id === q.target)).filter(Boolean);
+  const mine = staffOf(game, me.id);
+  const filled = mine.length + queued.length;
+  const jobs = Object.keys(ROLE_LABELS).map(role => {
+    const d = ROLE_DETAIL[role];
+    const have = mine.find(p => p.role === role);
+    const coming = queued.find(p => p.role === role);
+    const free = staff.filter(p => p.role === role && game.staff[p.id] === null);
+    const body = have ? `<p class="who">On your team: <b>${esc(have.name.replace(' (game)', ''))}</b></p>`
+      : coming ? `<p class="who">Joining this week: <b>${esc(coming.name.replace(' (game)', ''))}</b></p>`
+      : free.length ? free.map(p => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${p.id}" ${budgetLeft(game, me, queue) < HIRE_COST ? 'disabled' : ''}>Hire ${esc(p.name)}</button>`).join('')
+      : '<p class="who muted">Nobody available right now. Staff become free when a campaign folds.</p>';
+    return `<div class="job ${have || coming ? 'done' : ''}"><h3>${ROLE_LABELS[role]}</h3><p>${esc(d.what)}</p>
+      <p class="helps"><b>Helps:</b> ${esc(d.helps)}</p><p class="hurts"><b>Hurts:</b> ${esc(d.hurts)}</p>${body}</div>`;
+  }).join('');
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-title">
-    <h2 id="h-title">Hire someone ${helpLink('staff')}</h2>
-    <p class="muted">${money(HIRE_COST)} to hire, then wages every week. One person per job. Staff from campaigns that fold become free.</p>
-    ${free.map(p => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${p.id}">${esc(p.name)}<small>${ROLE_LABELS[p.role]}: ${ROLE_HELP[p.role]}</small></button>`).join('') || '<p>Nobody is available right now.</p>'}
-    <button class="opt" data-act="close">Cancel</button></div>`;
+    <h2 id="h-title">Hire staff ${helpLink('staff')}</h2>
+    <p>${filled} of 6 jobs filled. Each hire costs <b>${money(HIRE_COST)}</b> up front plus <b>${money(WAGE)} a week</b> in wages, uses 1 action, and starts work when you end the week. One person per job; anyone in the same job does the same thing.</p>
+    ${jobs}
+    <button class="opt" data-act="close">Done</button></div>`;
 }
 
 export function endorseSheet(game, queue = []) {

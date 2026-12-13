@@ -4,7 +4,7 @@ import { STATES } from './us-paths.js';
 import { generalMargin } from '../engine/general.js';
 import { money } from '../engine/util.js';
 import { COST, budgetLeft } from '../engine/actions.js';
-import { HIRE_COST } from '../engine/staff.js';
+import { HIRE_COST, staffOf } from '../engine/staff.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
 
@@ -104,7 +104,7 @@ const ROUND = [
   { act: 'action', action: 'fundraise', label: 'Raise money', cls: 'gold' },
   { act: 'action', action: 'debatePrep', label: 'Debate prep', cls: 'gold' },
   { act: 'sheet', kind: 'endorse', label: 'Endorse­ments', cls: 'ring' },
-  { act: 'sheet', kind: 'hire', label: 'Hire staff', cls: 'ring' },
+  { act: 'sheet', kind: 'hire', label: 'Hire staff', cls: 'ring', jobs: true },
   { act: 'action', action: 'hireStaff', label: 'Field offices', sub: '+3 organization', cls: 'ring' },
   { act: 'tab', tab: 'issues', label: 'Speeches & issues', cls: 'ring' },
 ];
@@ -122,9 +122,11 @@ export function board(app, left) {
     : next.length ? `Next: ${next.map(c => `${c.state} ${fmtShort(c.date)}`).join(' · ')}` : 'All contests are in. The convention decides.';
   const roundBtns = ROUND.map(b => {
     const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
-    const dis = (b.act !== 'tab' && left <= 0) || budget < cost;
-    const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
-    return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${b.sub ? `<small>${b.sub}</small>` : ''}${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
+    const jobsFilled = b.jobs ? staffOf(g, me.id).length + app.queue.filter(q => q.action === 'recruit').length : 0;
+    const sub = b.jobs ? `${jobsFilled} of 6 jobs` : b.sub;
+    const dis = (b.act !== 'tab' && left <= 0) || budget < cost || (b.jobs && jobsFilled >= 6);
+    const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub', 'jobs'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
+    return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${sub ? `<small>${sub}</small>` : ''}${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
   }).join('');
   return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : 'var(--rep)'}">
     <div class="chips">${chips(g)}</div>
