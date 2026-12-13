@@ -6,6 +6,7 @@ import { money } from '../engine/util.js';
 import { COST, budgetLeft } from '../engine/actions.js';
 import { HIRE_COST, staffOf, upgrades } from '../engine/staff.js';
 import { LIMITS } from '../engine/limits.js';
+import { finance, inGeneral } from '../engine/finance.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
 
@@ -129,7 +130,7 @@ function chips(game) {
 }
 
 const ROUND = [
-  { act: 'action', action: 'fundraise', label: 'Raise money', cls: 'gold' },
+  { act: 'action', action: 'fundraise', label: 'Raise money', cls: 'gold', raise: true },
   { act: 'action', action: 'debatePrep', label: 'Debate prep', cls: 'gold' },
   { act: 'sheet', kind: 'endorse', label: 'Endorse­ments', cls: 'ring' },
   { act: 'sheet', kind: 'hire', label: 'Hire staff', cls: 'ring', jobs: true },
@@ -154,8 +155,11 @@ export function board(app, left) {
     const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
     const jobsFilled = b.jobs ? staffOf(g, me.id).length + app.queue.filter(q => q.action === 'recruit').length : 0;
     const ups = b.jobs ? upgrades(g, me.id).length : 0;
-    const sub = b.jobs ? (jobsFilled >= 6 && ups ? 'Upgrade available' : `${jobsFilled} of 6 jobs`) : b.sub;
-    const dis = (b.act !== 'tab' && left <= 0) || budget < cost || (b.jobs && jobsFilled >= 6 && !ups);
+    const fin = finance(g);
+    const noRaise = b.raise && inGeneral(g, me) && !fin.privateGeneral;
+    const sub = b.jobs ? (jobsFilled >= 6 && ups ? 'Upgrade available' : `${jobsFilled} of 6 jobs`)
+      : b.raise ? (noRaise ? 'Not allowed: public funds' : !inGeneral(g, me) && fin.matchingOn ? `+${Math.round(fin.matchingRate * 100)}% federal match` : fin.matchingFrozen ? 'Matching frozen' : '') : b.sub;
+    const dis = (b.act !== 'tab' && left <= 0) || budget < cost || (b.jobs && jobsFilled >= 6 && !ups) || noRaise;
     const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub', 'jobs'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
     return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${sub ? `<small>${sub}</small>` : ''}${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
   }).join('');

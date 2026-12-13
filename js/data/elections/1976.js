@@ -146,6 +146,26 @@ export default {
     AR: 20.5, AZ: 21, CO: 21, KS: 21, LA: 21, MI: 21, MN: 21, NE: 21, NM: 21, NY: 21, ND: 21, SD: 21, WI: 21, WY: 21,
     IA: 22, MT: 22, NV: 22, UT: 22, CA: 23, ID: 23, OR: 23, WA: 23, HI: 23, AK: 25 },
 
+  // Real campaign-finance rules for this election (Federal Election Campaign Act, 1974 amendments; Buckley v. Valeo).
+  // Dollar figures are real ($K); moneyScale converts real dollars to game dollars (game money runs at half of real).
+  rules: {
+    moneyScale: 0.5,
+    primary: {
+      matching: true, matchingRate: 0.5, matchingStart: '1976-01-01',
+      matchingFrozen: ['1976-03-22', '1976-05-21'],
+      spendingLimit: 10900,
+    },
+    general: { publicGrant: 21800, privateFundraising: false, carryOver: false },
+    summary: [
+      'Individuals could give a candidate at most $1,000 per election.',
+      'In the primaries, the government matched individual contributions up to $250 each for candidates who raised $5,000 in each of 20 states.',
+      'Candidates taking matching funds could spend at most $10.9 million in the primaries.',
+      'From March 22 to May 21, 1976, matching payments stopped while Congress rebuilt the Federal Election Commission after Buckley v. Valeo.',
+      'Each major-party nominee received $21.8 million in public funds for the general election and could not raise private money for their campaign.',
+      'Primary money could not be carried over into the general-election campaign.',
+    ],
+  },
+
   vpShortlist: {
     D: [
       { id: 'mondale', debate: 65, name: 'Walter Mondale', home: 'MN', ideology: -50 },
@@ -256,6 +276,24 @@ export default {
   // target: 'D' | 'R' (that party's candidates/nominee), or a candidate id (only fires if that person is still in it).
   // effects on the target: momentum, money ($K), org; nationalShift is + for the target's party in the general.
   events: [
+    { id: 'buckley', date: '1976-01-30', target: 'both', title: 'Buckley v. Valeo',
+      text: 'The Supreme Court upholds limits on contributions and public financing, but strikes down caps on spending by candidates who refuse public money, and rules the Federal Election Commission was set up unconstitutionally.',
+      choices: [
+        { label: 'Stay in the public-funding system', effects: { org: 1 } },
+        { label: 'Use it to rally small donors', effects: { money: 40 } },
+      ] },
+    { id: 'fec-freeze', date: '1976-03-22', target: 'both', title: 'Matching funds frozen',
+      text: 'Congress has not rebuilt the Federal Election Commission in time, so federal matching payments stop. Campaigns that counted on them are scrambling.',
+      choices: [
+        { label: 'Cut costs and ride it out', effects: { momentum: -1 } },
+        { label: 'Borrow against future matching money', effects: { money: 60, momentum: -2 } },
+      ] },
+    { id: 'fec-restored', date: '1976-05-21', target: 'both', title: 'Matching funds restored',
+      text: 'The new Federal Election Commission is in place and matching payments start flowing again.',
+      choices: [
+        { label: 'Pour it into the last primaries', effects: { momentum: 1 } },
+        { label: 'Save it for the convention fight', effects: { org: 1 } },
+      ] },
 
     { id: 'rocky-out', date: '1975-11-03', target: 'ford', title: 'Rockefeller bows out',
       text: 'Vice President Nelson Rockefeller says he will not be on the 1976 ticket. Conservatives cheer; moderates worry.',

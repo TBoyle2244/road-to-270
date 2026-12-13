@@ -4,6 +4,7 @@ import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
 import { recruit, seekEndorsement, hasRole, roleFactor, HIRE_COST, staffOf, WAGE } from './staff.js';
 import { diff } from './difficulty.js';
+import { finance, inGeneral, canAfford, recordSpend } from './finance.js';
 import { LIMITS } from './limits.js';
 
 export const ACTIONS = ['fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
@@ -16,21 +17,26 @@ export const ACTION_LABELS = {
   giveSpeech: 'Give a speech', changeStance: 'Change a position', recruit: 'Hire someone',
 };
 
-// The player may spend into debt down to their difficulty's limit; rivals pay cash.
-export function canAfford(state, c, amount) {
-  const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
-  return c.money - amount >= floor;
-}
+export { canAfford } from './finance.js';
 
 export function fundraiseGain(state, c) {
-  const general = state.nominees[c.party] === c.id;
-  return (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0))
+  const f = finance(state);
+  if (inGeneral(state, c) && !f.privateGeneral) return 0; // public funding: no private fundraising
+  const match = !inGeneral(state, c) && f.matchingOn ? 1 + f.matchingRate : 1;
+  return (60 + c.ratings.money * 3 + c.endorsements * 5) * match
     * (1 + 0.25 * roleFactor(state, c.id, 'fundraiser')) * (c.id === state.playerId ? diff(state).raise : 1);
 }
 
 // Money left to spend this week after what's already planned (can go into debt for the player).
 export const planCost = plan => plan.reduce((a, p) => a + (COST[p.action] || 0), 0);
-export const budgetLeft = (state, c, plan) => c.money - planCost(plan) - (c.id === state.playerId ? diff(state).debtLimit : 0);
+export function budgetLeft(state, c, plan) {
+  const f = finance(state);
+  const general = inGeneral(state, c);
+  const floor = general ? (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0) : (c.id === state.playerId ? diff(state).debtLimit : 0);
+  const byMoney = c.money - planCost(plan) - floor;
+  const byLimit = general ? Infinity : f.primaryLimit - (c.primarySpent || 0) - planCost(plan);
+  return Math.min(byMoney, byLimit);
+}
 
 // Rough balance after this week: planned spending, fundraising, and weekly costs.
 export const projectedMoney = (state, c, plan) =>
@@ -53,8 +59,9 @@ export function doAction(state, c, action, target, rand) {
   const ads = general ? state.general.ads[c.party] : c.ads;
   const you = c.id === state.playerId;
   const power = you ? 1 : diff(state).aiPower;
+  if (action === 'fundraise' && fundraiseGain(state, c) === 0) return false;
   c.money -= COST[action];
-  c.spent = (c.spent || 0) + COST[action];
+  recordSpend(state, c, COST[action]);
   switch (action) {
     case 'fundraise': c.money += fundraiseGain(state, c); break;
     case 'hireStaff': c.org = Math.min(LIMITS.org, c.org + 3); break;

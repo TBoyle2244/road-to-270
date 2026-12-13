@@ -1,6 +1,6 @@
 import { getElection } from '../data/index.js';
 import { log, regionOf } from './util.js';
-import { diff } from './difficulty.js';
+import { canAfford, recordSpend } from './finance.js';
 
 export const HIRE_COST = 200;
 export const WAGE = 15;
@@ -81,14 +81,13 @@ export const staffOf = (state, cid) => (getElection(state.year).staff || []).fil
 // Mutates state. Returns true if hired.
 export function recruit(state, c, staffId) {
   const p = (getElection(state.year).staff || []).find(x => x.id === staffId);
-  const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
-  if (!p || state.staff[staffId] !== null || c.money - HIRE_COST < floor) return false;
+  if (!p || state.staff[staffId] !== null || !canAfford(state, c, HIRE_COST)) return false;
   const current = holder(state, c.id, p.role);
   if (current && (current.skill || 3) >= (p.skill || 3)) return false; // only replace with someone better
   if (current) state.staff[current.id] = null;
   state.staff[staffId] = c.id;
   c.money -= HIRE_COST;
-  c.spent = (c.spent || 0) + HIRE_COST;
+  recordSpend(state, c, HIRE_COST);
   if (p.role === 'manager') {
     const gain = Math.round(10 * (p.skill || 3) / 3) - (current ? Math.round(10 * (current.skill || 3) / 3) : 0);
     c.org = Math.min(100, c.org + Math.max(0, gain));

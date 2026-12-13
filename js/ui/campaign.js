@@ -6,6 +6,7 @@ import { money, placeInfo } from '../engine/util.js';
 import { staffOf, ROLE_LABELS, HIRE_COST, endorserList, upgrades, stars } from '../engine/staff.js';
 import { diff } from '../engine/difficulty.js';
 import { LIMITS } from '../engine/limits.js';
+import { finance, inGeneral } from '../engine/finance.js';
 import { VERSION } from '../version.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
 import { board, waitingFor, viewState } from './board.js';
@@ -75,7 +76,7 @@ function campaignTab(app) {
 // Every number as "X of Y", with a bar and one line on what it means.
 function meter(label, value, max, note, { min = 0, fmt = v => Math.round(v) } = {}) {
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
-  const shown = min < 0 ? `${value >= 0 ? '+' : ''}${fmt(value)} of ±${max}` : `${fmt(value)} of ${max}`;
+  const shown = min < 0 ? `${value >= 0 ? '+' : ''}${fmt(value)} of ±${max}` : `${fmt(value)} of ${fmt(max)}`;
   return `<div class="meter-row"><div class="mr-top"><span>${label}</span><b>${shown}</b></div>
     <div class="mr-track ${min < 0 ? 'mid' : ''}"><div class="mr-fill ${min < 0 && value < 0 ? 'neg' : ''}" style="${min < 0 ? `margin-left:${Math.min(pct, 50)}%;width:${Math.abs(pct - 50)}%` : `width:${pct}%`}"></div></div>${note ? `<small>${note}</small>` : ''}</div>`;
 }
@@ -93,6 +94,12 @@ function statsPanel(app) {
   return `<h3 style="margin-top:.6rem">Your campaign</h3>
     ${general ? '' : meter('Delegates', me.delegates, e.delegatesToWin[me.party], 'Delegates won so far, out of the number needed to be nominated.')}
     ${meter('Actions this week', ACTIONS_PER_WEEK - used, ACTIONS_PER_WEEK, 'Actions you still have to plan before ending the week.')}
+    ${(() => {
+      const f = finance(g);
+      if (inGeneral(g, me) && f.generalGrant) return meter('Public funds left', Math.max(0, me.money), f.generalGrant, 'Your whole general-election budget. No fundraising and no debt allowed.', { fmt: v => money(v) });
+      if (!general && isFinite(f.primaryLimit)) return meter('Primary spending', me.primarySpent || 0, f.primaryLimit, `The legal limit for the primaries, counting weekly costs. ${f.matchingFrozen ? 'Federal matching is frozen right now.' : f.matchingOn ? `Federal matching adds ${Math.round(f.matchingRate * 100)}% to each fundraiser.` : 'Federal matching starts January 1, 1976.'}`, { fmt: v => money(v) });
+      return '';
+    })()}
     ${meter('Organization', me.org, LIMITS.org, `Field offices and staff. Lifts you a little in every state; costs about ${money(me.org * 0.8)} a week.`)}
     ${meter('Momentum', me.momentum, LIMITS.momentum, 'Wins and good news push it up, losses and gaffes down. Fades toward zero each week.', { min: -LIMITS.momentum })}
     ${meter('Debate prep', me.prep, LIMITS.prep, 'Used up at your next debate. Each Debate prep adds 15.')}

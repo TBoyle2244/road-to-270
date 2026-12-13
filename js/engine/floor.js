@@ -4,7 +4,7 @@ import { getElection } from '../data/index.js';
 import { clone, log } from './util.js';
 import { runConventionInPlace } from './convention.js';
 import { releaseStaff } from './staff.js';
-import { diff } from './difficulty.js';
+import { canAfford, recordSpend } from './finance.js';
 
 export const FLOOR_ROUNDS = 3;
 export const COURT_COST = 300;
@@ -54,8 +54,9 @@ export function floorMove(input, kind, targetId, rand) {
   const target = targetId ? state.candidates[targetId] : null;
   const note = t => { f.notes.push(t); log(state, t); };
 
-  if (kind === 'court' && target && target.party === f.party && target.id !== me.id && me.money - COURT_COST >= diff(state).debtLimit) {
+  if (kind === 'court' && target && target.party === f.party && target.id !== me.id && canAfford(state, me, COURT_COST)) {
     me.money -= COURT_COST;
+    recordSpend(state, me, COURT_COST);
     const closeness = 1 - Math.abs(target.ideology - me.ideology) / 200;
     const share = target.active ? 0.04 + rand() * 0.08 : 0.15 + rand() * 0.2;
     const got = rand() < 0.35 + closeness * 0.5 ? move(state, target, me, target.delegates * share) : 0;

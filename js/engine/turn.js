@@ -2,6 +2,7 @@ import { getElection } from '../data/index.js';
 import { clone, addDays, log } from './util.js';
 import { rng } from './rng.js';
 import { runPlan } from './actions.js';
+import { finance, recordSpend } from './finance.js';
 import { LIMITS } from './limits.js';
 import { staffOf, roleFactor, WAGE } from './staff.js';
 import { aiTurnInPlace } from './ai.js';
@@ -15,7 +16,6 @@ import { needsFloor } from './floor.js';
 import { fireEventsInPlace } from './events.js';
 import { finishElection, nationalMargin } from './general.js';
 
-export const GENERAL_GRANT = 3000; // 1976 public financing: equal grant to both nominees ($K, game scale)
 
 function conventionStep(state, rand) {
   const e = getElection(state.year);
@@ -37,7 +37,12 @@ export function phaseCheck(state) {
   if (state.conventionsDone.D && state.conventionsDone.R) {
     state.phase = 'general';
     for (const c of Object.values(state.candidates)) {
-      if (state.nominees[c.party] === c.id) { c.active = true; c.money += GENERAL_GRANT; c.prep = 0; }
+      if (state.nominees[c.party] === c.id) {
+        const f = finance(state);
+        c.active = true; c.prep = 0;
+        // Public funding: the grant is the general-election budget; primary money stays behind.
+        if (f.generalGrant) c.money = (f.carryOver ? c.money : 0) + f.generalGrant;
+      }
       else c.active = false;
     }
     log(state, 'The general election campaign begins.');
@@ -72,7 +77,9 @@ function upkeep(state) {
     for (const k in c.ads) { c.ads[k] *= 0.7; if (c.ads[k] < 0.5) delete c.ads[k]; }
     c.momentum = Math.max(-LIMITS.momentum, Math.min(LIMITS.momentum, c.momentum * 0.9));
     for (const k in c.emphasis) { c.emphasis[k] -= 1; if (c.emphasis[k] <= 0) delete c.emphasis[k]; }
-    c.money -= c.org * 0.8 + staffOf(state, c.id).length * WAGE;
+    const upkeep = c.org * 0.8 + staffOf(state, c.id).length * WAGE;
+    c.money -= upkeep;
+    if (state.phase !== 'general') c.primarySpent = (c.primarySpent || 0) + upkeep;
     if (c.momentum < 0) c.momentum *= 1 - 0.2 * roleFactor(state, c.id, 'press');
   }
   for (const p of ['D', 'R']) {

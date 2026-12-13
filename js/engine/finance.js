@@ -1,0 +1,40 @@
+// Each election's real campaign-finance rules, in game money.
+import { getElection } from '../data/index.js';
+import { diff } from './difficulty.js';
+
+export function finance(state) {
+  const r = getElection(state.year).rules || {};
+  const scale = r.moneyScale ?? 1;
+  const p = r.primary || {}, g = r.general || {};
+  const frozen = p.matchingFrozen && state.date >= p.matchingFrozen[0] && state.date < p.matchingFrozen[1];
+  return {
+    scale,
+    matchingOn: !!p.matching && state.date >= (p.matchingStart || '0000') && !frozen,
+    matchingFrozen: !!frozen,
+    matchingRate: p.matchingRate || 0,
+    primaryLimit: p.spendingLimit ? Math.round(p.spendingLimit * scale) : Infinity,
+    generalGrant: g.publicGrant ? Math.round(g.publicGrant * scale) : 0,
+    privateGeneral: g.privateFundraising !== false,
+    carryOver: g.carryOver !== false,
+  };
+}
+
+// Is this candidate running a general-election campaign right now?
+export const inGeneral = (state, c) => state.phase === 'general' && state.nominees[c.party] === c.id;
+
+// Can the candidate spend this much? Player may go into debt in the primaries (difficulty limit);
+// nominees on public money can't spend past their grant; primary spending is capped by law.
+export function canAfford(state, c, amount) {
+  if (amount <= 0) return true;
+  const f = finance(state);
+  if (inGeneral(state, c)) return c.money - amount >= (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0);
+  if ((c.primarySpent || 0) + amount > f.primaryLimit) return false;
+  const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
+  return c.money - amount >= floor;
+}
+
+// Record spending against the primary limit (general spending is covered by the grant).
+export function recordSpend(state, c, amount) {
+  c.spent = (c.spent || 0) + amount;
+  if (!inGeneral(state, c)) c.primarySpent = (c.primarySpent || 0) + amount;
+}

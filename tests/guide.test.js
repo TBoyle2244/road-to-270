@@ -5,7 +5,11 @@ import { COST } from '../js/engine/actions.js';
 import { HIRE_COST, WAGE } from '../js/engine/staff.js';
 import { COURT_COST } from '../js/engine/floor.js';
 import { THRESHOLD, DEBT_LIMIT } from '../js/engine/primaries.js';
-import { GENERAL_GRANT } from '../js/engine/turn.js';
+import { getElection } from '../js/data/index.js';
+import { money } from '../js/engine/util.js';
+const R = getElection(1976).rules;
+const GENERAL_GRANT = R.general.publicGrant * R.moneyScale;
+const PRIMARY_LIMIT = R.primary.spendingLimit * R.moneyScale;
 import { SPEECH_WEEKS } from '../js/engine/issues.js';
 import { DEBATE_ROUNDS } from '../js/engine/debatePlay.js';
 
@@ -13,7 +17,7 @@ const text = JSON.stringify(GUIDE) + JSON.stringify(FAQ);
 
 test('guide numbers match the game', () => {
   for (const s of [`$${COST.campaignState}K`, `$${COST.runAds}K`, `$${COST.hireStaff}K`, `$${HIRE_COST}K`, `$${WAGE}K`,
-    `$${COURT_COST}K`, `${THRESHOLD}%`, `$${-DEBT_LIMIT}K`, `$${GENERAL_GRANT / 1000}M`, `${SPEECH_WEEKS} weeks`, `$${COST.giveSpeech}K`, `Answer ${DEBATE_ROUNDS} moderator questions`]) {
+    `$${COURT_COST}K`, `${THRESHOLD}%`, `$${-DEBT_LIMIT}K`, money(GENERAL_GRANT), money(PRIMARY_LIMIT), `$21.8 million`, `$10.9 million`, 'March 22', `${SPEECH_WEEKS} weeks`, `$${COST.giveSpeech}K`, `Answer ${DEBATE_ROUNDS} moderator questions`]) {
     assert.ok(text.includes(s), `guide should mention ${s}`);
   }
 });

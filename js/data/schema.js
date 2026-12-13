@@ -63,6 +63,10 @@ export function validateElection(e) {
   for (const p of e.staff || []) if (!p.id || !p.name || !p.role || (p.with && !ids.has(p.with)) || !(p.skill >= 1 && p.skill <= 5)) err.push(`staff ${p.id}`);
   for (const x of e.endorsers || []) if (!x.id || !['D', 'R'].includes(x.party) || !codes.has(x.home) || !(x.weight > 0)) err.push(`endorser ${x.id}`);
   for (const t of e.thirdParty || []) if (!t.id || !codes.has(t.home) || !(t.share > 0) || !t.draws) err.push(`thirdParty ${t.id}`);
+  if (e.rules) {
+    if (!(e.rules.moneyScale > 0)) err.push('rules moneyScale');
+    if (!Array.isArray(e.rules.summary) || !e.rules.summary.length) err.push('rules summary');
+  }
   for (const ev of e.events || []) {
     if (!ev.id || !DATE.test(ev.date || '')) err.push(`event ${ev.id} date`);
     if (!Array.isArray(ev.choices) || !ev.choices.length) err.push(`event ${ev.id} choices`);
