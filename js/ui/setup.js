@@ -1,11 +1,13 @@
 import { getElection, YEARS } from '../data/index.js';
 import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink } from './common.js';
+import { DIFFICULTY } from '../engine/difficulty.js';
+import { VERSION } from '../version.js';
 
 export const CUSTOM_POINTS = 240;
 const RATING_LABELS = { money: 'Fundraising', charisma: 'Charisma', organization: 'Organization', debate: 'Debating' };
 
 export function defaultSetup() {
-  return { year: YEARS[0], party: null, pick: null,
+  return { year: YEARS[0], party: null, pick: null, difficulty: 'normal',
     custom: { name: '', home: 'TX', ideology: 0, ratings: { money: 60, charisma: 60, organization: 60, debate: 60 } } };
 }
 
@@ -54,7 +56,17 @@ export function renderSetup(app, hasSave) {
     </div>
   </section>
   ${field}
-  <div class="pad"><button class="primary" style="width:100%" data-act="start" ${canStart ? '' : 'disabled'}>${su.party ? `Start the ${partyName(su.party)} campaign` : 'Start the campaign'}</button></div>`;
+  <section class="card stack">
+    <h2>Pick a difficulty ${helpLink('difficulty')}</h2>
+    <div class="years diff">${Object.entries(DIFFICULTY).map(([k, d]) => `<button data-act="difficulty" data-level="${k}" class="${su.difficulty === k ? 'on' : ''}" aria-pressed="${su.difficulty === k}">${d.label}</button>`).join('')}</div>
+    <p>${esc(DIFFICULTY[su.difficulty].blurb)}</p>
+  </section>
+  <div class="pad"><button class="primary" style="width:100%" data-act="start" ${canStart ? '' : 'disabled'}>${su.party ? `Start the ${partyName(su.party)} campaign` : 'Start the campaign'}</button></div>
+  <footer class="version">
+    <span>Version ${VERSION}</span>
+    <button data-act="check-update">Check for updates</button>
+    ${app.update ? `<p class="update ${app.update.newer ? 'newer' : ''}">${esc(app.update.text)}${app.update.newer ? ' <button class="primary" data-act="do-update">Update now</button>' : ''}</p>` : ''}
+  </footer>`;
 }
 
 function pickedInfo(e, id) {

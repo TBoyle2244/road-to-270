@@ -21,6 +21,27 @@ const root = document.getElementById('app');
 const modal = document.getElementById('modal');
 let nightTimer = null;
 
+import { VERSION } from './version.js';
+
+const newer = (a, b) => {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+};
+
+// Ask the server which version is live; tell the player if theirs is older.
+async function checkUpdate(manual) {
+  try {
+    const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    const { version } = await res.json();
+    if (newer(version, VERSION)) app.update = { newer: true, latest: version, text: `Version ${version} is available. You have ${VERSION}.` };
+    else if (manual) app.update = { newer: false, text: `You're on the latest version (${VERSION}).` };
+  } catch {
+    if (manual) app.update = { newer: false, text: "Couldn't check for updates. You may be offline." };
+  }
+  if (app.screen === 'setup') render();
+}
+
 function render() {
   const g = app.game;
   if (app.screen === 'guide') root.innerHTML = guideScreen(!!g, app.guideFocus);
@@ -85,6 +106,9 @@ const handlers = {
   year: d => { app.setup.year = Number(d.year); app.setup.pick = null; },
   party: d => { app.setup.party = d.party; app.setup.pick = null; },
   pick: d => { app.setup.pick = d.id; },
+  difficulty: d => { app.setup.difficulty = d.level; },
+  'check-update': () => { checkUpdate(true); return true; },
+  'do-update': () => { location.replace(`${location.pathname}?v=${app.update?.latest || Date.now()}`); return true; },
   continue: () => {
     app.game = loadGame();
     if (!app.game) { clearSave(); return; }
@@ -95,6 +119,7 @@ const handlers = {
   start: () => {
     const su = app.setup;
     const opts = { year: su.year, party: su.party };
+    opts.difficulty = su.difficulty;
     if (su.pick === 'custom') opts.custom = { ...su.custom, ratings: { ...su.custom.ratings } };
     else opts.playerId = su.pick;
     app.game = updatePolls(newGame(opts));
@@ -200,3 +225,4 @@ document.addEventListener('keydown', ev => {
 });
 
 render();
+checkUpdate(false);

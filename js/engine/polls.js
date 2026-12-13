@@ -1,6 +1,7 @@
 import { getElection } from '../data/index.js';
 import { clone, placeInfo, regionOf, activeIn } from './util.js';
 import { issueFit } from './issues.js';
+import { diff } from './difficulty.js';
 
 // Where each party's primary electorate sits ideologically (-100 left .. +100 right).
 const ELECTORATE = { D: { South: -10, other: -40 }, R: { South: 50, other: 35 } };
@@ -19,7 +20,8 @@ export function primaryStrength(state, c, code) {
     + (c.incumbent ? 17 : 0)
     - Math.abs(c.ideology - center) * 0.25
     + issueFit(state, c, place.region, 'primary') * 0.6
-    + ((place.region && c.boost?.[place.region]) || 0);
+    + ((place.region && c.boost?.[place.region]) || 0)
+    + (c.id === state.playerId ? diff(state).primaryEdge : 0);
   if (c.home === code) s += 30;
   else if (place.region && regionOf(state.year, c.home) === place.region) s += 8;
   return Math.max(1, s);

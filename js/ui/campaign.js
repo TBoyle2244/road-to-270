@@ -4,6 +4,8 @@ import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
 import { staffOf, ROLE_LABELS, HIRE_COST } from '../engine/staff.js';
+import { diff } from '../engine/difficulty.js';
+import { VERSION } from '../version.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
 import { board } from './board.js';
 
@@ -64,14 +66,14 @@ function campaignTab(app) {
 
   return `<section class="card">
       <h2>${esc(me.name)} ${helpLink('polls')}</h2>${status}
-      ${me.money < 0 ? `<p style="color:var(--rep)"><b>You're in debt.</b> Below -$200K the campaign folds. Fundraise.</p>` : ''}
+      ${me.money < 0 ? `<p style="color:var(--rep)"><b>You're in debt.</b> Below -${money(-diff(g).debtLimit)} the campaign folds. Fundraise.</p>` : ''}
     </section>${upcoming}`;
 }
 
 function teamTab(app, left) {
   const g = app.game;
   const me = g.candidates[g.playerId];
-  return `${campaignTab(app)}${teamCard(app, left)}${g.phase === 'general' || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
+  return `${campaignTab(app)}${teamCard(app, left)}<p class="muted pad">Difficulty: ${diff(g).label} ${helpLink('difficulty')} · Version ${VERSION}</p>${g.phase === 'general' || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
 }
 
 function teamCard(app, left) {

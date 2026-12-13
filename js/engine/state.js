@@ -2,6 +2,7 @@ import { getElection } from '../data/index.js';
 import { rng } from './rng.js';
 import { defaultStances } from './issues.js';
 import { initialStaff, initialEndorsers } from './staff.js';
+import { DIFFICULTY } from './difficulty.js';
 
 export const SAVE_VERSION = 3;
 export const ACTIONS_PER_WEEK = 3;
@@ -20,7 +21,8 @@ function makeCandidate(c, startDate, e) {
   };
 }
 
-export function newGame({ year, party, playerId, custom, seed = Date.now() % 2147483647 }) {
+export function newGame({ year, party, playerId, custom, seed = Date.now() % 2147483647, difficulty = 'normal' }) {
+  if (!DIFFICULTY[difficulty]) difficulty = 'normal';
   const e = getElection(year);
   const candidates = {};
   for (const c of e.candidates) candidates[c.id] = makeCandidate(c, e.startDate, e);
@@ -39,11 +41,12 @@ export function newGame({ year, party, playerId, custom, seed = Date.now() % 214
   if (!candidates[pid]) throw new Error(`Unknown candidate ${pid}`);
   if (candidates[pid].party !== party) throw new Error('Candidate is not in that party');
   candidates[pid].active = true;
+  candidates[pid].money = Math.round(candidates[pid].money * DIFFICULTY[difficulty].startMoney);
   candidates[pid].entryDate = null;
 
   const r = rng(seed);
   return {
-    version: SAVE_VERSION, year, seed, rngState: r.getState(),
+    version: SAVE_VERSION, year, seed, difficulty, rngState: r.getState(),
     date: e.startDate, week: 0, phase: 'invisible',
     playerId: pid, playerParty: party,
     candidates,

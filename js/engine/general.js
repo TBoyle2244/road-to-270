@@ -2,6 +2,7 @@ import { getElection } from '../data/index.js';
 import { clone, placeInfo, regionOf, log } from './util.js';
 import { gauss } from './rng.js';
 import { issueFit } from './issues.js';
+import { diff } from './difficulty.js';
 
 const cap = (v, m) => Math.max(-m, Math.min(m, v));
 
@@ -44,6 +45,9 @@ export function generalMargin(state, code) {
   m -= (Math.abs(D.ideology) - Math.abs(R.ideology)) / 10; // moderates win swing voters
   m += (D.momentum - R.momentum) * 0.2;
   m -= thirdPartyNet(state, code);
+  const edge = diff(state).generalEdge;
+  if (state.nominees.D === state.playerId) m += edge;
+  if (state.nominees.R === state.playerId) m -= edge;
   m += (((st.region && D.boost?.[st.region]) || 0) - ((st.region && R.boost?.[st.region]) || 0)) * 0.5;
   m += (issueFit(state, D, st.region, 'general') - issueFit(state, R, st.region, 'general')) * 0.5;
   const pres = p => (state.general.presence[p][code] || 0) * 0.5 + (state.general.ads[p][code] || 0) * 0.4;

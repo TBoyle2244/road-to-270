@@ -1,5 +1,8 @@
 // How to Play guide and FAQ. Numbers here match the engine; update both together.
 import { esc } from './common.js';
+import { DIFFICULTY } from '../engine/difficulty.js';
+import { VERSION, CHANGELOG } from '../version.js';
+import { money } from '../engine/util.js';
 
 const S = (id, title, intro, items = []) => ({ id, title, intro, items });
 const I = (name, what, helps, hurts) => ({ name, what, helps, hurts });
@@ -31,7 +34,7 @@ export const GUIDE = [
   S('polls', 'Polls, momentum and money', 'The numbers that decide votes.', [
     I('What makes you strong in a state', 'Charisma, organization, momentum, endorsements, your rallies and ads there, your home state (big bonus) and home region (small bonus), how close your views are to your party\'s voters there, and how your issue positions play in that region. Presidents running for re-election get a sizable edge in their own primary.', '', ''),
     I('Momentum', 'Winning contests builds it; losing drains it. Early wins (Iowa, New Hampshire) count double. It fades about 10% a week.', 'Momentum lifts you everywhere at once.', 'Flip-flops, gaffes and losses take it away.'),
-    I('Money and debt', 'You can run up to $200K in debt.', 'Debt lets you push hard before a big state.', 'Below -$200K your campaign folds and the game ends.'),
+    I('Money and debt', 'On Normal you can run up to $200K in debt (more on Easy, less on Hard).', 'Debt lets you push hard before a big state.', 'Past the limit your campaign folds and the game ends.'),
   ]),
   S('issues', 'Issues and speeches', 'Six real issues from 1976. Each position plays differently with your party\'s voters, with general-election voters, and by region.', [
     I('Your positions', 'Real candidates start with their real 1976 stands. Custom candidates start with the stand closest to their views.', 'A good fit lifts you in the regions that care about that issue.', 'A bad fit drags you down there.'),
@@ -79,6 +82,10 @@ export const GUIDE = [
     I('Real moments', 'Some debates include a choice that really happened. Play Ford in the second debate and you may be offered his "no Soviet domination of Eastern Europe" line.', '', 'History says don\'t.'),
     I('What a win is worth', 'Primary debates: the winner gains momentum and the last-place finisher loses some. General debates: the winner gains up to 2 points nationwide. The VP debate is always simulated and is worth up to 1 point.', '', 'Prep is used up at every debate, win or lose. Prep in the 1–2 weeks before.'),
   ]),
+  S('difficulty', 'Difficulty', 'Pick Easy, Normal or Hard on the start screen. History and the calendar never change; only how hard your campaign has it.', Object.values(DIFFICULTY).map(d => I(d.label,
+    `${d.blurb} You start with ${Math.round(d.startMoney * 100)}% of normal money, raise ${Math.round(d.raise * 100)}% as much per fundraiser, and can go ${money(-d.debtLimit)} into debt. Rival rallies and ads are ${Math.round(d.aiPower * 100)}% as strong.`,
+    d.primaryEdge > 0 ? 'Voters lean your way a little in every state.' : d.primaryEdge < 0 ? '' : 'Nothing is tilted either way.',
+    d.primaryEdge < 0 ? 'Voters lean a little against you in every state.' : ''))),
   S('events', 'Events', 'Real things that happened in 1975–76 pop up on their real dates, and you choose how to respond.', [
     I('Choices', 'Each choice changes momentum, money, organization, or the national race.', 'A good answer can turn a bad story around.', 'Some answers trade a short-term hit for something later, or the other way around.'),
     I('What-if follow-ups', 'Some choices lead to later events marked "What-if, not history".', 'Rewards smart early calls.', 'Punishes some bad ones later.'),
@@ -98,6 +105,7 @@ export const FAQ = [
   ['Can I play as myself?', 'Yes. Pick "Create your own" on the start screen: choose a name, home state, where you stand, and spread 240 skill points.'],
   ['Does the game save?', 'Yes, automatically after every week, in your phone\'s browser. Open it again and tap "Continue saved campaign." Clearing Safari\'s website data erases the save.'],
   ['How do I put it on my home screen?', 'In Safari, tap Share, then Add to Home Screen.'],
+  ['How do I know I have the newest version?', `The version number is at the bottom of the start screen and on the Team tab. Tap "Check for updates" on the start screen; if a newer version is out, tap "Update now". This guide is for version ${VERSION}.`],
   ['Which years can I play?', '1976 for now. Other years from 1972 to 2024 are planned.'],
 ];
 
@@ -119,6 +127,7 @@ export function guideScreen(hasGame, focus = null) {
     <button data-act="guide-close">${hasGame ? 'Back to the campaign' : 'Back'}</button></header>
   ${sections}
   <section class="card"><h2>FAQ</h2>${faq}</section>
+  <section class="card" id="g-whatsnew"><h2>What's new</h2>${CHANGELOG.map(c => `<div class="gitem"><h3>Version ${esc(c.version)}</h3><p>${esc(c.notes)}</p></div>`).join('')}</section>
   <div class="pad" style="height:70px"></div>
   <button class="primary guide-float" data-act="guide-close">${hasGame ? 'Back to the campaign' : 'Back'}</button>`;
 }

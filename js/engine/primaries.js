@@ -3,6 +3,7 @@ import { clone, activeIn, log, placeInfo } from './util.js';
 import { primaryShares } from './polls.js';
 import { gauss } from './rng.js';
 import { releaseStaff } from './staff.js';
+import { diff } from './difficulty.js';
 
 export const THRESHOLD = 15;
 export const DEBT_LIMIT = -200; // campaigns can run some debt before they fold
@@ -72,7 +73,7 @@ export function checkDropoutsInPlace(state) {
   const me = state.candidates[state.playerId];
   if (state.phase === 'results') return;
   if (!me.active && me.exitReason === 'withdrew') return endRun(state, 'withdrew', `${me.name} withdraws from the race.`);
-  if (me.money < DEBT_LIMIT && !state.nominees[me.party]) {
+  if (me.money < diff(state).debtLimit && !state.nominees[me.party]) {
     me.active = false; me.exitReason = 'out of money';
     return endRun(state, 'withdrew', `${me.name} runs out of money and drops out.`);
   }

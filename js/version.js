@@ -1,0 +1,12 @@
+// Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
+export const VERSION = '1.6.0';
+
+export const CHANGELOG = [
+  { version: '1.6.0', date: '2026-12-13', notes: 'Easy, Normal and Hard difficulty. Version number and update check on the start screen.' },
+  { version: '1.5.0', date: '2026-12-13', notes: '? buttons on every screen open How to Play at the right section.' },
+  { version: '1.4.0', date: '2026-12-13', notes: 'Play debates yourself by answering the moderator, or simulate them.' },
+  { version: '1.3.0', date: '2026-12-13', notes: 'In-game How to Play guide and FAQ. Home-screen icon.' },
+  { version: '1.2.0', date: '2026-12-12', notes: 'New look: real state map, candidate chips, week-over card.' },
+  { version: '1.1.0', date: '2026-12-12', notes: 'Issues and speeches, travel, staff, endorsers, convention floor fights, McCarthy, more history.' },
+  { version: '1.0.0', date: '2026-12-12', notes: 'First release: the 1976 campaign from Iowa to election night.' },
+];

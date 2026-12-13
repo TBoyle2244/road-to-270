@@ -3,6 +3,7 @@ import { ACTIONS_PER_WEEK } from './state.js';
 import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
 import { recruit, seekEndorsement, hasRole, HIRE_COST } from './staff.js';
+import { diff } from './difficulty.js';
 
 export const ACTIONS = ['fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
 export const NEEDS_TARGET = new Set(['campaignState', 'runAds', 'giveSpeech', 'changeStance', 'recruit']);
@@ -26,13 +27,15 @@ export function doAction(state, c, action, target, rand) {
   const general = state.nominees[c.party] === c.id; // nominees campaign for November, even before the other convention
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
+  const you = c.id === state.playerId;
+  const power = you ? 1 : diff(state).aiPower;
   c.money -= COST[action];
   c.spent = (c.spent || 0) + COST[action];
   switch (action) {
-    case 'fundraise': c.money += (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0)) * (hasRole(state, c.id, 'fundraiser') ? 1.25 : 1); break;
+    case 'fundraise': c.money += (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0)) * (hasRole(state, c.id, 'fundraiser') ? 1.25 : 1) * (you ? diff(state).raise : 1); break;
     case 'hireStaff': c.org = Math.min(99, c.org + 3); break;
-    case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (hasRole(state, c.id, 'organizer') ? 1.25 : 1); break;
-    case 'runAds': ads[target] = (ads[target] || 0) + 8 * (hasRole(state, c.id, 'admaker') ? 1.3 : 1); break;
+    case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (hasRole(state, c.id, 'organizer') ? 1.25 : 1) * power; break;
+    case 'runAds': ads[target] = (ads[target] || 0) + 8 * (hasRole(state, c.id, 'admaker') ? 1.3 : 1) * power; break;
     case 'seekEndorsement': seekEndorsement(state, c, target, rand); break;
     case 'debatePrep': c.prep = Math.min(45, c.prep + 15); break;
     case 'giveSpeech': c.emphasis[target] = SPEECH_WEEKS; break;
