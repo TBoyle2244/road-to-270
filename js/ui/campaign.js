@@ -3,7 +3,7 @@ import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost, budgetLeft, pro
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
-import { staffOf, ROLE_LABELS, HIRE_COST, endorserList } from '../engine/staff.js';
+import { staffOf, ROLE_LABELS, HIRE_COST, endorserList, upgrades, stars } from '../engine/staff.js';
 import { diff } from '../engine/difficulty.js';
 import { LIMITS } from '../engine/limits.js';
 import { VERSION } from '../version.js';
@@ -118,7 +118,16 @@ function teamCard(app, left) {
   const team = staffOf(g, me.id);
   const mine = endorserList(g).filter(x => g.endorsers[x.id] === me.id);
   return `<section class="card"><h3>Your team ${helpLink('staff')}</h3>
-    ${team.map(p => `<div class="next"><span>${esc(p.name.replace(' (game)', ''))}</span><span class="muted">${ROLE_LABELS[p.role]}</span></div>`).join('') || '<p class="muted">No senior staff yet.</p>'}
+    ${team.map(p => `<div class="next"><span>${esc(p.name.replace(' (game)', ''))} <span class="stars" aria-label="${p.skill} of 5 stars">${stars(p.skill)}</span></span><span class="muted">${ROLE_LABELS[p.role]}</span></div>`).join('') || '<p class="muted">No senior staff yet.</p>'}
+    ${(() => {
+      const queued = new Set(app.queue.filter(q => q.action === 'recruit').map(q => q.target));
+      const ups = upgrades(g, me.id).filter(u => !queued.has(u.person.id));
+      if (!ups.length) return '';
+      const can = left > 0 && budgetLeft(g, me, app.queue) >= HIRE_COST;
+      return `<div class="upgrades"><h3>Better people available</h3>${ups.map(u => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${u.person.id}" ${can ? '' : 'disabled'}>
+        Hire ${esc(u.person.name.replace(' (game)', ''))} <span class="stars">${stars(u.person.skill)}</span>
+        <small>${ROLE_LABELS[u.role]}: replaces ${esc(u.current.name.replace(' (game)', ''))} (${stars(u.current.skill)}). ${money(HIRE_COST)}, 1 action.</small></button>`).join('')}</div>`;
+    })()}
     <p style="margin-top:.6rem"><b>Endorsements</b> ${helpLink('endorsements')}<b>:</b> ${mine.map(x => esc(x.name)).join(', ') || 'none yet'}</p>
     <div class="actions">
       <button data-act="sheet" data-kind="hire" ${left > 0 && budgetLeft(g, me, app.queue) >= HIRE_COST ? '' : 'disabled'}>Hire someone<small>${money(HIRE_COST)} plus wages</small></button>

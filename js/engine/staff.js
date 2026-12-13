@@ -18,9 +18,9 @@ export const ROLE_HELP = {
   fundraiser: 'Fundraising 25% better',
 };
 
-// Full description of each job, for the hire screen and the guide. Same job = same effect, whoever holds it.
+// Full description of each job, for the hire screen and the guide. Numbers are for a 3-star hire; effects scale with stars.
 export const ROLE_DETAIL = {
-  manager: { what: 'Runs the whole operation. Organization +10 the moment they are hired.',
+  manager: { what: 'Runs the whole operation. Organization +10 the moment they are hired (more for a better manager).',
     helps: 'A bigger organization lifts your support a little in every state, forever.',
     hurts: 'More organization also costs more to run each week (on top of the wage).' },
   press: { what: 'Handles the reporters. When your momentum is negative, it recovers faster each week.',
@@ -55,18 +55,47 @@ export function hasRole(state, cid, role) {
   return (e.staff || []).some(p => p.role === role && state.staff?.[p.id] === cid);
 }
 
+// The person holding a job for a candidate (or undefined).
+export const holder = (state, cid, role) => (getElection(state.year).staff || []).find(p => p.role === role && state.staff?.[p.id] === cid);
+
+// How strong a job's effect is: 0 if empty, skill/3 otherwise (3 stars = the base effect).
+export const roleFactor = (state, cid, role) => { const h = holder(state, cid, role); return h ? (h.skill || 3) / 3 : 0; };
+
+export const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+// Free people who are better than whoever holds that job now (or fill an empty job).
+export function upgrades(state, cid) {
+  const out = [];
+  for (const role of Object.keys(ROLE_LABELS)) {
+    const current = holder(state, cid, role);
+    if (!current) continue;
+    const best = (getElection(state.year).staff || []).filter(p => p.role === role && state.staff[p.id] === null && (p.skill || 3) > (current.skill || 3))
+      .sort((a, b) => b.skill - a.skill)[0];
+    if (best) out.push({ role, current, person: best });
+  }
+  return out;
+}
+
 export const staffOf = (state, cid) => (getElection(state.year).staff || []).filter(p => state.staff?.[p.id] === cid);
 
 // Mutates state. Returns true if hired.
 export function recruit(state, c, staffId) {
   const p = (getElection(state.year).staff || []).find(x => x.id === staffId);
   const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
-  if (!p || state.staff[staffId] !== null || hasRole(state, c.id, p.role) || c.money - HIRE_COST < floor) return false;
+  if (!p || state.staff[staffId] !== null || c.money - HIRE_COST < floor) return false;
+  const current = holder(state, c.id, p.role);
+  if (current && (current.skill || 3) >= (p.skill || 3)) return false; // only replace with someone better
+  if (current) state.staff[current.id] = null;
   state.staff[staffId] = c.id;
   c.money -= HIRE_COST;
   c.spent = (c.spent || 0) + HIRE_COST;
-  if (p.role === 'manager') c.org = Math.min(100, c.org + 10);
-  log(state, `${c.name} hires ${p.name.replace(' (game)', '')} as ${ROLE_LABELS[p.role].toLowerCase()}.`);
+  if (p.role === 'manager') {
+    const gain = Math.round(10 * (p.skill || 3) / 3) - (current ? Math.round(10 * (current.skill || 3) / 3) : 0);
+    c.org = Math.min(100, c.org + Math.max(0, gain));
+  }
+  const name = p.name.replace(' (game)', '');
+  log(state, current ? `${c.name} replaces ${current.name.replace(' (game)', '')} with ${name} as ${ROLE_LABELS[p.role].toLowerCase()}.`
+    : `${c.name} hires ${name} as ${ROLE_LABELS[p.role].toLowerCase()}.`);
   return true;
 }
 

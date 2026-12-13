@@ -3,7 +3,7 @@ import { getEvent } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
-import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList } from '../engine/staff.js';
+import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList, stars } from '../engine/staff.js';
 import { budgetLeft } from '../engine/actions.js';
 import { debateOptions, DEBATE_ROUNDS, advice } from '../engine/debatePlay.js';
 import { viewState } from './board.js';
@@ -79,16 +79,17 @@ export function hireSheet(game, queue = []) {
     const have = mine.find(p => p.role === role);
     const coming = queued.find(p => p.role === role);
     const free = staff.filter(p => p.role === role && game.staff[p.id] === null);
-    const body = have ? `<p class="who">On your team: <b>${esc(have.name.replace(' (game)', ''))}</b></p>`
+    const better = have ? free.filter(p => p.skill > have.skill) : [];
+    const body = have ? `<p class="who">On your team: <b>${esc(have.name.replace(' (game)', ''))}</b> <span class="stars">${stars(have.skill)}</span></p>${better.map(p => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${p.id}" ${budgetLeft(game, me, queue) < HIRE_COST ? 'disabled' : ''}>Upgrade to ${esc(p.name)} <span class="stars">${stars(p.skill)}</span><small>Replaces ${esc(have.name.replace(' (game)', ''))}</small></button>`).join('')}`
       : coming ? `<p class="who">Joining this week: <b>${esc(coming.name.replace(' (game)', ''))}</b></p>`
-      : free.length ? free.map(p => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${p.id}" ${budgetLeft(game, me, queue) < HIRE_COST ? 'disabled' : ''}>Hire ${esc(p.name)}</button>`).join('')
+      : free.length ? free.map(p => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${p.id}" ${budgetLeft(game, me, queue) < HIRE_COST ? 'disabled' : ''}>Hire ${esc(p.name)} <span class="stars">${stars(p.skill)}</span></button>`).join('')
       : '<p class="who muted">Nobody available right now. Staff become free when a campaign folds.</p>';
     return `<div class="job ${have || coming ? 'done' : ''}"><h3>${ROLE_LABELS[role]}</h3><p>${esc(d.what)}</p>
       <p class="helps"><b>Helps:</b> ${esc(d.helps)}</p><p class="hurts"><b>Hurts:</b> ${esc(d.hurts)}</p>${body}</div>`;
   }).join('');
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-title">
     <h2 id="h-title">Hire staff ${helpLink('staff')}</h2>
-    <p>${filled} of 6 jobs filled. Each hire costs <b>${money(HIRE_COST)}</b> up front plus <b>${money(WAGE)} a week</b> in wages, uses 1 action, and starts work when you end the week. One person per job; anyone in the same job does the same thing.</p>
+    <p>${filled} of 6 jobs filled. Each hire costs <b>${money(HIRE_COST)}</b> up front plus <b>${money(WAGE)} a week</b> in wages, uses 1 action, and starts work when you end the week. One person per job. Stars (1 to 5) show skill: a ★★★★★ hire is much stronger than a ★★ one, and you can replace someone with a better person.</p>
     ${jobs}
     <button class="opt" data-act="close">Done</button></div>`;
 }

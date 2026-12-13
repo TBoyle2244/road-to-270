@@ -251,3 +251,8 @@ details.faq p { margin: .4rem 0 0; }
 .meter-row small { color: var(--muted); font-size: .78rem; line-height: 1.3; display: block; }
 .mr-fill.neg { background: var(--rep); }
 .other-race { font-size: .82rem; margin: .1rem .2rem .3rem; }
+.stars { color: #c99700; letter-spacing: 1px; font-size: .85em; white-space: nowrap; }
+.upgrades { margin-top: .8rem; background: #fff8dc; border-radius: 10px; padding: .4rem .7rem .7rem; }
+.upgrades .opt { display: block; width: 100%; text-align: left; margin-top: .5rem; font-weight: 700; }
+.upgrades .opt small { display: block; font-weight: 400; color: var(--muted); }
+.upgrades h3 { margin: .4rem 0 0; }

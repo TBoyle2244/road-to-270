@@ -3,7 +3,7 @@ import { clone, addDays, log } from './util.js';
 import { rng } from './rng.js';
 import { runPlan } from './actions.js';
 import { LIMITS } from './limits.js';
-import { staffOf, hasRole, WAGE } from './staff.js';
+import { staffOf, roleFactor, WAGE } from './staff.js';
 import { aiTurnInPlace } from './ai.js';
 import { updatePolls } from './polls.js';
 
@@ -73,7 +73,7 @@ function upkeep(state) {
     c.momentum = Math.max(-LIMITS.momentum, Math.min(LIMITS.momentum, c.momentum * 0.9));
     for (const k in c.emphasis) { c.emphasis[k] -= 1; if (c.emphasis[k] <= 0) delete c.emphasis[k]; }
     c.money -= c.org * 0.8 + staffOf(state, c.id).length * WAGE;
-    if (c.momentum < 0 && hasRole(state, c.id, 'press')) c.momentum *= 0.8;
+    if (c.momentum < 0) c.momentum *= 1 - 0.2 * roleFactor(state, c.id, 'press');
   }
   for (const p of ['D', 'R']) {
     for (const k in state.general.presence[p]) state.general.presence[p][k] *= 0.85;

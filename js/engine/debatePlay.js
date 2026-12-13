@@ -4,7 +4,7 @@ import { clone, log } from './util.js';
 import { gauss } from './rng.js';
 import { runDebateInPlace, debateField } from './debates.js';
 import { optionFor } from './issues.js';
-import { hasRole } from './staff.js';
+import { roleFactor } from './staff.js';
 
 export const DEBATE_ROUNDS = 4;
 
@@ -13,7 +13,7 @@ export const ADVICE_STAFF = { pollster: 15, press: 10, manager: 5 };
 export function advice(state) {
   const me = state.candidates[state.playerId];
   let insight = me.prep;
-  for (const [role, pts] of Object.entries(ADVICE_STAFF)) if (hasRole(state, me.id, role)) insight += pts;
+  for (const [role, pts] of Object.entries(ADVICE_STAFF)) insight += pts * roleFactor(state, me.id, role);
   const chance = Math.max(0.1, Math.min(0.95, 0.1 + insight / 60));
   const quality = chance >= 0.75 ? 'strong' : chance >= 0.45 ? 'mixed' : 'shaky';
   return { insight, chance, quality };
@@ -35,7 +35,7 @@ function appeal(state, d, c, opt, issueId) {
   if (!opt) return 0;
   let v = d.phase === 'primary' ? opt.appeal[c.party] : opt.appeal.general;
   if (c.emphasis?.[issueId]) v *= 1.5;
-  if (hasRole(state, c.id, 'pollster')) v *= 1.25;
+  v *= 1 + 0.25 * roleFactor(state, c.id, 'pollster');
   return v;
 }
 

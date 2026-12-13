@@ -2,7 +2,7 @@ import { clone, log, regionOf } from './util.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
-import { recruit, seekEndorsement, hasRole, HIRE_COST, staffOf, WAGE } from './staff.js';
+import { recruit, seekEndorsement, hasRole, roleFactor, HIRE_COST, staffOf, WAGE } from './staff.js';
 import { diff } from './difficulty.js';
 import { LIMITS } from './limits.js';
 
@@ -25,7 +25,7 @@ export function canAfford(state, c, amount) {
 export function fundraiseGain(state, c) {
   const general = state.nominees[c.party] === c.id;
   return (60 + c.ratings.money * 3 + c.endorsements * 5 + (general ? 150 : 0))
-    * (hasRole(state, c.id, 'fundraiser') ? 1.25 : 1) * (c.id === state.playerId ? diff(state).raise : 1);
+    * (1 + 0.25 * roleFactor(state, c.id, 'fundraiser')) * (c.id === state.playerId ? diff(state).raise : 1);
 }
 
 // Money left to spend this week after what's already planned (can go into debt for the player).
@@ -58,8 +58,8 @@ export function doAction(state, c, action, target, rand) {
   switch (action) {
     case 'fundraise': c.money += fundraiseGain(state, c); break;
     case 'hireStaff': c.org = Math.min(LIMITS.org, c.org + 3); break;
-    case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (hasRole(state, c.id, 'organizer') ? 1.25 : 1) * power; break;
-    case 'runAds': ads[target] = (ads[target] || 0) + 8 * (hasRole(state, c.id, 'admaker') ? 1.3 : 1) * power; break;
+    case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (1 + 0.25 * roleFactor(state, c.id, 'organizer')) * power; break;
+    case 'runAds': ads[target] = (ads[target] || 0) + 8 * (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power; break;
     case 'seekEndorsement': seekEndorsement(state, c, target, rand); break;
     case 'debatePrep': c.prep = Math.min(LIMITS.prep, c.prep + 15); break;
     case 'giveSpeech': c.emphasis[target] = SPEECH_WEEKS; break;

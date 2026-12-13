@@ -4,7 +4,7 @@ import { STATES } from './us-paths.js';
 import { generalMargin } from '../engine/general.js';
 import { money } from '../engine/util.js';
 import { COST, budgetLeft } from '../engine/actions.js';
-import { HIRE_COST, staffOf } from '../engine/staff.js';
+import { HIRE_COST, staffOf, upgrades } from '../engine/staff.js';
 import { LIMITS } from '../engine/limits.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
@@ -153,8 +153,9 @@ export function board(app, left) {
   const roundBtns = ROUND.map(b => {
     const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
     const jobsFilled = b.jobs ? staffOf(g, me.id).length + app.queue.filter(q => q.action === 'recruit').length : 0;
-    const sub = b.jobs ? `${jobsFilled} of 6 jobs` : b.sub;
-    const dis = (b.act !== 'tab' && left <= 0) || budget < cost || (b.jobs && jobsFilled >= 6);
+    const ups = b.jobs ? upgrades(g, me.id).length : 0;
+    const sub = b.jobs ? (jobsFilled >= 6 && ups ? 'Upgrade available' : `${jobsFilled} of 6 jobs`) : b.sub;
+    const dis = (b.act !== 'tab' && left <= 0) || budget < cost || (b.jobs && jobsFilled >= 6 && !ups);
     const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub', 'jobs'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
     return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${sub ? `<small>${sub}</small>` : ''}${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
   }).join('');

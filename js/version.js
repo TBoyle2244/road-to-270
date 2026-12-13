@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.7.5';
+export const VERSION = '1.8.0';
 
 export const CHANGELOG = [
+  { version: '1.8.0', date: '2026-12-13', notes: 'Staff now have 1 to 5 star skill ratings that scale their effect. Replace staff with better people; the Team tab lists better people whenever they are free.' },
   { version: '1.7.5', date: '2026-12-13', notes: 'Clearer weeks between conventions: once you are the nominee, the screen switches to the November race against your likely opponent and shows the other party\'s race until they pick.' },
   { version: '1.7.4', date: '2026-12-13', notes: 'Every number now shows "X of Y" with a bar on the Team tab: delegates, actions, organization (out of 100), momentum (-20 to +20), debate prep (out of 45), staff jobs, endorsements and your skills.' },
   { version: '1.7.3', date: '2026-12-13', notes: 'Hiring is clearer: the hire screen lists all six jobs with what each does, helps and costs, shows who is on your team or joining this week, and confirms each hire. The Hire staff button shows how many jobs you have filled.' },

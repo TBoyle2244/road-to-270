@@ -4,7 +4,7 @@ import { doAction, slotCost } from './actions.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { generalMargin } from './general.js';
 import { bestSpeech } from './issues.js';
-import { hasRole, bestEndorser } from './staff.js';
+import { hasRole, bestEndorser, upgrades } from './staff.js';
 import { regionOf } from './util.js';
 
 // Upcoming contests for a party that haven't been held, with how much each is worth chasing.
@@ -40,6 +40,8 @@ function primaryMove(state, c, rand) {
   if (c.money > 600 && rand() < 0.15) {
     const free = (getElection(state.year).staff || []).find(p => state.staff[p.id] === null && !hasRole(state, c.id, p.role));
     if (free) return ['recruit', free.id];
+    const up = upgrades(state, c.id)[0];
+    if (up) return ['recruit', up.person.id];
   }
   if (rand() < 0.12) return ['seekEndorsement', bestEndorser(state, c)?.id];
   if (rand() < 0.15 && !Object.keys(c.emphasis).length) {
