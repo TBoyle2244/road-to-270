@@ -8,7 +8,7 @@ import { staffOf, roleFactor, WAGE } from './staff.js';
 import { aiTurnInPlace } from './ai.js';
 import { updatePolls } from './polls.js';
 
-import { runContestInPlace, checkDropoutsInPlace } from './primaries.js';
+import { runContestInPlace, checkDropoutsInPlace, superdelegatesInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
 import { playerInDebate } from './debatePlay.js';
 import { runConventionInPlace } from './convention.js';
@@ -57,6 +57,7 @@ function calendarStep(state, prev, rand) {
       runContestInPlace(state, i, rand);
     }
   });
+  superdelegatesInPlace(state);
   if (state.phase === 'invisible' && state.contestsDone.length) state.phase = 'primaries';
   (e.debates || []).forEach((d, i) => {
     if (d.date > prev && d.date <= state.date && !state.debatesDone.includes(i)) {

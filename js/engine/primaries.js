@@ -75,6 +75,31 @@ export function runContestInPlace(state, idx, rand) {
   log(state, `${place} ${contest.party === 'D' ? 'Democratic' : 'Republican'} ${contest.type}: ${state.candidates[order[0]].name} wins with ${noisy[order[0]].toFixed(0)}%.`);
 }
 
+// Superdelegates (party leaders and elected officials who go to the convention unpledged). An election
+// can list them in its data (`superdelegates: { D: { count, date } }`). On that date they declare,
+// leaning hard toward whoever leads in delegates: each candidate's share follows delegates^SUPER_PULL.
+export const SUPER_PULL = 3;
+export function superdelegatesInPlace(state) {
+  const e = getElection(state.year);
+  for (const [party, sd] of Object.entries(e.superdelegates || {})) {
+    state.superDone = state.superDone || {};
+    if (state.superDone[party] || state.date < sd.date || state.nominees[party]) continue;
+    state.superDone[party] = true;
+    const cands = activeIn(state, party).filter(c => c.delegates > 0);
+    if (!cands.length) continue;
+    const w = cands.map(c => c.delegates ** SUPER_PULL);
+    const total = w.reduce((a, b) => a + b, 0);
+    let given = 0;
+    const order = cands.map((c, i) => [c, w[i]]).sort((a, b) => b[1] - a[1]);
+    const got = order.map(([c, wt], i) => {
+      const n = i === order.length - 1 ? sd.count - given : Math.round((sd.count * wt) / total);
+      c.delegates += n; given += n;
+      return `${c.name} ${n}`;
+    });
+    log(state, `The ${sd.count} ${e.parties[party]} superdelegates declare: ${got.join(', ')}.`);
+  }
+}
+
 export function runContest(input, idx, rand) {
   const state = clone(input);
   runContestInPlace(state, idx, rand);

@@ -8,7 +8,7 @@ import { ATTACK } from './actions.js';
 const ELECTORATE = { D: { South: -10, other: -40 }, R: { South: 50, other: 35 } };
 
 // A sitting president's edge in his own party's primaries. Each election can set its own
-// (\`incumbentEdge\` in the data file); 17 points otherwise.
+// (`incumbentEdge` in the data file); 17 points otherwise.
 export const INCUMBENT_EDGE = 17;
 export const incumbentEdge = state => getElection(state.year).incumbentEdge ?? INCUMBENT_EDGE;
 
