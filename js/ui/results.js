@@ -71,6 +71,6 @@ function historyCard(game) {
   };
   const flips = d.flipped.length
     ? `<p>${d.flipped.length} state${d.flipped.length === 1 ? '' : 's'} went the other way: ${d.flipped.map(f => `${esc(f.name)} (${f.game === 'D' ? 'Dem' : 'Rep'})`).join(', ')}.</p>`
-    : (game.results ? '<p>Every state went the way it really did in 1976.</p>' : '');
+    : (game.results ? `<p>Every state went the way it really did in ${game.year}.</p>` : '');
   return `<section class="card"><h3>How history changed</h3>${line('D')}${line('R')}${flips}</section>`;
 }

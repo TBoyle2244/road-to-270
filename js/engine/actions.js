@@ -4,7 +4,7 @@ import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
 import { recruit, seekEndorsement, hasRole, roleFactor, HIRE_COST, staffOf, WAGE } from './staff.js';
 import { diff } from './difficulty.js';
-import { finance, inGeneral, canAfford, recordSpend } from './finance.js';
+import { finance, inGeneral, canAfford, recordSpend, optedOut, primaryLimitFor } from './finance.js';
 import { LIMITS } from './limits.js';
 
 export const ACTIONS = ['fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
@@ -22,7 +22,7 @@ export { canAfford } from './finance.js';
 export function fundraiseGain(state, c) {
   const f = finance(state);
   if (inGeneral(state, c) && !f.privateGeneral) return 0; // public funding: no private fundraising
-  const match = !inGeneral(state, c) && f.matchingOn ? 1 + f.matchingRate : 1;
+  const match = !inGeneral(state, c) && f.matchingOn && !optedOut(state, c) ? 1 + f.matchingRate : 1;
   return (60 + c.ratings.money * 3 + c.endorsements * 5) * match
     * (1 + 0.25 * roleFactor(state, c.id, 'fundraiser')) * (c.id === state.playerId ? diff(state).raise : 1);
 }
@@ -45,7 +45,7 @@ export function budgetLeft(state, c, plan) {
   const general = inGeneral(state, c);
   const floor = general ? (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0) : (c.id === state.playerId ? diff(state).debtLimit : 0);
   const byMoney = c.money - planCost(plan, state, c) - floor;
-  const byLimit = general ? Infinity : f.primaryLimit - (c.primarySpent || 0) - planCost(plan, state, c);
+  const byLimit = general ? Infinity : primaryLimitFor(state, c) - (c.primarySpent || 0) - planCost(plan, state, c);
   return Math.min(byMoney, byLimit);
 }
 

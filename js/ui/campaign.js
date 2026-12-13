@@ -1,7 +1,7 @@
 import { getElection } from '../data/index.js';
 import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost, budgetLeft, projectedMoney, weeklyCost } from '../engine/actions.js';
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
-import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/general.js';
+import { nationalMargin, generalMargin, thirdPartyShare, activeThirdParty } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
 import { staffOf, ROLE_LABELS, HIRE_COST, endorserList, upgrades, stars } from '../engine/staff.js';
 import { diff } from '../engine/difficulty.js';
@@ -197,7 +197,7 @@ function pollsTab(g) {
     const close = e.states.map(st => ({ st, m: generalMargin(g, st.code) }))
       .sort((a, b) => Math.abs(a.m) - Math.abs(b.m)).slice(0, 10);
     const e2 = getElection(g.year);
-    const third = (e2.thirdParty || []).map(t => {
+    const third = activeThirdParty(g).map(t => {
       let w = 0, sum = 0;
       for (const st of e2.states) { sum += thirdPartyShare(g, st.code, t.id) * st.ev; w += st.ev; }
       return `<p class="muted">${esc(t.name)} (independent): about ${(sum / w).toFixed(1)}%</p>`;
@@ -234,7 +234,7 @@ function issuesTab(app) {
       return `<section class="card issue">
         <h3>${esc(issue.name)}</h3>
         <p>You: <b>${esc(mine.label)}</b>${emph ? ` <span class="tag">In your speeches: ${emph} of 3 weeks left</span>` : ''}</p>
-        ${realPick && realPick.id !== mine.id ? `<p class="muted">In 1976, ${esc(real.name)}: ${esc(realPick.label.toLowerCase())}.</p>` : ''}
+        ${realPick && realPick.id !== mine.id ? `<p class="muted">In ${g.year}, ${esc(real.name)}: ${esc(realPick.label.toLowerCase())}.</p>` : ''}
         <div class="actions">
           <button data-act="qissue" data-action="giveSpeech" data-target="${issue.id}" ${left > 0 && budgetLeft(g, me, app.queue) >= COST.giveSpeech ? '' : 'disabled'}>Give a speech<small>${money(COST.giveSpeech)}</small></button>
           ${issue.options.filter(o => o.id !== mine.id).map(o => `<button data-act="qissue" data-action="changeStance" data-target="${issue.id}:${o.id}" ${left > 0 && !app.queue.some(q => q.action === 'changeStance' && q.target.startsWith(issue.id + ':')) ? '' : 'disabled'}>Switch: ${esc(o.label)}<small>${started ? '−3 momentum' : 'Free before Iowa'}</small></button>`).join('')}

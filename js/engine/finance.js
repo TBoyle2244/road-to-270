@@ -19,6 +19,11 @@ export function finance(state) {
   };
 }
 
+// Candidates who turned down federal matching money (e.g. John Connally in 1980) get no match
+// and are not bound by the primary spending limit.
+export const optedOut = (state, c) => !!c?.noMatching;
+export const primaryLimitFor = (state, c) => (optedOut(state, c) ? Infinity : finance(state).primaryLimit);
+
 // Is this candidate running a general-election campaign right now?
 export const inGeneral = (state, c) => state.phase === 'general' && state.nominees[c.party] === c.id;
 
@@ -28,7 +33,7 @@ export function canAfford(state, c, amount) {
   if (amount <= 0) return true;
   const f = finance(state);
   if (inGeneral(state, c)) return c.money - amount >= (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0);
-  if ((c.primarySpent || 0) + amount > f.primaryLimit) return false;
+  if ((c.primarySpent || 0) + amount > primaryLimitFor(state, c)) return false;
   const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
   return c.money - amount >= floor;
 }

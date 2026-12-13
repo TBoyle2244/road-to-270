@@ -6,12 +6,23 @@ import { diff } from './difficulty.js';
 
 const cap = (v, m) => Math.max(-m, Math.min(m, v));
 
+// Independents in the race right now. An entry with 'from' is a primary candidate who left to run
+// as an independent on 'startDate' (John Anderson, April 24, 1980); they are in only if they did not win a nomination.
+export function activeThirdParty(state) {
+  const e = getElection(state.year);
+  return (e.thirdParty || []).filter(t => {
+    if (t.startDate && state.date < t.startDate) return false;
+    if (t.from && Object.values(state.nominees || {}).includes(t.from)) return false;
+    return true;
+  });
+}
+
 // Independent candidates' share (percent) in a state.
 export function thirdPartyShare(state, code, which) {
   const e = getElection(state.year);
   if (state.noThirdParty) return 0;
   let total = 0;
-  for (const t of e.thirdParty || []) {
+  for (const t of activeThirdParty(state)) {
     if (which && t.id !== which) continue;
     let sh = t.share * (t.home === code ? 2.5 : 1);
     const D = state.candidates[state.nominees.D];
@@ -24,7 +35,7 @@ export function thirdPartyShare(state, code, which) {
 function thirdPartyNet(state, code) {
   const e = getElection(state.year);
   let net = 0;
-  for (const t of e.thirdParty || []) net += thirdPartyShare(state, code, t.id) * (t.draws.D - t.draws.R);
+  for (const t of activeThirdParty(state)) net += thirdPartyShare(state, code, t.id) * (t.draws.D - t.draws.R);
   return net;
 }
 
@@ -84,7 +95,7 @@ export function electionNight(state, rand) {
   }
   const winner = decideWinner(ev, e.houseControl);
   const thirdParty = {};
-  for (const t of e.thirdParty || []) {
+  for (const t of activeThirdParty(state)) {
     let w = 0, sum = 0;
     for (const st of e.states) { sum += thirdPartyShare(state, st.code, t.id) * st.ev; w += st.ev; }
     thirdParty[t.id] = sum / w;

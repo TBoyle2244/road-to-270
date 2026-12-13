@@ -67,6 +67,8 @@ export function validateElection(e) {
     if (!(e.rules.moneyScale > 0)) err.push('rules moneyScale');
     if (!Array.isArray(e.rules.summary) || !e.rules.summary.length) err.push('rules summary');
   }
+  const GUIDE_KEYS = ['delegateRules', 'matching', 'spendingReal', 'debatesIntro', 'eventsSpan', 'whoseEvents', 'historyExample', 'historyRepeat', 'whoFirst'];
+  for (const k of GUIDE_KEYS) if (!e.guide?.[k]) err.push(`guide ${k}`);
   for (const ev of e.events || []) {
     if (!ev.id || !DATE.test(ev.date || '')) err.push(`event ${ev.id} date`);
     if (!Array.isArray(ev.choices) || !ev.choices.length) err.push(`event ${ev.id} choices`);

@@ -7,17 +7,20 @@ import { DIFFICULTY } from '../engine/difficulty.js';
 import { VERSION, CHANGELOG } from '../version.js';
 import { money } from '../engine/util.js';
 import { LIMITS } from '../engine/limits.js';
-import { getElection } from '../data/index.js';
+import { getElection, YEARS } from '../data/index.js';
 
-const E = getElection(1976);
-const GRANT = Math.round(E.rules.general.publicGrant * E.rules.moneyScale);
-const LIMIT = Math.round(E.rules.primary.spendingLimit * E.rules.moneyScale);
 import { ROLE_DETAIL, ROLE_LABELS, HIRE_COST, WAGE } from '../engine/staff.js';
 
 const S = (id, title, intro, items = []) => ({ id, title, intro, items });
 const I = (name, what, helps, hurts) => ({ name, what, helps, hurts });
 
-export const GUIDE = [
+// The guide for one election year; year-specific text comes from that year's data (e.guide).
+export function guideFor(year = YEARS[0]) {
+  const E = getElection(year);
+  const G = E.guide;
+  const GRANT = Math.round(E.rules.general.publicGrant * E.rules.moneyScale);
+  const LIMIT = Math.round(E.rules.primary.spendingLimit * E.rules.moneyScale);
+  return [
   S('week', 'How a week works', 'Every turn is one week of the campaign. You get 3 actions a week, then tap End week.', [
     I('Planning', 'Tap round buttons or states to queue up to 3 actions. They show in the tray at the bottom. Tap a queued action to take it back.', 'You can change your mind freely until you end the week.', 'Unused actions are wasted.'),
     I('End week', 'Your actions happen, every rival takes theirs, the calendar moves 7 days, and anything dated that week happens: primaries, debates, events, conventions.', 'A "Week over" card shows how you and your rivals moved.', 'Some weeks stop for a decision (an event, a convention floor fight, a VP pick) before you can go on.'),
@@ -47,22 +50,22 @@ export const GUIDE = [
     I('Momentum', `Winning contests builds it; losing drains it. Early wins (Iowa, New Hampshire) count double. It fades about 10% a week and always stays between -${LIMITS.momentum} and +${LIMITS.momentum}.`, 'Momentum lifts you everywhere at once.', 'Flip-flops, gaffes and losses take it away.'),
     I('Money and debt', 'In the primaries you can keep spending after your money runs out: on Normal down to -$200K (-$400K on Easy, -$100K on Hard). In the general election there is no debt: the public grant is all you get. The bar above the End week button shows roughly where you will be after this week, counting your plans, fundraising and weekly costs.', 'Debt lets you push hard before a big state and pay it back later.', 'Weekly costs keep coming even in debt. End a week past the limit and you are in a money crisis: your senior staff quit, you lose 5 momentum and 10 organization, and you have 3 weeks to get back above the limit or your campaign folds. The game warns you before you end a week that would do this.'),
   ]),
-  S('issues', 'Issues and speeches', 'Six real issues from 1976. Each position plays differently with your party\'s voters, with general-election voters, and by region.', [
-    I('Your positions', 'Real candidates start with their real 1976 stands. Custom candidates start with the stand closest to their views.', 'A good fit lifts you in the regions that care about that issue.', 'A bad fit drags you down there.'),
+  S('issues', 'Issues and speeches', `${['No','One','Two','Three','Four','Five','Six','Seven','Eight'][E.issues.length]} real issues from ${E.year}. Each position plays differently with your party\'s voters, with general-election voters, and by region.`, [
+    I('Your positions', `Real candidates start with their real ${E.year} stands. Custom candidates start with the stand closest to their views.`, 'A good fit lifts you in the regions that care about that issue.', 'A bad fit drags you down there.'),
     I('Give a speech', 'Doubles the effect of one position for 3 weeks.', 'Huge in a region where your position is popular.', 'Doubles the damage if your position is unpopular there.'),
     I('Switch a position', 'Free and silent before Iowa votes.', 'Fix a bad fit early.', 'After the first contest it costs 3 momentum and the press calls it a flip-flop.'),
     I('Pollster', 'Having a pollster on staff makes all your positions land 25% harder.', '', 'Also makes bad positions hurt 25% more.'),
   ]),
-  S('staff', 'Staff', `Real 1976 operatives start on the campaigns they worked for. When a campaign folds, its people become free to hire. Some made-up hires (marked "game") are always available. Each hire costs $${HIRE_COST}K up front plus $${WAGE}K a week, uses 1 action, and starts work when you end the week. One person per job. Every staffer has a skill of 1 to 5 stars (game estimates; the real 1976 operatives rate highest). Effects below are for a 3-star hire and scale with stars, so a 5-star pollster is two-thirds stronger than a 3-star one. You can replace someone with a better person in the same job; the Team tab lists better people whenever they are free, for example after a rival campaign folds and its staff come loose.`,
+  S('staff', 'Staff', `Real ${E.year} operatives start on the campaigns they worked for. When a campaign folds, its people become free to hire. Some made-up hires (marked "game") are always available. Each hire costs $${HIRE_COST}K up front plus $${WAGE}K a week, uses 1 action, and starts work when you end the week. One person per job. Every staffer has a skill of 1 to 5 stars (game estimates; the real ${E.year} operatives rate highest). Effects below are for a 3-star hire and scale with stars, so a 5-star pollster is two-thirds stronger than a 3-star one. You can replace someone with a better person in the same job; the Team tab lists better people whenever they are free, for example after a rival campaign folds and its staff come loose.`,
     Object.entries(ROLE_DETAIL).map(([role, d]) => I(ROLE_LABELS[role], d.what, d.helps, d.hurts))),
-  S('endorsements', 'Endorsements', 'Real party figures. Each one shows who they really backed in 1976, but here anyone can win them.', [
+  S('endorsements', 'Endorsements', `Real party figures. Each one shows who they really backed in ${E.year}, but here anyone can win them.`, [
     I('Your odds', 'Better with high charisma, momentum and polls, and with views close to theirs.', 'A win adds momentum equal to their weight and a lasting boost in their home region, in the primaries and (half as much) in November.', 'Rivals ask too. Once someone endorses, they are off the board.'),
     I('When candidates drop out', 'Anyone who had endorsed them is free again and can be asked. The dropped-out candidate can be asked for an endorsement too: they are listed first, with their delegate count.', 'A former rival\'s endorsement brings half of their delegates to you right away.', 'Your rivals will be asking them too.'),
   ]),
-  S('primaries', 'Primaries and delegates', 'Every state votes on its real 1976 date. Win delegates; reach the number needed at the convention.', [
-    I('How delegates are split', 'Each contest uses its real 1976 rule; tap a state to see it. Proportional (most states): delegates split by vote share. Democrats needed at least 15% to win any; Republicans had no national minimum. Loophole primaries (Democrats in Illinois, Pennsylvania and Texas): the winner of each congressional district takes that district\'s delegates, so a narrow statewide win can bring a landslide in delegates. Winner-take-all (Republicans in California and Maryland): the statewide winner takes everything. Uncommitted (Republicans in Mississippi, Iowa and New York): delegates go to the convention unpledged.', 'Winner-take-all and loophole states reward finishing first; proportional states reward finishing a solid second.', 'Under 15% in a Democratic proportional contest earns nothing. States not confirmed to use a special rule use their party\'s default.'),
+  S('primaries', 'Primaries and delegates', `Every state votes on its real ${E.year} date. Win delegates; reach the number needed at the convention.`, [
+    I('How delegates are split', `Each contest uses its real ${E.year} rule; tap a state to see it. ${G.delegateRules}`, 'Winner-take-all and loophole states reward finishing first; proportional states reward finishing a solid second.', 'Under 15% in a Democratic proportional contest earns nothing. States not confirmed to use a special rule use their party\'s default.'),
     I('Dropouts', 'Rivals quit when they run out of money or fall too far behind. Their staff and endorsers become free, they can be asked for an endorsement, and their delegates wait for the convention.', 'A thinner field means more votes for you, and a chance at their delegates.', ''),
-    I('Late entrants', 'Jerry Brown and Frank Church joined the real race in March 1976, and they enter on those dates here. They get six weeks to build support before low polls can push them out.', '', 'New rivals can split your vote late.'),
+    ...(G.lateEntrants ? [I('Late entrants', G.lateEntrants, '', 'New rivals can split your vote late.')] : []),
   ]),
   S('conventions', 'Conventions', 'Democrats meet July 12, Republicans August 16.', [
     I('Clear winner', 'If someone has a majority of delegates, they are nominated on the first ballot.', '', 'If that is a rival with a big lead, your run ends.'),
@@ -73,16 +76,16 @@ export const GUIDE = [
     I('Rules fight', 'A gamble against the front-runner.', 'Win: you pull some of the leader\'s delegates.', 'Lose: some of yours defect to the leader.'),
     I('Later ballots', 'If no one wins the first roll call, the last-place candidate drops each ballot and their delegates go mostly to the candidate closest to their views.', '', ''),
     I('Waiting on the other convention', 'Democrats meet a month before Republicans. If you win your nomination first, the game switches to general-election mode right away: the map shows the November race against the other party\'s current delegate leader, your "likely opponent", and everything you do counts for November. The other race is shown under the Week ribbon until they pick.', 'A head start on the general election.', 'Your likely opponent can still lose their nomination, and the map will change when they do.'),
-    I('Running mate', 'Choose from your party\'s real 1976 shortlist.', 'Their home state shifts about 4 points your way, and they represent you in the VP debate.', 'A weak debater can lose the VP debate.'),
+    I('Running mate', `Choose from your party's real ${E.year} shortlist.`, 'Their home state shifts about 4 points your way, and they represent you in the VP debate.', 'A weak debater can lose the VP debate.'),
   ]),
   S('general', 'General election', `Both nominees get the same public grant (${money(GRANT)} in game money) and nothing else: no private fundraising, no carrying over primary money, and no spending past the grant. Win 270 electoral votes.`, [
     I('What moves a state', 'How the state usually votes, your home state (big) and region (small, bigger in the South), your running mate\'s home state, charisma, being more moderate than your opponent, momentum, your rallies and ads there (capped so you can\'t buy a state forever), issue positions, endorsement boosts, and national swings from debates and events.', '', ''),
-    I('Eugene McCarthy', 'Ran as an independent in 1976 and took about 1% nationally, more in his home state of Minnesota.', '', 'He mostly pulls votes from the Democrat, and more if the Democratic nominee is a centrist.'),
+    ...(E.thirdParty || []).map(t => I(t.name, t.guide || t.real, '', t.guideHurts || '')),
     I('Election night', 'States are called hour by hour as polls close (times approximate). States within 2 points stay "too close to call" until late.', '', 'A 269–269 tie goes to the House, where Democrats held the majority.'),
   ]),
-  S('debates', 'Debates', 'Debates happen on their dates: primary candidate forums (marked "game"), the three real 1976 presidential debates, and the VP debate. When you are on stage, the week pauses and you choose how to handle it.', [
+  S('debates', 'Debates', `Debates happen on their dates: ${G.debatesIntro} When you are on stage, the week pauses and you choose how to handle it.`, [
     I('Simulate it', 'The debate plays out on its own, decided by debate skill, prep and luck.', 'Quick.', 'You have no control over how it goes.'),
-    I('Play the debate', `${['Zero','One','Two','Three','Four','Five','Six'][DEBATE_ROUNDS]} questions on real 1976 issues, each a back-and-forth. You answer, a rival on stage fires back, and you choose how to respond. On every other question the rival answers first and may attack your position, so you can answer the attack head-on. In a crowded primary forum you spar with the top three rivals in turn. The audience meter shows how you are doing against them.`, 'Smart answers and comebacks can beat a better debater.', 'Bad answers or a flat comeback can lose a debate you should have won.'),
+    I('Play the debate', `${['Zero','One','Two','Three','Four','Five','Six'][DEBATE_ROUNDS]} questions on real ${E.year} issues, each a back-and-forth. You answer, a rival on stage fires back, and you choose how to respond. On every other question the rival answers first and may attack your position, so you can answer the attack head-on. In a crowded primary forum you spar with the top three rivals in turn. The audience meter shows how you are doing against them.`, 'Smart answers and comebacks can beat a better debater.', 'Bad answers or a flat comeback can lose a debate you should have won.'),
     I('Your comeback', 'After your rival fires back: Hit back hard (strong if their shot landed, can look angry), Stay calm and presidential (safe, better in the general), Laugh it off (a gamble that can erase the attack), or Let it go (no risk, but they get the last word).', 'A good comeback can win an exchange you were losing.', 'The risky ones can backfire.'),
     I('How the winner is decided', `Your score is your debate skill, your prep (each point of prep is worth ${PREP_WEIGHT}) and how your answers and comebacks went. The rivals you sparred with are scored the same way on their side of the exchanges; everyone else on stage on skill, prep and luck. The exchanges and rivals\' lines are game inventions, not real quotes.`, '', ''),
     I('Your team\'s advice', 'On every question one answer is marked "Your team says: go with this." Before the debate you see how good your team\'s read is: Strong, Hit or miss, or Shaky. It depends on your debate prep plus a pollster, press secretary and campaign manager on staff.', 'Well prepped with a strong team, the advice is almost always the best answer.', 'Unprepared with no team, the advice usually points to a bad answer. Don\'t trust it blindly.'),
@@ -90,35 +93,39 @@ export const GUIDE = [
     I('Go after your opponent', 'Attack the leading rival on stage over their position.', 'Strong when their position is unpopular. Charisma helps.', 'If you both hold the same position, it turns into a personal attack and is worth less.'),
     I('Pivot to your core message', 'Dodge and stay on message.', 'Safe and steady; better with high debate skill.', 'Never a big moment.'),
     I('Memorable one-liner', 'Swing for the fences.', 'If it lands (more likely with high charisma), it is the best answer in the game.', 'If it flops, it is one of the worst.'),
-    I('Real moments', 'Some debates include a choice that really happened. Play Ford in the second debate and you may be offered his "no Soviet domination of Eastern Europe" line.', '', 'History says don\'t.'),
+    ...(G.realMoment ? [I('Real moments', G.realMoment, '', G.realMomentHurts || '')] : []),
     I('What a win is worth', `Primary debates: the winner gains ${DEBATE_MOMENTUM.first} momentum, the runner-up ${DEBATE_MOMENTUM.second} (with 3 or more on stage) and last place ${DEBATE_MOMENTUM.last}. General debates: the winner gains up to ${GENERAL_DEBATE_MAX} points nationwide. The VP debate is always simulated and is worth up to ${VP_DEBATE_MAX} points. After every debate you see the finishing order and each campaign\'s change in momentum and polls; debates you are not in show up on the Week over card.`, '', 'Prep is used up at every debate, win or lose. Prep in the 1–2 weeks before.'),
   ]),
-  S('finance', 'Money rules (the real 1976 law)', 'Every election follows the campaign-finance rules that were really in force. Game money matches real 1976 dollars.', [
+  S('finance', `Money rules (the real ${E.year} law)`, `Every election follows the campaign-finance rules that were really in force. Game money matches real ${E.year} dollars.`, [
     ...(E.rules?.summary || []).map(t => I('The real rule', t, '', '')),
-    I('Federal matching money (primaries)', `From January 1, 1976, every fundraiser in the primaries is boosted ${Math.round((E.rules.primary.matchingRate) * 100)}% by federal matching money, except while payments were frozen from March 22 to May 21, 1976.`, 'Fundraising goes much further once matching starts.', 'During the freeze, money gets tight for everyone.'),
-    I('Primary spending limit', `You can spend at most ${money(LIMIT)} (the real $10.9 million) before your convention, counting weekly costs. You get a warning at 80%. The Team tab shows how much of it you have used.`, 'Keeps rich rivals from simply outspending you.', 'Once you hit it, you can only do free things (raise money, debate prep, switch positions) until the convention.'),
+    I('Federal matching money (primaries)', `${G.matching} Every fundraiser in the primaries is boosted ${Math.round((E.rules.primary.matchingRate) * 100)}% by federal matching money once it starts.`, 'Fundraising goes much further once matching starts.', G.matchingHurts || ''),
+    I('Primary spending limit', `You can spend at most ${money(LIMIT)} (the real ${G.spendingReal}) before your convention, counting weekly costs. You get a warning at 80%. The Team tab shows how much of it you have used.`, 'Keeps rich rivals from simply outspending you.', 'Once you hit it, you can only do free things (raise money, debate prep, switch positions) until the convention.'),
     I('General-election money', `When the general election starts, your money is replaced by the public grant of ${money(GRANT)}. You cannot fundraise, and you cannot go into debt.`, 'Both nominees start equal.', 'Spend it wisely: when it is gone, only free actions are left.'),
   ]),
   S('difficulty', 'Difficulty', 'Pick Easy, Normal or Hard on the start screen. History and the calendar never change; only how hard your campaign has it.', Object.values(DIFFICULTY).map(d => I(d.label,
     `${d.blurb} You start with ${Math.round(d.startMoney * 100)}% of normal money, raise ${Math.round(d.raise * 100)}% as much per fundraiser, and can go ${money(-d.debtLimit)} into debt. Rival rallies and ads are ${Math.round(d.aiPower * 100)}% as strong in the primaries and ${Math.round(d.aiGeneralPower * 100)}% as strong in the general.${d.generalEdge ? ` In November, voters lean ${Math.abs(d.generalEdge)} points ${d.generalEdge > 0 ? 'toward' : 'away from'} you.` : ''}`,
     d.primaryEdge > 0 ? 'Voters lean your way a little in every state.' : d.primaryEdge < 0 ? '' : 'Nothing is tilted either way.',
     d.primaryEdge < 0 ? 'Voters lean a little against you in every state.' : ''))),
-  S('events', 'Events', 'Real things that happened in 1975–76 pop up on their real dates, and you choose how to respond.', [
+  S('events', 'Events', `Real things that happened in ${G.eventsSpan} pop up on their real dates, and you choose how to respond.`, [
     I('Choices', 'Each choice changes momentum, money, organization, or the national race.', 'A good answer can turn a bad story around.', 'Some answers trade a short-term hit for something later, or the other way around.'),
     I('Making a choice', 'Each choice lists what it helps and what it hurts: momentum, your party\'s national polls, money and organization. Choices that can trigger a later what-if event say so.', 'You know the trade before you pick.', 'The best choice for momentum is not always the best for the fall.'),
-    I('What really happened', 'Real events show what the real candidates did. If you are playing that candidate, their real choice is marked "What they really did". Playing as yourself or someone else, you see what each real person did.', 'You can follow history or change it.', 'History\'s choice was not always the smart one: Ford standing by his Eastern Europe line cost him.'),
+    I('What really happened', 'Real events show what the real candidates did. If you are playing that candidate, their real choice is marked "What they really did". Playing as yourself or someone else, you see what each real person did.', 'You can follow history or change it.', `History's choice was not always the smart one: ${G.historyExample}`),
     I('History before or after', 'On the start screen, or at the bottom of any event, pick whether you see what really happened before you choose or after. "After" hides it until you decide, then shows whether you matched the real candidate. The setting stays for future games.', 'After: a real test of your judgment. Before: easier to learn the history.', 'Before can tempt you to copy history; after means deciding blind.'),
     I('What-if follow-ups', 'Some choices lead to later events marked "What-if, not history".', 'Rewards smart early calls.', 'Punishes some bad ones later.'),
-    I('Whose events', 'Events only reach the people they were about. Play as Ford and you face the pardon question; play as Udall and you won\'t.', '', ''),
+    I('Whose events', `Events only reach the people they were about. ${G.whoseEvents}`, '', ''),
   ]),
 ];
+}
 
-export const FAQ = [
+export function faqFor(year = YEARS[0]) {
+  const E = getElection(year);
+  const G = E.guide;
+  return [
   ['Do I have to play every debate?', 'No. Each time you are in a debate you can play it yourself or simulate it. Playing well beats simulating; playing badly is worse.'],
   ['How do I know which debate answer is right?', 'Look at your team\'s read before the debate starts. If it is Strong, follow the marked answer. If it is Shaky, think for yourself: defend positions that are popular with this audience, and attack positions that are not.'],
-  ['Is everything in the game real?', 'The candidates, dates, primary calendar, delegate counts, electoral votes, staff, endorsers and most events are real 1976 history. Candidate ratings, state leanings, issue effects and some debates and follow-up events are game inventions; they are marked "game" or "What-if" where they appear.'],
-  ['Will history repeat itself?', 'No. Rivals play to win, not to replay 1976. Reagan can beat Ford, Udall can win the Democratic nomination, and states can flip.'],
-  ['Who should I play first?', 'Jimmy Carter is a good start: strong organization and a Southern base. Ford has the presidency on his side. Reagan has charisma and the conservative wing. Long shots like Fred Harris or a custom candidate are a real challenge.'],
+  ['Is everything in the game real?', `The candidates, dates, primary calendar, delegate counts, electoral votes, staff, endorsers and most events are real ${E.year} history. Candidate ratings, state leanings, issue effects and some debates and follow-up events are game inventions; they are marked "game" or "What-if" where they appear.`],
+  ['Will history repeat itself?', `No. Rivals play to win, not to replay ${E.year}. ${G.historyRepeat}`],
+  ['Who should I play first?', G.whoFirst],
   ['Why did I lose a state I was winning?', 'Polls are not votes. Every contest and every state on election night has some luck in it, and rivals may have rallied or run ads there that same week.'],
   ['Why did my momentum drop?', 'Momentum fades about 10% every week on its own, and drops with losses, flip-flops and some event choices. A press secretary helps it recover.'],
   ['My actions disappeared or cost more than I expected.', 'A rally outside your current region uses 2 actions because you have to travel. If a week runs out of actions, the last ones are dropped.'],
@@ -129,21 +136,25 @@ export const FAQ = [
   ['How do I put it on my home screen?', 'In Safari, tap Share, then Add to Home Screen.'],
   ['How do I know I have the newest version?', `The version number is at the bottom of the start screen and on the Team tab. Tap "Check for updates" on the start screen; if a newer version is out, tap "Update now" and the game reloads with the new version. This guide is for version ${VERSION}.`],
   ['Does it work without WiFi?', 'Yes, after you have opened it once while online. The game saves a copy of itself on your phone, so it opens and plays in airplane mode. Only "Check for updates" needs a connection, and the fonts fall back to your phone\'s own.'],
-  ['Which years can I play?', '1976 for now. Other years from 1972 to 2024 are planned.'],
+  ['Which years can I play?', `${YEARS.join(', ')} for now. Other years from 1972 to 2024 are planned.`],
 ];
+}
+
+export const GUIDE = guideFor();
+export const FAQ = faqFor();
 
 export const GUIDE_IDS = GUIDE.map(s => s.id);
 
-export function guideScreen(hasGame, focus = null) {
+export function guideScreen(hasGame, focus = null, year = YEARS[0]) {
   const open = GUIDE_IDS.includes(focus) ? focus : GUIDE_IDS[0];
-  const sections = GUIDE.map(s => `<details class="card guide" id="g-${s.id}" ${s.id === open ? 'open' : ''}>
+  const sections = guideFor(year).map(s => `<details class="card guide" id="g-${s.id}" ${s.id === open ? 'open' : ''}>
     <summary><h2>${esc(s.title)}</h2></summary>
     <p>${esc(s.intro)}</p>
     ${s.items.map(it => `<div class="gitem"><h3>${esc(it.name)}</h3><p>${esc(it.what)}</p>
       ${it.helps ? `<p class="helps"><b>Helps:</b> ${esc(it.helps)}</p>` : ''}
       ${it.hurts ? `<p class="hurts"><b>Hurts:</b> ${esc(it.hurts)}</p>` : ''}</div>`).join('')}
   </details>`).join('');
-  const faq = FAQ.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  const faq = faqFor(year).map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   return `<div class="bunting"></div>
   <header class="title"><h1 style="font-size:2.6rem">How to play</h1>
     <p>${focus ? 'Here is how that part works. Tap any other section to open it.' : 'Tap a section to open it.'}</p>

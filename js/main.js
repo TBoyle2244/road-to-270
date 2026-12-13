@@ -68,7 +68,7 @@ if ('serviceWorker' in navigator) {
 
 function render() {
   const g = app.game;
-  if (app.screen === 'guide') root.innerHTML = guideScreen(!!g, app.guideFocus);
+  if (app.screen === 'guide') root.innerHTML = guideScreen(!!g, app.guideFocus, g?.year || app.setup?.year);
   else if (app.screen === 'setup') root.innerHTML = renderSetup(app, !!loadGame());
   else if (app.screen === 'night') root.innerHTML = electionNight(g, app.night);
   else if (app.screen === 'results' && app.tab !== 'news') root.innerHTML = resultsScreen(g);

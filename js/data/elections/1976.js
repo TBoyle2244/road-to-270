@@ -144,10 +144,29 @@ export default {
     { id: 'creed', name: 'Clarke Reed', title: 'Mississippi Republican chairman', party: 'R', home: 'MS', weight: 3, ideology: 60, real: 'Wavered, then went with Ford' },
   ],
 
+  // Year-specific text for the How to Play guide and FAQ.
+  guide: {
+    delegateRules: 'Proportional (most states): delegates split by vote share. Democrats needed at least 15% to win any; Republicans had no national minimum. Loophole primaries (Democrats in Illinois, Pennsylvania and Texas): the winner of each congressional district takes that district\'s delegates, so a narrow statewide win can bring a landslide in delegates. Winner-take-all (Republicans in California and Maryland): the statewide winner takes everything. Uncommitted (Republicans in Mississippi, Iowa and New York): delegates go to the convention unpledged.',
+    lateEntrants: 'Jerry Brown and Frank Church joined the real race in March 1976, and they enter on those dates here. They get six weeks to build support before low polls can push them out.',
+    realMoment: 'Some debates include a choice that really happened. Play Ford in the second debate and you may be offered his "no Soviet domination of Eastern Europe" line.',
+    realMomentHurts: 'History says don\'t.',
+    matching: 'Matching money started January 1, 1976, and payments were frozen from March 22 to May 21, 1976, while Congress rebuilt the Federal Election Commission.',
+    matchingHurts: 'During the freeze, money gets tight for everyone.',
+    spendingReal: '$10.9 million',
+    debatesIntro: 'primary candidate forums (marked "game"), the three real 1976 presidential debates, and the VP debate.',
+    eventsSpan: '1975–76',
+    whoseEvents: 'Play as Ford and you face the pardon question; play as Udall and you won\'t.',
+    historyExample: 'Ford standing by his Eastern Europe line cost him.',
+    historyRepeat: 'Reagan can beat Ford, Udall can win the Democratic nomination, and states can flip.',
+    whoFirst: 'Jimmy Carter is a good start: strong organization and a Southern base. Ford has the presidency on his side. Reagan has charisma and the conservative wing. Long shots like Fred Harris or a custom candidate are a real challenge.',
+  },
+
   // Independent and third-party candidates in the general election.
   thirdParty: [
     { id: 'mccarthy', name: 'Eugene McCarthy', title: 'Former Senator from Minnesota, running as an independent', home: 'MN', ideology: -50, share: 0.9, draws: { D: 0.7, R: 0.3 },
-      real: 'Won about 0.9% of the national vote' },
+      real: 'Won about 0.9% of the national vote',
+      guide: 'Ran as an independent in 1976 and took about 1% nationally, more in his home state of Minnesota.',
+      guideHurts: 'He mostly pulls votes from the Democrat, and more if the Democratic nominee is a centrist.' },
   ],
 
   // Approximate poll-closing hour (Eastern time, 24h) used to pace election night. Modern schedule, not exact 1976 times.
