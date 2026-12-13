@@ -70,6 +70,8 @@ export function validateElection(e) {
   for (const ev of e.events || []) {
     if (!ev.id || !DATE.test(ev.date || '')) err.push(`event ${ev.id} date`);
     if (!Array.isArray(ev.choices) || !ev.choices.length) err.push(`event ${ev.id} choices`);
+    if (!ev.game && !(Array.isArray(ev.real) && ev.real.length)) err.push(`event ${ev.id} real`);
+    for (const r of ev.real || []) if (!r.who || !r.text || (r.choice != null && !ev.choices?.[r.choice])) err.push(`event ${ev.id} real row`);
     if (ev.after && !(e.events || []).some(x => x.id === ev.after.event && x.date <= ev.date)) err.push(`event ${ev.id} after`);
   }
   for (const d of e.debates || []) {

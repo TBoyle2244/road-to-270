@@ -19,6 +19,24 @@ export function eventTargets(state, ev) {
   return c && inPlay(c) ? [c] : [];
 }
 
+// Plain-language effects of an event choice, from the chooser's side.
+export function effectParts(effects = {}) {
+  const helps = [], hurts = [];
+  const add = (v, txt) => (v > 0 ? helps : hurts).push(txt);
+  if (effects.momentum) add(effects.momentum, `${effects.momentum > 0 ? '+' : ''}${effects.momentum} momentum`);
+  if (effects.nationalShift) add(effects.nationalShift, `${effects.nationalShift > 0 ? '+' : ''}${effects.nationalShift} in the national polls for your party`);
+  if (effects.money) add(effects.money, `${effects.money > 0 ? '+' : '-'}$${Math.abs(effects.money)}K`);
+  if (effects.org) add(effects.org, `${effects.org > 0 ? '+' : ''}${effects.org} organization`);
+  return { helps, hurts };
+}
+
+// What the real people did. Rows for the player's own candidate come first.
+export function realHistory(state, ev) {
+  const rows = ev.real || [];
+  const mine = rows.filter(r => r.who === state.playerId);
+  return { mine: mine[0] || null, all: rows };
+}
+
 export function applyEffects(state, c, effects = {}, withShift = true) {
   if (effects.momentum) c.momentum += effects.momentum;
   if (effects.money) c.money += effects.money;

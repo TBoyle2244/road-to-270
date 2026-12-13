@@ -258,3 +258,9 @@ details.faq p { margin: .4rem 0 0; }
 .upgrades h3 { margin: .4rem 0 0; }
 .crisis { background: var(--rep); color: #fff; border-radius: 8px; padding: .5rem .7rem; font-weight: 600; font-size: .88rem; margin: .3rem 0; }
 .crisis.warn { background: #fff4cc; color: #6b4e00; }
+.sheet .opt .fx span { display: block; }
+.fx .good { color: #1f7a3a; } .fx .bad { color: #b3261e; } .fx .later { color: var(--muted); font-style: italic; }
+.opt.real-pick { border-color: var(--gold); }
+.opt.real-pick .tag { display: block; width: fit-content; margin-bottom: .3rem; }
+.history-note { margin-top: .9rem; padding: .6rem .7rem; border-radius: 8px; background: rgba(0,0,0,.04); font-size: .88rem; }
+.history-note p { margin: .35rem 0 0; }

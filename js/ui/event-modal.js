@@ -1,5 +1,5 @@
 import { getElection } from '../data/index.js';
-import { getEvent } from '../engine/events.js';
+import { getEvent, effectParts, realHistory } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
@@ -11,13 +11,38 @@ import { diff } from '../engine/difficulty.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink } from './common.js';
 import { ideologyWord } from './setup.js';
 
+function whoName(game, id) {
+  if (game.candidates[id]) return game.candidates[id].name;
+  const e = getElection(game.year);
+  for (const p of ['D', 'R']) { const v = (e.vpShortlist?.[p] || []).find(x => x.id === id); if (v) return v.name; }
+  return id;
+}
+
+function choiceButton(game, ev, c, i, real) {
+  const { helps, hurts } = effectParts(c.effects);
+  const later = (getElection(game.year).events || []).some(x => x.after?.event === ev.id && x.after.choice === i);
+  const didIt = real.mine && real.mine.choice === i;
+  return `<button class="opt${didIt ? ' real-pick' : ''}" data-act="choose" data-id="${ev.id}" data-i="${i}">
+    ${didIt ? `<span class="tag">What ${esc(whoName(game, real.mine.who))} really did</span>` : ''}${esc(c.label)}
+    <small class="fx">${helps.length ? `<span class="good">Helps: ${helps.join(', ')}</span>` : ''}${hurts.length ? `<span class="bad">Hurts: ${hurts.join(', ')}</span>` : ''}${!helps.length && !hurts.length ? 'No real effect either way' : ''}${later ? '<span class="later">This choice can come back later</span>' : ''}</small></button>`;
+}
+
+function realBox(game, ev, real) {
+  if (ev.game) return `<p class="history-note"><b>What-if:</b> this didn't happen in real life, so no one made this call.</p>`;
+  if (!real.all.length) return '';
+  const rows = real.mine ? [real.mine, ...real.all.filter(r => r !== real.mine)] : real.all;
+  return `<div class="history-note"><b>What really happened</b>${rows.map(r => `<p><b>${esc(whoName(game, r.who))}:</b> ${esc(r.text)}${r.choice != null && !real.mine ? ` <i>(closest choice: "${esc(ev.choices[r.choice]?.label || '')}")</i>` : ''}</p>`).join('')}</div>`;
+}
+
 export function eventSheet(game, id) {
   const ev = getEvent(game.year, id);
+  const real = realHistory(game, ev);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ev-title">
     <div class="dateline">${fmtDate(ev.date)}${ev.game ? ' · What-if, not history' : ' · Really happened'}</div>
     <h2 id="ev-title">${esc(ev.title.replace(' (what-if)', ''))} ${helpLink('events')}</h2>
     <p>${esc(ev.text)}</p>
-    ${ev.choices.map((c, i) => `<button class="opt" data-act="choose" data-id="${ev.id}" data-i="${i}">${esc(c.label)}</button>`).join('')}
+    ${ev.choices.map((c, i) => choiceButton(game, ev, c, i, real)).join('')}
+    ${realBox(game, ev, real)}
   </div>`;
 }
 

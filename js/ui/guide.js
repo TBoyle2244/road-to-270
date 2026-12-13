@@ -100,6 +100,8 @@ export const GUIDE = [
     d.primaryEdge < 0 ? 'Voters lean a little against you in every state.' : ''))),
   S('events', 'Events', 'Real things that happened in 1975–76 pop up on their real dates, and you choose how to respond.', [
     I('Choices', 'Each choice changes momentum, money, organization, or the national race.', 'A good answer can turn a bad story around.', 'Some answers trade a short-term hit for something later, or the other way around.'),
+    I('Making a choice', 'Each choice lists what it helps and what it hurts: momentum, your party\'s national polls, money and organization. Choices that can trigger a later what-if event say so.', 'You know the trade before you pick.', 'The best choice for momentum is not always the best for the fall.'),
+    I('What really happened', 'Real events show what the real candidates did. If you are playing that candidate, their real choice is marked "What they really did". Playing as yourself or someone else, you see what each real person did.', 'You can follow history or change it.', 'History\'s choice was not always the smart one: Ford standing by his Eastern Europe line cost him.'),
     I('What-if follow-ups', 'Some choices lead to later events marked "What-if, not history".', 'Rewards smart early calls.', 'Punishes some bad ones later.'),
     I('Whose events', 'Events only reach the people they were about. Play as Ford and you face the pardon question; play as Udall and you won\'t.', '', ''),
   ]),
