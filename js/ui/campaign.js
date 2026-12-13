@@ -5,6 +5,7 @@ import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/genera
 import { money, placeInfo } from '../engine/util.js';
 import { staffOf, ROLE_LABELS, HIRE_COST, endorserList } from '../engine/staff.js';
 import { diff } from '../engine/difficulty.js';
+import { LIMITS } from '../engine/limits.js';
 import { VERSION } from '../version.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
 import { board } from './board.js';
@@ -57,8 +58,7 @@ function campaignTab(app) {
     ? `<p>${partyName(me.party)} nominee. Running mate: <b>${esc(g.vp[me.party]?.name || '—')}</b></p>
        <p>National race: <b>${natLine(g)}</b>. Election Day is ${fmtDate(e.electionDay)}.</p>`
     : `<p>Delegates: <b>${me.delegates}</b> of ${need} needed${g.phase === 'invisible' ? ` · Iowa votes ${fmtShort(e.calendar[0].date)}` : ''}</p>
-       <p>National poll: <b>${(g.polls?.[me.party]?.national?.[me.id] ?? 0).toFixed(0)}%</b> · Momentum <b>${me.momentum >= 0 ? '+' : ''}${me.momentum.toFixed(0)}</b> · Organization <b>${Math.round(me.org)}</b></p>
-       <p class="muted">Organization (field offices and staff) lifts your support a little in every state and costs about ${money(me.org * 0.8)} a week to run.</p>`;
+       <p>National poll: <b>${(g.polls?.[me.party]?.national?.[me.id] ?? 0).toFixed(0)}%</b></p>`;
 
   const upcoming = general ? '' : `<section class="card"><h3>Coming up</h3>${nextContests(g, me.party).map(c => {
       const poll = g.polls?.[me.party]?.states?.[c.state]?.[me.id];
@@ -67,8 +67,42 @@ function campaignTab(app) {
 
   return `<section class="card">
       <h2>${esc(me.name)} ${helpLink('polls')}</h2>${status}
+      ${statsPanel(app)}
       ${me.money < 0 ? `<p style="color:var(--rep)"><b>You're in debt.</b> You can keep spending, but if you end a week below -${money(-diff(g).debtLimit)} the campaign folds. Weekly costs alone are ${money(weeklyCost(g, me))}.</p>` : ''}
     </section>${upcoming}`;
+}
+
+// Every number as "X of Y", with a bar and one line on what it means.
+function meter(label, value, max, note, { min = 0, fmt = v => Math.round(v) } = {}) {
+  const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+  const shown = min < 0 ? `${value >= 0 ? '+' : ''}${fmt(value)} of ±${max}` : `${fmt(value)} of ${max}`;
+  return `<div class="meter-row"><div class="mr-top"><span>${label}</span><b>${shown}</b></div>
+    <div class="mr-track ${min < 0 ? 'mid' : ''}"><div class="mr-fill ${min < 0 && value < 0 ? 'neg' : ''}" style="${min < 0 ? `margin-left:${Math.min(pct, 50)}%;width:${Math.abs(pct - 50)}%` : `width:${pct}%`}"></div></div>${note ? `<small>${note}</small>` : ''}</div>`;
+}
+
+function statsPanel(app) {
+  const g = app.game;
+  const e = getElection(g.year);
+  const me = g.candidates[g.playerId];
+  const general = g.phase === 'general' || g.nominees[me.party] === me.id;
+  const used = planSlots(g, me, app.queue);
+  const jobs = staffOf(g, me.id).length;
+  const endorsers = endorserList(g).filter(x => x.party === me.party && x.candidate !== me.id);
+  const won = endorsers.filter(x => g.endorsers[x.id] === me.id).length;
+  const r = me.ratings;
+  return `<h3 style="margin-top:.6rem">Your campaign</h3>
+    ${general ? '' : meter('Delegates', me.delegates, e.delegatesToWin[me.party], 'Delegates won so far, out of the number needed to be nominated.')}
+    ${meter('Actions this week', ACTIONS_PER_WEEK - used, ACTIONS_PER_WEEK, 'Actions you still have to plan before ending the week.')}
+    ${meter('Organization', me.org, LIMITS.org, `Field offices and staff. Lifts you a little in every state; costs about ${money(me.org * 0.8)} a week.`)}
+    ${meter('Momentum', me.momentum, LIMITS.momentum, 'Wins and good news push it up, losses and gaffes down. Fades toward zero each week.', { min: -LIMITS.momentum })}
+    ${meter('Debate prep', me.prep, LIMITS.prep, 'Used up at your next debate. Each Debate prep adds 15.')}
+    ${meter('Staff jobs', jobs, 6, 'Senior staff hired, out of six jobs.')}
+    ${meter('Endorsements', won, endorsers.length, 'Backers you have won, out of everyone in your party who could endorse.')}
+    <h3 style="margin-top:.8rem">Your skills</h3>
+    ${meter('Charisma', r.charisma, LIMITS.rating, 'Rallies, endorsement odds, one-liners, and general-election appeal.')}
+    ${meter('Fundraising', r.money, LIMITS.rating, 'How much each fundraiser brings in.')}
+    ${meter('Debating', r.debate, LIMITS.rating, 'Your base score in every debate.')}
+    ${meter('Starting organization', r.organization, LIMITS.rating, 'Where your organization began.')}`;
 }
 
 function teamTab(app, left) {
@@ -182,7 +216,7 @@ function issuesTab(app) {
       const realPick = real?.stances?.[issue.id] ? issue.options.find(o => o.id === real.stances[issue.id]) : null;
       return `<section class="card issue">
         <h3>${esc(issue.name)}</h3>
-        <p>You: <b>${esc(mine.label)}</b>${emph ? ` <span class="tag">In your speeches, ${emph} wk</span>` : ''}</p>
+        <p>You: <b>${esc(mine.label)}</b>${emph ? ` <span class="tag">In your speeches: ${emph} of 3 weeks left</span>` : ''}</p>
         ${realPick && realPick.id !== mine.id ? `<p class="muted">In 1976, ${esc(real.name)}: ${esc(realPick.label.toLowerCase())}.</p>` : ''}
         <div class="actions">
           <button data-act="qissue" data-action="giveSpeech" data-target="${issue.id}" ${left > 0 && budgetLeft(g, me, app.queue) >= COST.giveSpeech ? '' : 'disabled'}>Give a speech<small>${money(COST.giveSpeech)}</small></button>

@@ -65,7 +65,7 @@ export function recruit(state, c, staffId) {
   state.staff[staffId] = c.id;
   c.money -= HIRE_COST;
   c.spent = (c.spent || 0) + HIRE_COST;
-  if (p.role === 'manager') c.org = Math.min(99, c.org + 10);
+  if (p.role === 'manager') c.org = Math.min(100, c.org + 10);
   log(state, `${c.name} hires ${p.name.replace(' (game)', '')} as ${ROLE_LABELS[p.role].toLowerCase()}.`);
   return true;
 }

@@ -3,6 +3,7 @@ import { esc } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 import { VERSION, CHANGELOG } from '../version.js';
 import { money } from '../engine/util.js';
+import { LIMITS } from '../engine/limits.js';
 import { ROLE_DETAIL, ROLE_LABELS, HIRE_COST, WAGE } from '../engine/staff.js';
 
 const S = (id, title, intro, items = []) => ({ id, title, intro, items });
@@ -19,8 +20,8 @@ export const GUIDE = [
     I('Raise money', 'Fundraise. About $60K plus 3× your fundraising skill, more with endorsements, a finance chair, or as a nominee.', 'Money pays for everything else. One fundraiser a week usually covers your weekly costs.', 'Uses an action you could spend campaigning.'),
     I('Hold a rally (tap a state)', '$15K. Raises your support in that one state. Charisma makes rallies stronger; a field organizer adds 25%.', 'The cheapest way to win a specific state.', 'You have to be there: a rally outside your current region costs an extra action to travel. Rally support fades about 15% a week.'),
     I('Run TV ads (tap a state)', '$150K. Raises your support in a state without traveling. An ad maker adds 30%.', 'Reach any state from anywhere, good for big or far-off states.', 'Expensive, and ads fade fast (about 30% a week).'),
-    I('Debate prep', 'Free. Adds 15 prep points (max 45), used up at your next debate.', 'Prep plus debate skill decides who wins a debate.', 'Only worth it in the 1–2 weeks before a debate. Prep is spent at the debate whether you win or not.'),
-    I('Field offices', '$120K. Opens local offices: your organization goes up by 3. Organization is your ground game. Every point adds a little to your support in every state at once, and your organization number is on the Team tab.', 'A slow, steady lift everywhere, and it never fades like rallies and ads do.', 'Each point of organization costs about $0.8K a week to run, so a big organization eats into your money every week.'),
+    I('Debate prep', `Free. Adds 15 prep points (up to ${LIMITS.prep}), used up at your next debate.`, 'Prep plus debate skill decides who wins a debate.', 'Only worth it in the 1–2 weeks before a debate. Prep is spent at the debate whether you win or not.'),
+    I('Field offices', '$120K. Opens local offices: your organization goes up by 3 (up to 100). Organization is your ground game. Every point adds a little to your support in every state at once, and your organization number is on the Team tab.', 'A slow, steady lift everywhere, and it never fades like rallies and ads do.', 'Each point of organization costs about $0.8K a week to run, so a big organization eats into your money every week.'),
     I('Hire staff', '$200K plus $15K a week. One person per job (see Staff).', 'Each role gives a lasting bonus.', 'Wages add up; you can only hire people no one else has.'),
     I('Endorsements', '$10K a try. Ask a real party figure for their backing (see Endorsements).', 'A win gives momentum and a lasting boost in their region.', 'It is a chance, not a promise. Asking someone already taken does nothing.'),
     I('Speeches & issues', 'Give a speech ($20K) or switch a position (see Issues).', 'Puts your strongest issue front and center.', 'A speech on an unpopular stance hurts you just as much.'),
@@ -34,7 +35,8 @@ export const GUIDE = [
   ]),
   S('polls', 'Polls, momentum and money', 'The numbers that decide votes.', [
     I('What makes you strong in a state', 'Charisma, organization, momentum, endorsements, your rallies and ads there, your home state (big bonus) and home region (small bonus), how close your views are to your party\'s voters there, and how your issue positions play in that region. Presidents running for re-election get a sizable edge in their own primary.', '', ''),
-    I('Momentum', 'Winning contests builds it; losing drains it. Early wins (Iowa, New Hampshire) count double. It fades about 10% a week.', 'Momentum lifts you everywhere at once.', 'Flip-flops, gaffes and losses take it away.'),
+    I('Your campaign panel', `The Team tab shows every number as "X of Y" with a bar: delegates out of those needed, actions left out of ${3}, organization out of ${LIMITS.org}, momentum from -${LIMITS.momentum} to +${LIMITS.momentum}, debate prep out of ${LIMITS.prep}, staff jobs out of 6, endorsements out of everyone available, and your skills out of ${LIMITS.rating}.`, 'See at a glance what is strong and what needs work.', ''),
+    I('Momentum', `Winning contests builds it; losing drains it. Early wins (Iowa, New Hampshire) count double. It fades about 10% a week and always stays between -${LIMITS.momentum} and +${LIMITS.momentum}.`, 'Momentum lifts you everywhere at once.', 'Flip-flops, gaffes and losses take it away.'),
     I('Money and debt', 'You can keep spending after your money runs out: on Normal down to -$200K (-$400K on Easy, -$100K on Hard). The bar above the End week button shows roughly where you will be after this week, counting your plans, fundraising and weekly costs.', 'Debt lets you push hard before a big state and pay it back later.', 'Weekly costs keep coming even in debt. End a week past the limit and your campaign folds and the game ends.'),
   ]),
   S('issues', 'Issues and speeches', 'Six real issues from 1976. Each position plays differently with your party\'s voters, with general-election voters, and by region.', [

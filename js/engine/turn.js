@@ -2,6 +2,7 @@ import { getElection } from '../data/index.js';
 import { clone, addDays, log } from './util.js';
 import { rng } from './rng.js';
 import { runPlan } from './actions.js';
+import { LIMITS } from './limits.js';
 import { staffOf, hasRole, WAGE } from './staff.js';
 import { aiTurnInPlace } from './ai.js';
 import { updatePolls } from './polls.js';
@@ -69,7 +70,7 @@ function upkeep(state) {
     if (!c.active) continue;
     for (const k in c.presence) { c.presence[k] *= 0.85; if (c.presence[k] < 0.5) delete c.presence[k]; }
     for (const k in c.ads) { c.ads[k] *= 0.7; if (c.ads[k] < 0.5) delete c.ads[k]; }
-    c.momentum *= 0.9;
+    c.momentum = Math.max(-LIMITS.momentum, Math.min(LIMITS.momentum, c.momentum * 0.9));
     for (const k in c.emphasis) { c.emphasis[k] -= 1; if (c.emphasis[k] <= 0) delete c.emphasis[k]; }
     c.money -= c.org * 0.8 + staffOf(state, c.id).length * WAGE;
     if (c.momentum < 0 && hasRole(state, c.id, 'press')) c.momentum *= 0.8;

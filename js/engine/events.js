@@ -22,7 +22,7 @@ export function eventTargets(state, ev) {
 export function applyEffects(state, c, effects = {}, withShift = true) {
   if (effects.momentum) c.momentum += effects.momentum;
   if (effects.money) c.money += effects.money;
-  if (effects.org) c.org = Math.max(1, Math.min(99, c.org + effects.org));
+  if (effects.org) c.org = Math.max(1, Math.min(100, c.org + effects.org));
   if (effects.nationalShift && withShift) state.general.shift += effects.nationalShift * (c.party === 'D' ? 1 : -1);
 }
 

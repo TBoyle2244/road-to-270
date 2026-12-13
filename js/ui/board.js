@@ -5,6 +5,7 @@ import { generalMargin } from '../engine/general.js';
 import { money } from '../engine/util.js';
 import { COST, budgetLeft } from '../engine/actions.js';
 import { HIRE_COST, staffOf } from '../engine/staff.js';
+import { LIMITS } from '../engine/limits.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
 
@@ -133,7 +134,7 @@ export function board(app, left) {
     <div class="ribbon"><b>Week ${g.week + 1}</b><span>${esc(sub)}</span>${helpLink('map')}</div>
     ${!general ? `<div class="party-toggle"><button data-act="mapParty" data-party="D" class="${party === 'D' ? 'on' : ''}">Democrats</button><button data-act="mapParty" data-party="R" class="${party === 'R' ? 'on' : ''}">Republicans</button></div>` : ''}
     ${usMap(g, party)}
-    ${debate ? `<p class="board-note">Next debate ${fmtShort(debate.date)}: ${esc(debate.title)} · your prep ${me.prep}</p>` : ''}
+    ${debate ? `<p class="board-note">Next debate ${fmtShort(debate.date)}: ${esc(debate.title)} · your prep ${me.prep} of ${LIMITS.prep}</p>` : ''}
     <div class="rounds-head">Actions ${helpLink('actions')}</div>
     <div class="rounds">${roundBtns}</div>
   </section>`;
