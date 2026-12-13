@@ -9,6 +9,24 @@ import { LIMITS } from '../engine/limits.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
 
+// Between your convention and the other party's: who you're waiting on and who leads that race.
+export function waitingFor(game) {
+  const me = game.candidates[game.playerId];
+  if (game.phase === 'general' || game.phase === 'results' || game.nominees[me.party] !== me.id) return null;
+  const party = me.party === 'D' ? 'R' : 'D';
+  if (game.nominees[party]) return null;
+  const field = Object.values(game.candidates).filter(c => c.party === party && (c.active || c.delegates > 0))
+    .sort((a, b) => b.delegates - a.delegates);
+  return { party, date: getElection(game.year).conventions[party], leader: field[0]?.id, field };
+}
+
+// For drawing: while waiting, treat the other party's delegate leader as your likely opponent.
+export function viewState(game) {
+  const w = waitingFor(game);
+  if (!w || !w.leader) return game;
+  return { ...game, nominees: { ...game.nominees, [w.party]: w.leader } };
+}
+
 // Small Northeast states get labels in a column on the right with leader lines.
 const CALLOUTS = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC'];
 
@@ -28,7 +46,8 @@ function hexA(hex, a) {
 function stateCells(game, party) {
   const e = getElection(game.year);
   const cells = {};
-  const general = game.phase === 'general' || game.phase === 'results';
+  const general = game.phase === 'general' || game.phase === 'results' || !!waitingFor(game);
+  game = viewState(game);
   if (general && game.nominees.D && game.nominees.R) {
     for (const st of e.states) {
       const m = generalMargin(game, st.code);
@@ -87,6 +106,14 @@ function chip(game, id, big, sub) {
 function chips(game) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
+  const w = waitingFor(game);
+  if (w && w.leader) {
+    const v = viewState(game);
+    const ev = projectedEV(v);
+    const them = w.party;
+    return chip(v, me.id, ev[me.party], `electors · ${money(me.money)}`)
+      + chip(v, w.leader, ev[them], 'electors · likely opponent');
+  }
   if ((game.phase === 'general' || game.phase === 'results') && game.nominees.D && game.nominees.R) {
     const ev = projectedEV(game);
     return ['D', 'R'].map(p => chip(game, game.nominees[p], ev[p], `electors · ${money(game.candidates[game.nominees[p]].money)}`)).join('');
@@ -119,7 +146,9 @@ export function board(app, left) {
   const party = app.mapParty || g.playerParty;
   const next = e.calendar.map((c, i) => ({ ...c, i })).filter(c => c.party === g.playerParty && !g.contestsDone.includes(c.i) && c.date > g.date).slice(0, 3);
   const debate = (e.debates || []).find(d => d.date > g.date && (general ? d.phase !== 'primary' : d.phase === 'primary' && d.party === me.party));
-  const sub = general ? `${fmtShort(e.electionDay)} is Election Day · tap a state to campaign`
+  const w = waitingFor(g);
+  const sub = w ? `You're the nominee. ${partyName(w.party)}s pick theirs ${fmtShort(w.date)}. Campaigning now counts for November.`
+    : general ? `${fmtShort(e.electionDay)} is Election Day · tap a state to campaign`
     : next.length ? `Next: ${next.map(c => `${c.state} ${fmtShort(c.date)}`).join(' · ')}` : 'All contests are in. The convention decides.';
   const roundBtns = ROUND.map(b => {
     const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
@@ -132,6 +161,7 @@ export function board(app, left) {
   return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : 'var(--rep)'}">
     <div class="chips">${chips(g)}</div>
     <div class="ribbon"><b>Week ${g.week + 1}</b><span>${esc(sub)}</span>${helpLink('map')}</div>
+    ${w ? `<p class="other-race">${partyName(w.party)} race: ${w.field.slice(0, 3).map(c => `${esc(c.name)} ${c.delegates}`).join(' · ')} <span class="muted">(${e.delegatesToWin[w.party]} to win). The map assumes ${esc(g.candidates[w.leader]?.name || '')} is your likely opponent.</span></p>` : ''}
     ${!general ? `<div class="party-toggle"><button data-act="mapParty" data-party="D" class="${party === 'D' ? 'on' : ''}">Democrats</button><button data-act="mapParty" data-party="R" class="${party === 'R' ? 'on' : ''}">Republicans</button></div>` : ''}
     ${usMap(g, party)}
     ${debate ? `<p class="board-note">Next debate ${fmtShort(debate.date)}: ${esc(debate.title)} · your prep ${me.prep} of ${LIMITS.prep}</p>` : ''}
@@ -142,6 +172,7 @@ export function board(app, left) {
 
 // Sheet shown when a state is tapped.
 export function stateSheet(game, code, loc, left, queue = []) {
+  game = viewState(game);
   const budget = budgetLeft(game, game.candidates[game.playerId], queue);
   const e = getElection(game.year);
   const st = e.states.find(s => s.code === code);

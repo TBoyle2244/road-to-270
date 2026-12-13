@@ -63,6 +63,7 @@ export const GUIDE = [
     I('Offer the VP slot', 'One time only. If they accept, most of their delegates come with them and they become your running mate.', 'Can swing the whole convention.', 'They may say no, especially if they are ahead of you or far from your views.'),
     I('Rules fight', 'A gamble against the front-runner.', 'Win: you pull some of the leader\'s delegates.', 'Lose: some of yours defect to the leader.'),
     I('Later ballots', 'If no one wins the first roll call, the last-place candidate drops each ballot and their delegates go mostly to the candidate closest to their views.', '', ''),
+    I('Waiting on the other convention', 'Democrats meet a month before Republicans. If you win your nomination first, the game switches to general-election mode right away: the map shows the November race against the other party\'s current delegate leader, your "likely opponent", and everything you do counts for November. The other race is shown under the Week ribbon until they pick.', 'A head start on the general election.', 'Your likely opponent can still lose their nomination, and the map will change when they do.'),
     I('Running mate', 'Choose from your party\'s real 1976 shortlist.', 'Their home state shifts about 4 points your way, and they represent you in the VP debate.', 'A weak debater can lose the VP debate.'),
   ]),
   S('general', 'General election', 'Both nominees get an equal $3M of public money, like the real 1976 rules. Win 270 electoral votes.', [

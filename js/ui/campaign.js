@@ -8,7 +8,7 @@ import { diff } from '../engine/difficulty.js';
 import { LIMITS } from '../engine/limits.js';
 import { VERSION } from '../version.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
-import { board } from './board.js';
+import { board, waitingFor, viewState } from './board.js';
 
 const HELP = {
   fundraise: 'Raise money from donors',
@@ -32,7 +32,7 @@ export function renderGame(app) {
   const body = tab === 'team' ? teamTab(app, left) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : board(app, left);
   return `<header class="top">
       ${pin(g, g.playerId, 'sm')}
-      <div class="when"><b>${fmtDate(g.date)}</b><span>${PHASE[g.phase]} · in ${esc(placeInfo(g.year, me.location).name)}</span></div>
+      <div class="when"><b>${fmtDate(g.date)}</b><span>${waitingFor(g) ? `Nominee · ${partyName(waitingFor(g).party)} convention ${fmtShort(waitingFor(g).date)}` : PHASE[g.phase]} · in ${esc(placeInfo(g.year, me.location).name)}</span></div>
       <div class="cash" title="Campaign money">${money(me.money)}</div>
       <button class="help" data-act="guide" aria-label="How to play">?</button>
     </header>
@@ -56,7 +56,7 @@ function campaignTab(app) {
 
   const status = general
     ? `<p>${partyName(me.party)} nominee. Running mate: <b>${esc(g.vp[me.party]?.name || '—')}</b></p>
-       <p>National race: <b>${natLine(g)}</b>. Election Day is ${fmtDate(e.electionDay)}.</p>`
+       <p>National race: <b>${natLine(viewState(g))}</b>${waitingFor(g) ? ' (against your likely opponent)' : ''}. Election Day is ${fmtDate(e.electionDay)}.</p>`
     : `<p>Delegates: <b>${me.delegates}</b> of ${need} needed${g.phase === 'invisible' ? ` · Iowa votes ${fmtShort(e.calendar[0].date)}` : ''}</p>
        <p>National poll: <b>${(g.polls?.[me.party]?.national?.[me.id] ?? 0).toFixed(0)}%</b></p>`;
 
@@ -176,7 +176,8 @@ function trendChart(g) {
 
 function pollsTab(g) {
   const e = getElection(g.year);
-  if (g.phase === 'general') {
+  if (g.phase === 'general' || (waitingFor(g) && waitingFor(g).leader)) {
+    if (waitingFor(g)) g = viewState(g);
     const close = e.states.map(st => ({ st, m: generalMargin(g, st.code) }))
       .sort((a, b) => Math.abs(a.m) - Math.abs(b.m)).slice(0, 10);
     const e2 = getElection(g.year);

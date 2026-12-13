@@ -250,3 +250,4 @@ details.faq p { margin: .4rem 0 0; }
 .mr-track.mid::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #9aa6c2; }
 .meter-row small { color: var(--muted); font-size: .78rem; line-height: 1.3; display: block; }
 .mr-fill.neg { background: var(--rep); }
+.other-race { font-size: .82rem; margin: .1rem .2rem .3rem; }

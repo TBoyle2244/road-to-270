@@ -6,6 +6,7 @@ import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
 import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList } from '../engine/staff.js';
 import { budgetLeft } from '../engine/actions.js';
 import { debateOptions, DEBATE_ROUNDS, advice } from '../engine/debatePlay.js';
+import { viewState } from './board.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink } from './common.js';
 import { ideologyWord } from './setup.js';
@@ -36,6 +37,7 @@ export function vpSheet(game) {
 
 // State picker for actions that need a target.
 export function targetSheet(game, action, queue = []) {
+  game = viewState(game);
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
   let loc = me.location;
