@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.18.0';
+export const VERSION = '1.19.0';
 
 export const CHANGELOG = [
+  { version: '1.19.0', date: '2026-12-13', notes: 'New election: 1984. Reagan runs for a second term on "Morning in America" while Mondale, Gary Hart and Jesse Jackson fight for the Democratic nomination. New for 1984: 568 superdelegates who declare after the last primaries and lean toward the delegate leader. Includes Grenada, "Where\'s the beef?", "I will raise taxes", and the two Reagan–Mondale debates. Pick the year on the start screen.' },
   { version: '1.18.0', date: '2026-12-13', notes: 'New action: attack ads. Tap a state to run negative TV against the rival leading you there (the other nominee in the fall). They knock that rival down in the state, but going negative again soon costs you momentum. Rivals use them too. In 1980, a new real event: the UN vote on Israeli settlements that hurt Carter before the New York primary, and a tip on how Kennedy can win at the convention.' },
   { version: '1.17.1', date: '2026-12-13', notes: '1980 fixes: Republican delegate counts for Kansas, Louisiana, Indiana and Oklahoma now match the real 1980 results, and the 1980 spending limit and general-election grant are confirmed.' },
   { version: '1.17.0', date: '2026-12-13', notes: 'New action: National TV address, which reaches the whole country at once. Each endorser now shows what they help, what they hurt, and your odds of getting them. Endorsers far from the center cost a little with November swing voters.' },

@@ -1,6 +1,8 @@
 import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX, PREP_WEIGHT } from '../engine/debates.js';
 import { GENERAL_AD, NATIONAL_TV, ATTACK, COST } from '../engine/actions.js';
 import { DEBATE_ROUNDS } from '../engine/debatePlay.js';
+import { SUPER_PULL } from '../engine/primaries.js';
+const fmtDay = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 // How to Play guide and FAQ. Numbers here match the engine; update both together.
 import { esc } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
@@ -68,6 +70,7 @@ export function guideFor(year = YEARS[0]) {
   S('primaries', 'Primaries and delegates', `Every state votes on its real ${E.year} date. Win delegates; reach the number needed at the convention.`, [
     I('How delegates are split', `Each contest uses its real ${E.year} rule; tap a state to see it. ${G.delegateRules}`, 'Winner-take-all and loophole states reward finishing first; proportional states reward finishing a solid second.', 'Under 15% in a Democratic proportional contest earns nothing. States not confirmed to use a special rule use their party\'s default.'),
     I('Dropouts', 'Rivals quit when they run out of money or fall too far behind. Their staff and endorsers become free, they can be asked for an endorsement, and their delegates wait for the convention.', 'A thinner field means more votes for you, and a chance at their delegates.', ''),
+    ...(E.superdelegates?.D ? [I('Superdelegates', `New in ${E.year}: ${E.superdelegates.D.count} Democratic party leaders and elected officials go to the convention unpledged. They declare together the day after the last primaries (${fmtDay(E.superdelegates.D.date)}) and lean hard toward whoever leads in delegates: with 1,600 delegates to a rival's 1,200, you would get about ${Math.round(100 * 1600 ** SUPER_PULL / (1600 ** SUPER_PULL + 1200 ** SUPER_PULL))}% of them.`, 'Leading in pledged delegates on primary day is worth hundreds more.', 'A challenger who trails by a little can fall far behind once they declare.')] : []),
     ...(G.lateEntrants ? [I('Late entrants', G.lateEntrants, '', 'New rivals can split your vote late.')] : []),
   ]),
   S('conventions', 'Conventions', 'Democrats meet July 12, Republicans August 16.', [
