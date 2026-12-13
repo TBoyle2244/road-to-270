@@ -6,9 +6,10 @@ import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
 import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList, stars } from '../engine/staff.js';
 import { budgetLeft } from '../engine/actions.js';
 import { debateOptions, DEBATE_ROUNDS, advice } from '../engine/debatePlay.js';
+import { DEBATE_MOMENTUM } from '../engine/debates.js';
 import { viewState } from './board.js';
 import { diff } from '../engine/difficulty.js';
-import { esc, fmtDate, fmtShort, partyName, pin, helpLink } from './common.js';
+import { esc, fmtDate, fmtShort, partyName, pin, helpLink, colorOf } from './common.js';
 import { ideologyWord } from './setup.js';
 
 function whoName(game, id) {
@@ -179,6 +180,25 @@ export function floorSheet(game) {
   </div>`;
 }
 
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
+const sign = (v, d = 1) => { const n = Number(v.toFixed(d)); return n ? `<span class="delta ${n > 0 ? 'up' : 'down'}">${n > 0 ? '+' : ''}${n.toFixed(d)}</span>` : '<span class="delta">0</span>'; };
+
+// Finishing order of a debate and how each campaign moved because of it.
+export function debateRanking(game, ld) {
+  if (!ld?.ranking) return '';
+  const n = ld.ranking.length;
+  const pollLabel = ld.phase === 'primary' ? `${partyName(ld.party)} national poll` : 'National poll (ticket)';
+  return `<table class="deb-rank"><thead><tr><th>Finish</th><th>Candidate</th>${ld.phase === 'primary' ? '<th>Momentum</th>' : ''}<th>${pollLabel.replace(' national poll', ' poll')}</th></tr></thead><tbody>
+    ${ld.ranking.map(r => {
+      const pid = r.ticket || r.id;
+      const label = r.rank === 1 ? 'Won' : r.rank === n ? (n > 2 ? 'Last' : 'Lost') : ORD[r.rank - 1];
+      const me = (r.ticket || r.id) === game.playerId || r.id === game.playerId || (game.vp?.[game.playerParty]?.id === r.id);
+      return `<tr class="${me ? 'me' : ''}"><td><b>${label}</b></td><td><span class="dot" style="--c:${colorOf(game, pid)}"></span>${esc(r.name || game.candidates[r.id]?.name || '')}${me ? ' (you)' : ''}</td>
+        ${ld.phase === 'primary' ? `<td>${sign(r.momentum, 0)}</td>` : ''}<td>${r.pollAfter.toFixed(1)}% ${sign(r.pollAfter - r.pollBefore)}</td></tr>`;
+    }).join('')}</tbody></table>
+    <p class="muted">${ld.phase === 'primary' ? `Winner +${DEBATE_MOMENTUM.first} momentum, runner-up +${DEBATE_MOMENTUM.second} (with 3 or more on stage), last place ${DEBATE_MOMENTUM.last}. Poll changes come from that momentum.` : ld.phase === 'vp' ? 'The VP debate moves the national race by up to 1 point.' : 'The winner gains up to 2 points nationwide; a close debate moves less.'}</p>`;
+}
+
 export function debateSheet(game) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
@@ -192,7 +212,7 @@ export function debateSheet(game) {
     return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
       <div class="ribbon ${won ? '' : 'red'}"><b id="d-title">${won ? 'You won the debate' : `${esc(w?.name || 'Your opponent')} won the debate`}</b></div>
       <p>${title}${live.simulated ? ' (simulated)' : ''}. ${helpLink('debates')}</p>
-      <p class="muted">${d.phase === 'primary' ? 'Debate winners gain momentum; the last-place finisher loses some.' : 'The winner gains up to 2 points nationwide.'}</p>
+      ${debateRanking(game, game.lastDebate)}
       <button class="primary" style="width:100%" data-act="debate-done">Continue</button></div>`;
   }
   const stage = d.phase === 'primary'

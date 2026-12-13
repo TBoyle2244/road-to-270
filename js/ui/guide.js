@@ -1,3 +1,4 @@
+import { DEBATE_MOMENTUM } from '../engine/debates.js';
 // How to Play guide and FAQ. Numbers here match the engine; update both together.
 import { esc } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
@@ -86,7 +87,7 @@ export const GUIDE = [
     I('Pivot to your core message', 'Dodge and stay on message.', 'Safe and steady; better with high debate skill.', 'Never a big moment.'),
     I('Memorable one-liner', 'Swing for the fences.', 'If it lands (more likely with high charisma), it is the best answer in the game.', 'If it flops, it is one of the worst.'),
     I('Real moments', 'Some debates include a choice that really happened. Play Ford in the second debate and you may be offered his "no Soviet domination of Eastern Europe" line.', '', 'History says don\'t.'),
-    I('What a win is worth', 'Primary debates: the winner gains momentum and the last-place finisher loses some. General debates: the winner gains up to 2 points nationwide. The VP debate is always simulated and is worth up to 1 point.', '', 'Prep is used up at every debate, win or lose. Prep in the 1–2 weeks before.'),
+    I('What a win is worth', `Primary debates: the winner gains ${DEBATE_MOMENTUM.first} momentum, the runner-up ${DEBATE_MOMENTUM.second} (with 3 or more on stage) and last place ${DEBATE_MOMENTUM.last}. General debates: the winner gains up to 2 points nationwide. The VP debate is always simulated and is worth up to 1 point. After every debate you see the finishing order and each campaign\'s change in momentum and polls; debates you are not in show up on the Week over card.`, '', 'Prep is used up at every debate, win or lose. Prep in the 1–2 weeks before.'),
   ]),
   S('finance', 'Money rules (the real 1976 law)', 'Every election follows the campaign-finance rules that were really in force. Game money matches real 1976 dollars.', [
     ...(E.rules?.summary || []).map(t => I('The real rule', t, '', '')),

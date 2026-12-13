@@ -1,37 +1,77 @@
 import { clone, activeIn, log } from './util.js';
 import { gauss } from './rng.js';
 
+import { getElection } from '../data/index.js';
+import { placeInfo } from './util.js';
+import { primaryShares } from './polls.js';
+import { nationalMargin, marginToPoll } from './general.js';
+
+// Momentum by finish in a primary debate: winner, runner-up (3+ on stage), last place.
+export const DEBATE_MOMENTUM = { first: 4, second: 1, last: -2 };
+
+// National primary poll for one party (same weighting as the weekly polls).
+function partyPoll(state, party) {
+  const e = getElection(state.year);
+  const cands = activeIn(state, party);
+  const codes = [...new Set([...e.states.map(x => x.code), ...e.calendar.map(c => c.state)])];
+  const out = Object.fromEntries(cands.map(c => [c.id, 0]));
+  let total = 0;
+  for (const code of codes) {
+    const ev = placeInfo(state.year, code).ev; total += ev;
+    const sh = primaryShares(state, cands, code);
+    for (const c of cands) out[c.id] += sh[c.id] * ev;
+  }
+  for (const id in out) out[id] /= total || 1;
+  return out;
+}
+const generalPoll = state => marginToPoll(nationalMargin(state));
+
 // Mutates state. Primary debates move momentum; general debates move the national shift.
+// Records the full finishing order and what each campaign gained or lost in state.lastDebate.
 export function runDebateInPlace(state, debate, rand, scores = {}) {
-  let field;
-  if (debate.phase === 'primary') field = activeIn(state, debate.party);
-  else if (debate.phase === 'general') field = ['D', 'R'].map(p => state.candidates[state.nominees[p]]).filter(Boolean);
-  else if (debate.phase === 'vp') {
+  const title = debate.title || 'Debate';
+  if (debate.phase === 'vp') {
     const a = state.vp.D, b = state.vp.R;
     if (!a || !b) return;
+    const before = generalPoll(state);
     const score = v => (v.debate ?? state.candidates[v.id]?.ratings.debate ?? 50) + gauss(rand) * 12;
     const sa = score(a), sb = score(b);
     const swing = Math.max(0.2, Math.min(1, Math.abs(sa - sb) / 25));
     state.general.shift += sa >= sb ? swing : -swing;
-    const w = sa >= sb ? a : b;
-    state.lastDebate = { date: debate.date, winner: w.id, title: debate.title || 'VP debate' };
-    log(state, `${debate.title || 'VP debate'}: ${w.name} is judged the winner.`);
+    const after = generalPoll(state);
+    const order = sa >= sb ? [[a, 'D'], [b, 'R']] : [[b, 'R'], [a, 'D']];
+    state.lastDebate = { date: debate.date, phase: 'vp', title, winner: order[0][0].id,
+      ranking: order.map(([v, p], i) => ({ id: v.id, name: v.name, party: p, rank: i + 1, momentum: 0, pollBefore: before[p], pollAfter: after[p], ticket: state.nominees[p] })) };
+    log(state, `${title}: ${order[0][0].name} is judged the winner.`);
     return;
-  } else return;
+  }
+  let field;
+  if (debate.phase === 'primary') field = activeIn(state, debate.party);
+  else if (debate.phase === 'general') field = ['D', 'R'].map(p => state.candidates[state.nominees[p]]).filter(Boolean);
+  else return;
   if (field.length < 2) return;
-  const scored = field.map(c => ({ c, s: scores[c.id] ?? simScore(c, rand) }))
-    .sort((a, b) => b.s - a.s);
-  const win = scored[0].c, lose = scored[scored.length - 1].c;
+  const before = debate.phase === 'primary' ? partyPoll(state, debate.party) : generalPoll(state);
+  const scored = field.map(c => ({ c, s: scores[c.id] ?? simScore(c, rand) })).sort((a, b) => b.s - a.s);
+  const win = scored[0].c;
+  const moved = {};
   if (debate.phase === 'primary') {
-    win.momentum += 4;
-    lose.momentum -= 2;
+    const n = scored.length;
+    scored.forEach(({ c }, i) => {
+      const m = i === 0 ? DEBATE_MOMENTUM.first : i === n - 1 ? DEBATE_MOMENTUM.last : i === 1 ? DEBATE_MOMENTUM.second : 0;
+      c.momentum += m; moved[c.id] = m;
+    });
   } else {
     const swing = Math.min(2, (scored[0].s - scored[1].s) / 15 + 0.3);
     state.general.shift += win.party === 'D' ? swing : -swing;
   }
   for (const { c } of scored) c.prep = 0;
-  state.lastDebate = { date: debate.date, winner: win.id, title: debate.title || 'Debate' };
-  log(state, `${debate.title || 'Debate'}: ${win.name} is judged the winner.`);
+  const after = debate.phase === 'primary' ? partyPoll(state, debate.party) : generalPoll(state);
+  const key = c => (debate.phase === 'primary' ? c.id : c.party);
+  state.lastDebate = { date: debate.date, phase: debate.phase, party: debate.party, title, winner: win.id,
+    ranking: scored.map(({ c }, i) => ({ id: c.id, name: c.name, party: c.party, rank: i + 1, momentum: moved[c.id] || 0,
+      pollBefore: before[key(c)] ?? 0, pollAfter: after[key(c)] ?? 0 })) };
+  const rest = scored.length > 2 ? ` ${scored[1].c.name} is second; ${scored[scored.length - 1].c.name} finishes last.` : '';
+  log(state, `${title}: ${win.name} is judged the winner.${rest}`);
 }
 
 export const simScore = (c, rand) => c.ratings.debate + c.prep + gauss(rand) * 12;

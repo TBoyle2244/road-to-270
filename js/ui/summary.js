@@ -3,6 +3,7 @@ import { getElection } from '../data/index.js';
 import { money, placeInfo } from '../engine/util.js';
 import { esc, pin, colorOf, partyName, helpLink } from './common.js';
 import { projectedEV } from './board.js';
+import { debateRanking } from './event-modal.js';
 
 const delta = (n, digits = 0) => {
   const v = Number(n.toFixed(digits));
@@ -44,6 +45,7 @@ export function summarySheet(prev, next) {
   return `<div class="sheet weekover" role="dialog" aria-modal="true" aria-labelledby="w-title">
     <div class="ribbon red"><b id="w-title">Week ${prev.week + 1} over</b>${helpLink('week')}</div>
     <div class="wo-cards">${cards}</div>
+    ${next.lastDebate && next.lastDebate.date !== prev.lastDebate?.date ? `<h3>${esc(next.lastDebate.title.replace(' (game)', ''))}</h3>${debateRanking(next, next.lastDebate)}` : ''}
     ${newResults.length ? `<h3>Results</h3><ul class="log">${newResults.join('')}</ul>` : ''}
     ${news.length ? `<h3>Headlines</h3><ul class="log">${news.join('')}</ul>` : ''}
     <button class="primary" style="width:100%;margin-top:1rem" data-act="summary-ok">Continue</button>

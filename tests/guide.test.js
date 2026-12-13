@@ -59,3 +59,10 @@ test('guide explains debate advice staff and dropout endorsements', async () => 
 test('guide names the real 1976 delegate rules', () => {
   for (const s of ['Illinois, Pennsylvania and Texas', 'California and Maryland', 'Mississippi, Iowa and New York', '15%']) assert.ok(text.includes(s), s);
 });
+
+test('guide states the real debate momentum numbers', async () => {
+  const { DEBATE_MOMENTUM } = await import('../js/engine/debates.js');
+  const html = guideScreen(true, 'debates');
+  assert.ok(html.includes(`winner gains ${DEBATE_MOMENTUM.first} momentum`));
+  assert.ok(html.includes(`last place ${DEBATE_MOMENTUM.last}`));
+});
