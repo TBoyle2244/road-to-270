@@ -212,3 +212,10 @@ details.faq p { margin: .4rem 0 0; }
 .sheet.debate .last { background: var(--paper); border-radius: 10px; padding: .6rem .8rem; margin-bottom: .6rem; }
 .sheet.debate .last p { margin: 0 0 .3rem; }
 .sheet.debate h2 { font-size: 1.25rem; line-height: 1.25; }
+
+.qmark { display: inline-grid; place-items: center; width: 22px; height: 22px; min-height: 22px; padding: 0; margin-left: .35rem; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: var(--muted); font: 700 .75rem/1 var(--sans); vertical-align: middle; position: relative; }
+.qmark::after { content: ''; position: absolute; inset: -11px; } /* 44px tap area */
+.ribbon .qmark { margin-left: auto; flex: none; }
+.ribbon.red .qmark, .sheet.debate .ribbon .qmark { color: #fff; }
+.rounds-head { font: 600 .8rem var(--slab); text-transform: uppercase; color: var(--muted); margin: .8rem .2rem -.2rem; display: flex; align-items: center; }
+.guide-float { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 10; box-shadow: 0 4px 14px rgba(15,25,60,.35); padding: .6rem 1.4rem; }

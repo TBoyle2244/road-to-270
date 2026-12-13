@@ -1,7 +1,7 @@
 // "Week over" card: what changed for each contender this week.
 import { getElection } from '../data/index.js';
 import { money, placeInfo } from '../engine/util.js';
-import { esc, pin, colorOf, partyName } from './common.js';
+import { esc, pin, colorOf, partyName, helpLink } from './common.js';
 import { projectedEV } from './board.js';
 
 const delta = (n, digits = 0) => {
@@ -42,7 +42,7 @@ export function summarySheet(prev, next) {
   const news = next.log.slice(prev.log.length).filter(l => !/ wins with /.test(l.text)).slice(-4)
     .map(l => `<li>${esc(l.text)}</li>`);
   return `<div class="sheet weekover" role="dialog" aria-modal="true" aria-labelledby="w-title">
-    <div class="ribbon red"><b id="w-title">Week ${prev.week + 1} over</b></div>
+    <div class="ribbon red"><b id="w-title">Week ${prev.week + 1} over</b>${helpLink('week')}</div>
     <div class="wo-cards">${cards}</div>
     ${newResults.length ? `<h3>Results</h3><ul class="log">${newResults.join('')}</ul>` : ''}
     ${news.length ? `<h3>Headlines</h3><ul class="log">${news.join('')}</ul>` : ''}

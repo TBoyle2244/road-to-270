@@ -1,5 +1,5 @@
 import { getElection, YEARS } from '../data/index.js';
-import { esc, partyName, lastName, D_COLORS, R_COLORS } from './common.js';
+import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink } from './common.js';
 
 export const CUSTOM_POINTS = 240;
 const RATING_LABELS = { money: 'Fundraising', charisma: 'Charisma', organization: 'Organization', debate: 'Debating' };
@@ -21,7 +21,7 @@ export function renderSetup(app, hasSave) {
   if (su.party) {
     const list = e.candidates.filter(c => c.party === su.party);
     field = `<section class="card stack">
-      <h2>Who are you running as?</h2>
+      <h2>Who are you running as? ${helpLink('polls')}</h2>
       <div class="field">
         ${list.map((c, i) => `<button class="badge-pick" data-act="pick" data-id="${c.id}" aria-pressed="${su.pick === c.id}">
           <span class="pin" style="--c:${colors[su.party][i % colors[su.party].length]}">${esc(lastName(c.name))}</span>${esc(c.name)}</button>`).join('')}

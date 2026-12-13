@@ -5,14 +5,14 @@ import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
 import { staffOf, ROLE_LABELS, ROLE_HELP, HIRE_COST } from '../engine/staff.js';
 import { debateOptions, DEBATE_ROUNDS } from '../engine/debatePlay.js';
-import { esc, fmtDate, fmtShort, partyName, pin } from './common.js';
+import { esc, fmtDate, fmtShort, partyName, pin, helpLink } from './common.js';
 import { ideologyWord } from './setup.js';
 
 export function eventSheet(game, id) {
   const ev = getEvent(game.year, id);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ev-title">
     <div class="dateline">${fmtDate(ev.date)}${ev.game ? ' · What-if, not history' : ' · Really happened'}</div>
-    <h2 id="ev-title">${esc(ev.title.replace(' (what-if)', ''))}</h2>
+    <h2 id="ev-title">${esc(ev.title.replace(' (what-if)', ''))} ${helpLink('events')}</h2>
     <p>${esc(ev.text)}</p>
     ${ev.choices.map((c, i) => `<button class="opt" data-act="choose" data-id="${ev.id}" data-i="${i}">${esc(c.label)}</button>`).join('')}
   </div>`;
@@ -25,7 +25,7 @@ export function vpSheet(game) {
   const ballots = conv ? (conv.ballots > 1 ? `after ${conv.ballots} ballots` : 'on the first ballot') : '';
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vp-title">
     <div class="dateline">${fmtDate(e.conventions[p])}</div>
-    <h2 id="vp-title">You're the ${partyName(p)} nominee</h2>
+    <h2 id="vp-title">You're the ${partyName(p)} nominee ${helpLink('conventions')}</h2>
     <p>The convention nominated you ${ballots}. Now pick a running mate. Their home state leans your way, and the ticket's balance matters.</p>
     ${e.vpShortlist[p].map(v => `<button class="opt" data-act="vp" data-id="${v.id}">${esc(v.name)}
       <small>${esc(placeInfo(game.year, v.home).name)} (${placeInfo(game.year, v.home).ev} electoral votes) · ${ideologyWord(v.ideology)}</small></button>`).join('')}
@@ -55,7 +55,7 @@ export function targetSheet(game, action, queue = []) {
     });
   }
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t-title">
-    <h2 id="t-title">${ACTION_LABELS[action]}: where?</h2>
+    <h2 id="t-title">${ACTION_LABELS[action]}: where? ${helpLink('map')}</h2>
     <p class="muted">${money(COST[action])} each time.${game.phase === 'general' ? ' Sorted by how much a state could swing the race.' : ' Sorted by contest date.'}</p>
     ${rows.map(r => ({ ...r, note: action === 'campaignState' && slotCost(game, game.candidates[game.playerId], action, r.code, loc) > 1 ? `${r.note} · +1 action to travel` : r.note }))
       .map(r => `<button class="opt" data-act="target" data-action="${action}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}</small></button>`).join('') || '<p>No states left to contest.</p>'}
@@ -70,7 +70,7 @@ export function hireSheet(game, queue = []) {
   const taken = new Set([...staffOf(game, me.id), ...queued].map(p => p.role));
   const free = (e.staff || []).filter(p => game.staff[p.id] === null && !taken.has(p.role));
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-title">
-    <h2 id="h-title">Hire someone</h2>
+    <h2 id="h-title">Hire someone ${helpLink('staff')}</h2>
     <p class="muted">${money(HIRE_COST)} to hire, then wages every week. One person per job. Staff from campaigns that fold become free.</p>
     ${free.map(p => `<button class="opt" data-act="qsheet" data-action="recruit" data-target="${p.id}">${esc(p.name)}<small>${ROLE_LABELS[p.role]}: ${ROLE_HELP[p.role]}</small></button>`).join('') || '<p>Nobody is available right now.</p>'}
     <button class="opt" data-act="close">Cancel</button></div>`;
@@ -81,7 +81,7 @@ export function endorseSheet(game, queue = []) {
   const me = game.candidates[game.playerId];
   const list = (e.endorsers || []).filter(x => x.party === me.party);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="e-title">
-    <h2 id="e-title">Ask for an endorsement</h2>
+    <h2 id="e-title">Ask for an endorsement ${helpLink('endorsements')}</h2>
     <p class="muted">Better odds with momentum, charisma, good polls, and views close to theirs. A win boosts you in their part of the country.</p>
     ${list.map(x => {
       const who = game.endorsers[x.id];
@@ -101,7 +101,7 @@ export function floorSheet(game) {
   const others = people.filter(c => c.id !== me.id);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="f-title">
     <div class="dateline">${fmtDate(e.conventions[f.party])} · Round ${f.round} of 3</div>
-    <h2 id="f-title">Convention floor fight</h2>
+    <h2 id="f-title">Convention floor fight ${helpLink('conventions')}</h2>
     <p>${need} delegates wins. Make your move, then the roll call begins.</p>
     ${people.map(c => `<div class="next"><span>${esc(c.name)}${c.active ? '' : ' (released)'}</span><b>${c.delegates}</b></div>`).join('')}
     ${f.notes.length ? `<p class="muted" style="margin-top:.5rem">${esc(f.notes[f.notes.length - 1])}</p>` : ''}
@@ -127,7 +127,7 @@ export function debateSheet(game) {
     const won = w?.id === me.id;
     return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
       <div class="ribbon ${won ? '' : 'red'}"><b id="d-title">${won ? 'You won the debate' : `${esc(w?.name || 'Your opponent')} won the debate`}</b></div>
-      <p>${title}${live.simulated ? ' (simulated)' : ''}.</p>
+      <p>${title}${live.simulated ? ' (simulated)' : ''}. ${helpLink('debates')}</p>
       <p class="muted">${d.phase === 'primary' ? 'Debate winners gain momentum; the last-place finisher loses some.' : 'The winner gains up to 2 points nationwide.'}</p>
       <button class="primary" style="width:100%" data-act="debate-done">Continue</button></div>`;
   }
@@ -137,7 +137,7 @@ export function debateSheet(game) {
   if (!live) {
     return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
       <div class="dateline">${fmtDate(d.date)}</div>
-      <h2 id="d-title">${title}</h2>
+      <h2 id="d-title">${title} ${helpLink('debates')}</h2>
       ${d.note ? `<p class="muted">${esc(d.note)}</p>` : ''}
       <div class="stage">${stage.map(c => pin(game, c.id, 'md')).join('')}</div>
       <p>Your debate prep: <b>${me.prep}</b> of 45. Play it yourself and answer ${DEBATE_ROUNDS} questions, or let it play out on its own.</p>
@@ -148,7 +148,7 @@ export function debateSheet(game) {
   const issueId = live.questions[live.round];
   const meter = Math.max(5, Math.min(95, 50 + live.points * 1.6));
   return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
-    <div class="dateline">${title} · Question ${live.round + 1} of ${DEBATE_ROUNDS}</div>
+    <div class="dateline">${title} · Question ${live.round + 1} of ${DEBATE_ROUNDS} ${helpLink('debates')}</div>
     ${live.last ? `<div class="last"><p class="muted">Last question: you chose "${esc(live.last.answer)}"</p><p><b>${esc(live.last.feedback)}</b></p><p class="muted">${esc(live.last.rival)}</p></div>` : ''}
     <div class="meter" aria-label="Audience reaction"><span>Audience</span><div class="track"><div class="fill" style="width:${meter}%"></div></div></div>
     <h2 id="d-title">"${esc(e.debateQuestions?.[issueId] || issueId)}"</h2>

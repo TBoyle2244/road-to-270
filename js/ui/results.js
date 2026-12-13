@@ -1,5 +1,5 @@
 import { getElection } from '../data/index.js';
-import { esc, fmtDate, partyName, pin } from './common.js';
+import { esc, fmtDate, partyName, pin, helpLink } from './common.js';
 import { usMap } from './board.js';
 import { nightSteps } from '../engine/night.js';
 import { historyDiff } from '../engine/history.js';
@@ -19,7 +19,7 @@ export function electionNight(game, step) {
   const done = step >= steps.length - 1;
   return `<div class="bunting"></div><section class="card">
     <div class="dateline">${fmtDate(e.electionDay)} · ${cur.label}</div>
-    <h1>Election night</h1>
+    <h1>Election night ${helpLink('general')}</h1>
     <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b> <span class="muted">(270 to win)</span></p>
     <div class="ev-bar"><div style="width:${ev.D / 5.38}%;background:var(--dem)"></div><div style="flex:1"></div><div style="width:${ev.R / 5.38}%;background:var(--rep)"></div></div>
     ${usMap(game, 'D', { cells: Object.fromEntries(e.states.map(st => [st.code, revealed[st.code]

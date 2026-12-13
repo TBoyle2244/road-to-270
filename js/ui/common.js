@@ -30,3 +30,6 @@ export const fmtDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('e
 export const fmtShort = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export const partyName = p => (p === 'D' ? 'Democratic' : 'Republican');
+
+// Small ? that opens How to Play at one section.
+export const helpLink = section => `<button class="qmark" data-act="guide" data-section="${section}" aria-label="How this works">?</button>`;

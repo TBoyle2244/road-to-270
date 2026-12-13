@@ -4,7 +4,7 @@ import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin, thirdPartyShare } from '../engine/general.js';
 import { money, placeInfo } from '../engine/util.js';
 import { staffOf, ROLE_LABELS, HIRE_COST } from '../engine/staff.js';
-import { esc, pin, colorOf, fmtDate, fmtShort, partyName } from './common.js';
+import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
 import { board } from './board.js';
 
 const HELP = {
@@ -63,7 +63,7 @@ function campaignTab(app) {
     }).join('') || '<p class="muted">No contests left. The convention decides.</p>'}</section>`;
 
   return `<section class="card">
-      <h2>${esc(me.name)}</h2>${status}
+      <h2>${esc(me.name)} ${helpLink('polls')}</h2>${status}
       ${me.money < 0 ? `<p style="color:var(--rep)"><b>You're in debt.</b> Below -$200K the campaign folds. Fundraise.</p>` : ''}
     </section>${upcoming}`;
 }
@@ -80,9 +80,9 @@ function teamCard(app, left) {
   const me = g.candidates[g.playerId];
   const team = staffOf(g, me.id);
   const mine = (e.endorsers || []).filter(x => g.endorsers[x.id] === me.id);
-  return `<section class="card"><h3>Your team</h3>
+  return `<section class="card"><h3>Your team ${helpLink('staff')}</h3>
     ${team.map(p => `<div class="next"><span>${esc(p.name.replace(' (game)', ''))}</span><span class="muted">${ROLE_LABELS[p.role]}</span></div>`).join('') || '<p class="muted">No senior staff yet.</p>'}
-    <p style="margin-top:.6rem"><b>Endorsements:</b> ${mine.map(x => esc(x.name)).join(', ') || 'none yet'}</p>
+    <p style="margin-top:.6rem"><b>Endorsements</b> ${helpLink('endorsements')}<b>:</b> ${mine.map(x => esc(x.name)).join(', ') || 'none yet'}</p>
     <div class="actions">
       <button data-act="sheet" data-kind="hire" ${left > 0 && me.money >= HIRE_COST ? '' : 'disabled'}>Hire someone<small>${money(HIRE_COST)} plus wages</small></button>
       <button data-act="sheet" data-kind="endorse" ${left > 0 ? '' : 'disabled'}>Ask for an endorsement<small>A chance, not a promise</small></button>
@@ -148,7 +148,7 @@ function pollsTab(g) {
       for (const st of e2.states) { sum += thirdPartyShare(g, st.code, t.id) * st.ev; w += st.ev; }
       return `<p class="muted">${esc(t.name)} (independent): about ${(sum / w).toFixed(1)}%</p>`;
     }).join('');
-    return `<section class="card"><h2>National</h2><p class="big-result">${natLine(g)}</p>${third}${trendChart(g)}</section>
+    return `<section class="card"><h2>National ${helpLink('general')}</h2><p class="big-result">${natLine(g)}</p>${third}${trendChart(g)}</section>
       <section class="card"><h2>Closest states</h2>${close.map(({ st, m }) =>
         `<div class="next"><span>${esc(st.name)} (${st.ev})</span><b style="color:${m >= 0 ? 'var(--dem)' : 'var(--rep)'}">${m >= 0 ? 'D' : 'R'}+${Math.abs(m).toFixed(1)}</b></div>`).join('')}</section>`;
   }
@@ -157,7 +157,7 @@ function pollsTab(g) {
     const rows = Object.entries(nat).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, value: v, label: `${v.toFixed(0)}%` }));
     const dels = Object.values(g.candidates).filter(c => c.party === p && c.delegates > 0).sort((a, b) => b.delegates - a.delegates)
       .map(c => ({ id: c.id, value: c.delegates, label: String(c.delegates) }));
-    return `${p === g.playerParty ? `<section class="card"><h2>Your race, week by week</h2>${trendChart(g)}</section>` : ''}<section class="card"><h2>${partyName(p)} race</h2>
+    return `${p === g.playerParty ? `<section class="card"><h2>Your race, week by week ${helpLink('polls')}</h2>${trendChart(g)}</section>` : ''}<section class="card"><h2>${partyName(p)} race ${helpLink('primaries')}</h2>
       <h3>National poll</h3>${bars(g, rows, Math.max(50, ...rows.map(r => r.value)))}
       ${dels.length ? `<h3 style="margin-top:1rem">Delegates (${e.delegatesToWin[p]} to win)</h3>${bars(g, dels, e.delegatesToWin[p])}` : ''}</section>`;
   }).join('');
@@ -170,7 +170,7 @@ function issuesTab(app) {
   const left = ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue);
   const started = g.contestsDone.length > 0;
   const real = e.candidates.find(c => c.id === me.id);
-  return `<section class="card"><h2>Where you stand</h2>
+  return `<section class="card"><h2>Where you stand ${helpLink('issues')}</h2>
     <p class="muted">A speech puts an issue front and center for ${3} weeks: it doubles that position's pull, good or bad.
     ${started ? 'Switching a position now costs 3 momentum: the press will call it a flip-flop.' : 'You can set positions for free until Iowa votes.'}</p></section>
     ${(e.issues || []).map(issue => {
@@ -189,7 +189,7 @@ function issuesTab(app) {
 }
 
 function newsTab(g) {
-  return `<section class="card"><h2>Campaign news</h2><ul class="log">${[...g.log].reverse().slice(0, 80).map(l =>
+  return `<section class="card"><h2>Campaign news ${helpLink('events')}</h2><ul class="log">${[...g.log].reverse().slice(0, 80).map(l =>
     `<li><time>${fmtShort(l.date)}</time>${esc(l.text)}</li>`).join('')}</ul></section>`;
 }
 

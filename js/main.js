@@ -23,7 +23,7 @@ let nightTimer = null;
 
 function render() {
   const g = app.game;
-  if (app.screen === 'guide') root.innerHTML = guideScreen(!!g);
+  if (app.screen === 'guide') root.innerHTML = guideScreen(!!g, app.guideFocus);
   else if (app.screen === 'setup') root.innerHTML = renderSetup(app, !!loadGame());
   else if (app.screen === 'night') root.innerHTML = electionNight(g, app.night);
   else if (app.screen === 'results' && app.tab !== 'news') root.innerHTML = resultsScreen(g);
@@ -117,8 +117,15 @@ const handlers = {
     app.sheet = { kind: 'state', code: d.code };
   },
   'summary-ok': () => { app.summary = null; },
-  guide: () => { app.back = app.screen; app.screen = 'guide'; app.sheet = null; scrollTo(0, 0); },
-  'guide-close': () => { app.screen = app.back || 'setup'; scrollTo(0, 0); },
+  guide: d => {
+    if (app.screen !== 'guide') { app.back = app.screen; app.backScroll = scrollY; }
+    app.screen = 'guide'; app.guideFocus = d.section || null;
+    render();
+    const el = app.guideFocus && document.getElementById(`g-${app.guideFocus}`);
+    if (el) el.scrollIntoView({ block: 'start' }); else scrollTo(0, 0);
+    return true;
+  },
+  'guide-close': () => { app.screen = app.back || 'setup'; render(); scrollTo(0, app.backScroll || 0); return true; },
   unqueue: d => { app.queue.splice(Number(d.i), 1); },
   close: () => { app.sheet = null; },
   'withdraw-ask': () => { app.sheet = { kind: 'withdraw' }; },

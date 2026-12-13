@@ -5,7 +5,7 @@ import { generalMargin } from '../engine/general.js';
 import { money } from '../engine/util.js';
 import { COST } from '../engine/actions.js';
 import { HIRE_COST } from '../engine/staff.js';
-import { esc, pin, colorOf, fmtShort, partyName } from './common.js';
+import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
 
 // Small Northeast states get labels in a column on the right with leader lines.
@@ -127,10 +127,11 @@ export function board(app, left) {
   }).join('');
   return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : 'var(--rep)'}">
     <div class="chips">${chips(g)}</div>
-    <div class="ribbon"><b>Week ${g.week + 1}</b><span>${esc(sub)}</span></div>
+    <div class="ribbon"><b>Week ${g.week + 1}</b><span>${esc(sub)}</span>${helpLink('map')}</div>
     ${!general ? `<div class="party-toggle"><button data-act="mapParty" data-party="D" class="${party === 'D' ? 'on' : ''}">Democrats</button><button data-act="mapParty" data-party="R" class="${party === 'R' ? 'on' : ''}">Republicans</button></div>` : ''}
     ${usMap(g, party)}
     ${debate ? `<p class="board-note">Next debate ${fmtShort(debate.date)}: ${esc(debate.title)} · your prep ${me.prep}</p>` : ''}
+    <div class="rounds-head">Actions ${helpLink('actions')}</div>
     <div class="rounds">${roundBtns}</div>
   </section>`;
 }
@@ -155,7 +156,7 @@ export function stateSheet(game, code, loc, left) {
   const travel = code !== loc && (e.states.find(s => s.code === loc)?.region !== st.region);
   const rallyCost = travel ? 2 : 1;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
-    <h2 id="s-title">${esc(st.name)}</h2>${info}
+    <h2 id="s-title">${esc(st.name)} ${helpLink(general ? 'general' : 'primaries')}</h2>${info}
     <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || me.money < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
     <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || me.money < COST.runAds ? 'disabled' : ''}>Run TV ads<small>${money(COST.runAds)} · 1 action, no travel needed</small></button>
     <button class="opt" data-act="close">Close</button></div>`;

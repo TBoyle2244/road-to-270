@@ -24,3 +24,22 @@ test('guide renders every section and the FAQ', () => {
   assert.ok(FAQ.length >= 10);
   assert.ok(html.includes('guide-close'));
 });
+
+test('every ? link points at a real guide section', async () => {
+  const { GUIDE_IDS } = await import('../js/ui/guide.js');
+  const fs = await import('node:fs');
+  const used = new Set();
+  for (const f of fs.readdirSync('js/ui')) {
+    for (const m of fs.readFileSync(`js/ui/${f}`, 'utf8').matchAll(/helpLink\(([^)]*)\)/g)) {
+      for (const id of m[1].matchAll(/'([a-z]+)'/g)) used.add(id[1]);
+    }
+  }
+  assert.ok(used.size >= 8, `only ${used.size} sections linked`);
+  for (const id of used) assert.ok(GUIDE_IDS.includes(id), `no guide section "${id}"`);
+});
+
+test('guide opens at the requested section', () => {
+  const html = guideScreen(true, 'debates');
+  assert.match(html, /id="g-debates" open/);
+  assert.doesNotMatch(html, /id="g-week" open/);
+});
