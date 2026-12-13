@@ -15,3 +15,12 @@ test('effects are described as helps and hurts', () => {
   assert.deepEqual(helps, ['+3 momentum', '+1 organization']);
   assert.deepEqual(hurts, ['-2 in the national polls for your party', '-$50K']);
 });
+
+test('history can be hidden until after you choose', async () => {
+  const store = {};
+  globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  const { getPrefs, setPref } = await import('../js/ui/prefs.js');
+  assert.equal(getPrefs().history, 'before');
+  setPref('history', 'after');
+  assert.equal(getPrefs().history, 'after');
+});

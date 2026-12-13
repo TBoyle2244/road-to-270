@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.12.0';
+export const VERSION = '1.13.0';
 
 export const CHANGELOG = [
+  { version: '1.13.0', date: '2026-12-13', notes: 'New setting: see what really happened in events before you choose, or only after. Pick it on the start screen or at the bottom of any event.' },
   { version: '1.12.0', date: '2026-12-13', notes: 'Event choices now show what each one helps and hurts, warn when a choice can come back later, and show what the real candidates did.' },
   { version: '1.11.0', date: '2026-12-13', notes: 'No more sudden collapse: going past the debt limit starts a 3-week money crisis, and the game warns you first. If your run ends, the race plays out without you so you see who won, and you can go back one week and try again. Game money now matches real 1976 dollars: the primary spending limit is the full $10.9 million, with a warning at 80%.' },
   { version: '1.10.0', date: '2026-12-13', notes: 'Real 1976 delegate rules: Democratic loophole primaries in Illinois, Pennsylvania and Texas; Republican winner-take-all in California and Maryland, district sweeps in Texas and Alabama, uncommitted delegates from Mississippi, Iowa and New York; no 15% cutoff for Republicans. Tap a state to see its rule.' },

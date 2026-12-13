@@ -10,14 +10,16 @@ import { updatePolls } from './engine/polls.js';
 import { NEEDS_TARGET, planSlots, projectedMoney } from './engine/actions.js';
 import { diff } from './engine/difficulty.js';
 import { simulateRest } from './engine/spectate.js';
+import { getEvent } from './engine/events.js';
 import { CRISIS_WEEKS } from './engine/primaries.js';
 import { saveGame, loadGame, clearSave, loadPrevious } from './engine/save.js';
+import { getPrefs, setPref } from './ui/prefs.js';
 import { renderSetup, defaultSetup } from './ui/setup.js';
 import { guideScreen } from './ui/guide.js';
 import { renderGame } from './ui/campaign.js';
 import { stateSheet } from './ui/board.js';
 import { summarySheet } from './ui/summary.js';
-import { debateSheet, floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet } from './ui/event-modal.js';
+import { debateSheet, floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet, revealSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, nightLength } from './ui/results.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
@@ -76,7 +78,8 @@ function render() {
   let sheet = '';
   if (g && app.screen === 'game') {
     if (app.summary) sheet = summarySheet(app.summary, g);
-    else if (g.pending.length) sheet = eventSheet(g, g.pending[0]);
+    else if (app.reveal) sheet = revealSheet(g, app.reveal.id, app.reveal.i);
+    else if (g.pending.length) sheet = eventSheet(g, g.pending[0], getPrefs().history);
     else if (g.pendingDebate != null || g.liveDebate) sheet = debateSheet(g);
     else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
@@ -149,6 +152,7 @@ const handlers = {
   party: d => { app.setup.party = d.party; app.setup.pick = null; },
   pick: d => { app.setup.pick = d.id; },
   difficulty: d => { app.setup.difficulty = d.level; },
+  'history-pref': d => { setPref('history', d.mode); },
   'check-update': () => { checkUpdate(true); return true; },
   'do-update': () => { installUpdate(app.update?.latest); return true; },
   continue: () => {
@@ -218,7 +222,13 @@ const handlers = {
     afterTurn();
     return true;
   },
-  choose: d => { app.game = resolveEvent(app.game, d.id, Number(d.i)); saveGame(app.game); },
+  choose: d => {
+    const ev = getEvent(app.game.year, d.id);
+    app.game = resolveEvent(app.game, d.id, Number(d.i)); saveGame(app.game);
+    if (getPrefs().history === 'after' && ev && !ev.game && ev.real?.length) app.reveal = { id: d.id, i: Number(d.i) };
+  },
+  'reveal-ok': () => { app.reveal = null; },
+  'history-mode': d => { setPref('history', d.mode); },
   debate: d => {
     const r = rng(app.game.seed, app.game.rngState);
     if (d.kind === 'play') app.game = startDebate(app.game, r);

@@ -264,3 +264,5 @@ details.faq p { margin: .4rem 0 0; }
 .opt.real-pick .tag { display: block; width: fit-content; margin-bottom: .3rem; }
 .history-note { margin-top: .9rem; padding: .6rem .7rem; border-radius: 8px; background: rgba(0,0,0,.04); font-size: .88rem; }
 .history-note p { margin: .35rem 0 0; }
+.history-toggle { font-size: .8rem; color: var(--muted); margin-top: .7rem; }
+.linkish { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; min-height: 0; }

@@ -34,15 +34,34 @@ function realBox(game, ev, real) {
   return `<div class="history-note"><b>What really happened</b>${rows.map(r => `<p><b>${esc(whoName(game, r.who))}:</b> ${esc(r.text)}${r.choice != null && !real.mine ? ` <i>(closest choice: "${esc(ev.choices[r.choice]?.label || '')}")</i>` : ''}</p>`).join('')}</div>`;
 }
 
-export function eventSheet(game, id) {
+const historyToggle = mode => `<p class="history-toggle">History shown ${mode === 'after' ? 'after you choose' : 'before you choose'} · <button class="linkish" data-act="history-mode" data-mode="${mode === 'after' ? 'before' : 'after'}">Show it ${mode === 'after' ? 'before' : 'after'} instead</button></p>`;
+
+// Shown after a choice when history is set to "after you choose".
+export function revealSheet(game, id, picked) {
   const ev = getEvent(game.year, id);
   const real = realHistory(game, ev);
+  const same = real.mine && real.mine.choice === picked;
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rv-title">
+    <div class="dateline">${fmtDate(ev.date)} · Really happened</div>
+    <h2 id="rv-title">${esc(ev.title)}</h2>
+    <p>You chose: <b>${esc(ev.choices[picked]?.label || '')}</b>${real.mine ? (same ? ` <span class="tag">Same as ${esc(whoName(game, real.mine.who))}</span>` : ` <span class="tag">${esc(whoName(game, real.mine.who))} chose differently</span>`) : ''}</p>
+    ${real.mine && !same && real.mine.choice != null ? `<p>${esc(whoName(game, real.mine.who))}'s choice: <b>${esc(ev.choices[real.mine.choice].label)}</b></p>` : ''}
+    ${realBox(game, ev, real)}
+    <button class="primary" style="width:100%;margin-top:.8rem" data-act="reveal-ok">Continue</button>
+  </div>`;
+}
+
+export function eventSheet(game, id, mode = 'before') {
+  const ev = getEvent(game.year, id);
+  const hide = mode === 'after' && !ev.game;
+  const real = hide ? { mine: null, all: [] } : realHistory(game, ev);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ev-title">
     <div class="dateline">${fmtDate(ev.date)}${ev.game ? ' · What-if, not history' : ' · Really happened'}</div>
     <h2 id="ev-title">${esc(ev.title.replace(' (what-if)', ''))} ${helpLink('events')}</h2>
     <p>${esc(ev.text)}</p>
     ${ev.choices.map((c, i) => choiceButton(game, ev, c, i, real)).join('')}
-    ${realBox(game, ev, real)}
+    ${hide ? '<p class="history-note">You will see what really happened after you choose.</p>' : realBox(game, ev, real)}
+    ${ev.game ? '' : historyToggle(mode)}
   </div>`;
 }
 
