@@ -17,7 +17,7 @@ function makeCandidate(c, startDate, e) {
     entryDate: c.entryDate || null, historicalExit: c.historicalExit || null, custom: !!c.custom,
     money: c.ratings.money * 5, momentum: 0, org: c.ratings.organization,
     delegates: 0, active: !c.entryDate || c.entryDate <= startDate, exitReason: null,
-    presence: {}, ads: {}, prep: 0, endorsements: 0,
+    presence: {}, ads: {}, hits: {}, negativity: 0, prep: 0, endorsements: 0,
   };
 }
 
@@ -58,7 +58,7 @@ export function newGame({ year, party, playerId, custom, seed = Date.now() % 214
     staff: initialStaff(e, candidates), endorsers: initialEndorsers(e),
     contestsDone: [], debatesDone: [], eventsFired: [], pending: [], eventChoices: {},
     conventionsDone: { D: false, R: false }, nominees: { D: null, R: null }, vp: { D: null, R: null },
-    general: { shift: 0, presence: { D: {}, R: {} }, ads: { D: {}, R: {} }, national: { D: 0, R: 0 } },
+    general: { shift: 0, presence: { D: {}, R: {} }, ads: { D: {}, R: {} }, hits: { D: {}, R: {} }, national: { D: 0, R: 0 } },
     awaitingVp: false, results: null, outcome: null,
     log: [{ date: e.startDate, text: `The ${year} campaign begins.` }],
   };

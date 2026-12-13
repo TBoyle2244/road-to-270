@@ -17,11 +17,12 @@ const HELP = {
   campaignState: 'Rallies and handshakes in one state',
   seekEndorsement: 'Chance at a big-name backer',
   runAds: 'TV time in one state',
+  attackAds: 'Negative TV against a rival in one state',
   nationalAd: 'Prime-time address to the whole country',
   debatePrep: 'Get ready for the next debate',
 };
 
-const SHORT = { nationalAd: 'Nat. TV', recruit: 'Hire', fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', debatePrep: 'Prep', giveSpeech: 'Speech', changeStance: 'Switch' };
+const SHORT = { nationalAd: 'Nat. TV', recruit: 'Hire', fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', attackAds: 'Attack', debatePrep: 'Prep', giveSpeech: 'Speech', changeStance: 'Switch' };
 const ISSUE_ACTIONS = new Set(['giveSpeech', 'changeStance', 'recruit', 'seekEndorsement']);
 
 const PHASE = { invisible: 'Before the primaries', primaries: 'Primary season', convention: 'Conventions', general: 'General election', results: 'Results' };

@@ -157,7 +157,7 @@ export default {
     realMoment: 'Some debates include a choice that really happened. Play Reagan at Nashua and you may be offered "I am paying for this microphone!" Play Carter in Cleveland and you may be offered the line about your daughter Amy.',
     realMomentHurts: 'Not every real moment was a good one.',
     historyRepeat: 'Kennedy can beat Carter, Bush can stop Reagan, and states can flip.',
-    whoFirst: 'Ronald Reagan is the easiest start: charisma, money and a clear message. Jimmy Carter has the presidency but a bad economy and a primary challenge. Ted Kennedy and George H. W. Bush are real challenges.',
+    whoFirst: 'Ronald Reagan is the easiest start: charisma, money and a clear message. Jimmy Carter has the presidency but a bad economy and a primary challenge. Ted Kennedy and George H. W. Bush are real challenges. As Kennedy, the real path is the one he tried: keep Carter short of a majority, then win the convention floor by offering Jerry Brown the vice presidency and courting his delegates.',
   },
 
   // Independents in the general election. John Anderson left the Republican race on April 24, 1980.
@@ -173,7 +173,8 @@ export default {
     AR: 20.5, AZ: 21, CO: 21, KS: 21, LA: 21, MI: 21, MN: 21, NE: 21, NM: 21, NY: 21, ND: 21, SD: 21, WI: 21, WY: 21,
     IA: 22, MT: 22, NV: 22, UT: 22, CA: 23, ID: 23, OR: 23, WA: 23, HI: 23, AK: 25 },
 
-  // Real campaign-finance rules for 1980 (Federal Election Campaign Act as amended). TODO: verify figures against FEC records.
+  // Real campaign-finance rules for 1980 (Federal Election Campaign Act as amended).
+  // $14.7M primary limit: Christian Science Monitor, April 28, 1980. $29.4M general grant: the amount Carter tried to deny Reagan.
   rules: {
     moneyScale: 1,
     primary: { matching: true, matchingRate: 0.5, matchingStart: '1980-01-01', spendingLimit: 14700 },
@@ -255,11 +256,11 @@ export default {
     C('1980-03-04', 'MA', 'R', 42, 'primary'), C('1980-03-04', 'VT', 'R', 19, 'primary'), C('1980-03-08', 'SC', 'R', 25, 'primary'),
     C('1980-03-11', 'AL', 'R', 27, 'primary'), C('1980-03-11', 'FL', 'R', 51, 'primary'), C('1980-03-11', 'GA', 'R', 36, 'primary'),
     C('1980-03-18', 'IL', 'R', 92, 'primary'), C('1980-03-25', 'CT', 'R', 35, 'primary'), C('1980-03-25', 'NY', 'R', 123, 'primary'),
-    C('1980-04-01', 'KS', 'R', 32, 'primary'), C('1980-04-01', 'WI', 'R', 34, 'primary'), C('1980-04-05', 'LA', 'R', 31, 'primary'),
+    C('1980-04-01', 'KS', 'R', 35, 'primary'), C('1980-04-01', 'WI', 'R', 34, 'primary'), C('1980-04-05', 'LA', 'R', 29, 'primary'),
     C('1980-04-17', 'ND', 'R', 17, 'caucus'), C('1980-04-19', 'ME', 'R', 21, 'caucus'), C('1980-04-20', 'AK', 'R', 19, 'caucus'),
     C('1980-04-22', 'PA', 'R', 83, 'primary'), C('1980-04-26', 'MN', 'R', 34, 'caucus'), C('1980-04-26', 'MO', 'R', 37, 'caucus'),
-    C('1980-05-03', 'TX', 'R', 80, 'primary'), C('1980-05-03', 'AZ', 'R', 28, 'caucus'), C('1980-05-03', 'OK', 'R', 34, 'caucus'),
-    C('1980-05-06', 'DC', 'R', 14, 'primary'), C('1980-05-06', 'IN', 'R', 54, 'primary'), C('1980-05-06', 'NC', 'R', 40, 'primary'),
+    C('1980-05-03', 'TX', 'R', 80, 'primary'), C('1980-05-03', 'AZ', 'R', 28, 'caucus'), C('1980-05-03', 'OK', 'R', 28, 'caucus'),
+    C('1980-05-06', 'DC', 'R', 14, 'primary'), C('1980-05-06', 'IN', 'R', 56, 'primary'), C('1980-05-06', 'NC', 'R', 40, 'primary'),
     C('1980-05-06', 'TN', 'R', 32, 'primary'), C('1980-05-10', 'WY', 'R', 19, 'caucus'),
     C('1980-05-13', 'MD', 'R', 30, 'primary'), C('1980-05-13', 'NE', 'R', 25, 'primary'), C('1980-05-17', 'DE', 'R', 12, 'caucus'),
     C('1980-05-17', 'HI', 'R', 14, 'caucus'), C('1980-05-20', 'MI', 'R', 82, 'primary'), C('1980-05-20', 'OR', 'R', 29, 'primary'),
@@ -381,6 +382,13 @@ export default {
         { label: 'Wait and hope it eases', effects: { momentum: -3 } },
       ],
       real: [{ who: 'carter', choice: 0, text: 'Carter announced credit controls on March 14. They helped tip the economy into a sharp recession that spring.' }] },
+    { id: 'un-vote', date: '1980-03-04', target: 'carter', title: 'The UN vote on Israeli settlements',
+      text: 'On March 1 the United States voted for a UN Security Council resolution condemning Israeli settlements, including in Jerusalem. Jewish voters and New York Democrats are angry, and the New York primary is three weeks away.',
+      choices: [
+        { label: 'Disavow the vote as a failure of communication', effects: { momentum: -3 } },
+        { label: 'Stand by the vote on principle', effects: { momentum: -4, nationalShift: 0.5 } },
+      ],
+      real: [{ who: 'carter', choice: 0, text: 'Carter said the vote was a mistake in communication. Kennedy won New York and Connecticut on March 25.' }] },
     { id: 'coppola', date: '1980-03-31', target: 'brown', title: 'Live from Madison',
       text: 'Francis Ford Coppola offers to direct a live TV broadcast of your speech the night before the Wisconsin primary.',
       choices: [

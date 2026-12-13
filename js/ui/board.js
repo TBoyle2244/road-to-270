@@ -3,7 +3,7 @@ import { getElection } from '../data/index.js';
 import { STATES } from './us-paths.js';
 import { generalMargin } from '../engine/general.js';
 import { money } from '../engine/util.js';
-import { COST, budgetLeft, actionCost } from '../engine/actions.js';
+import { COST, budgetLeft, actionCost, attackTarget, backlashOf } from '../engine/actions.js';
 import { HIRE_COST, staffOf, upgrades } from '../engine/staff.js';
 import { LIMITS } from '../engine/limits.js';
 import { finance, inGeneral } from '../engine/finance.js';
@@ -205,5 +205,17 @@ export function stateSheet(game, code, loc, left, queue = []) {
     <h2 id="s-title">${esc(st.name)} ${helpLink(general ? 'general' : 'primaries')}</h2>${info}
     <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || budget < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
     <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || budget < actionCost(game, game.candidates[game.playerId], 'runAds', code) ? 'disabled' : ''}>Run TV ads<small>${money(actionCost(game, game.candidates[game.playerId], 'runAds', code))} · 1 action, no travel needed${general ? ' · bigger states cost more' : ''}</small></button>
+    ${attackButton(game, code, left, budget, queue)}
     <button class="opt" data-act="close">Close</button></div>`;
+}
+
+// Attack ads: names who gets hit and what the backlash will cost, counting attacks already planned this week.
+function attackButton(game, code, left, budget, queue) {
+  const me = game.candidates[game.playerId];
+  const rival = attackTarget(game, me, code);
+  if (!rival) return '';
+  const planned = queue.filter(q => q.action === 'attackAds').length;
+  const lash = backlashOf(game, { ...me, negativity: (me.negativity || 0) + planned });
+  const cost = actionCost(game, me, 'attackAds', code);
+  return `<button class="opt" data-act="target" data-action="attackAds" data-code="${code}" ${left < 1 || budget < cost ? 'disabled' : ''}>Run attack ads on ${esc(rival.name)}<small>${money(cost)} · 1 action · ${lash >= 0.05 ? `backlash: you lose ${lash.toFixed(1)} momentum` : 'no backlash: you have not gone negative lately'}</small></button>`;
 }

@@ -82,3 +82,19 @@ test('the 1980 guide uses 1980 facts', () => {
   assert.ok(!guideScreen(true, null, 1980).includes('Eugene McCarthy'));
   assert.ok(guideScreen(true, null, 1980).includes('John Anderson'));
 });
+
+test('the March 1980 UN vote costs Carter momentum, and the computer Carter disavows it as he really did', async () => {
+  const { fireEventsInPlace } = await import('../js/engine/events.js');
+  const ev = e.events.find(x => x.id === 'un-vote');
+  assert.ok(ev && ev.real[0].choice === 0);
+  const s = newGame({ year: 1980, party: 'D', playerId: 'kennedy', seed: 4 });
+  s.date = '1980-03-05'; s.candidates.carter.momentum = 0;
+  s.eventsFired = e.events.filter(x => x.id !== 'un-vote').map(x => x.id);
+  fireEventsInPlace(s, '1980-03-01');
+  assert.equal(s.eventChoices['un-vote'].carter, 0);
+  assert.equal(s.candidates.carter.momentum, -3);
+});
+
+test('the 1980 guide tells Kennedy players how to win', () => {
+  assert.match(e.guide.whoFirst, /offering Jerry Brown the vice presidency/);
+});
