@@ -97,7 +97,7 @@ export default {
     { id: 'sanford', name: 'Terry Sanford', party: 'D', home: 'NC', title: 'Former Governor of North Carolina', ideology: -25,
       ratings: { money: 30, charisma: 40, organization: 30, debate: 45 }, historicalExit: '1976-01-23' },
     { id: 'ford', stances: { economy: 'budget', trust: 'experience', panama: 'treaty', busing: 'oppose', abortion: 'amendment', detente: 'continue' }, name: 'Gerald Ford', party: 'R', home: 'MI', title: 'President of the United States', ideology: 25, incumbent: true,
-      ratings: { money: 80, charisma: 45, organization: 75, debate: 45 }, historicalExit: null },
+      ratings: { money: 80, charisma: 45, organization: 75, debate: 52 }, historicalExit: null },
     { id: 'reagan', stances: { economy: 'budget', trust: 'outsider', panama: 'keep', busing: 'oppose', abortion: 'amendment', detente: 'tougher' }, name: 'Ronald Reagan', party: 'R', home: 'CA', title: 'Former Governor of California', ideology: 70,
       ratings: { money: 65, charisma: 85, organization: 60, debate: 75 }, historicalExit: null },
   ],

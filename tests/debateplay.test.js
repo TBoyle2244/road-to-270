@@ -51,12 +51,15 @@ test('playing goes question by question and ends with a result', () => {
   s = startDebate(s, rng(1));
   assert.equal(s.liveDebate.round, 0);
   assert.equal(s.liveDebate.questions.length, DEBATE_ROUNDS);
-  for (let i = 0; i < DEBATE_ROUNDS; i++) {
+  let comebacks = 0;
+  for (let i = 0; !s.liveDebate.result && i < DEBATE_ROUNDS * 2; i++) {
     const opts = debateOptions(s);
     assert.ok(opts.length >= 3);
+    if (s.liveDebate.stage === 'comeback') { comebacks++; assert.ok(s.liveDebate.exchange.text, 'rival fires back'); }
     s = answerDebate(s, 0, rng(i + 2));
-    if (i < DEBATE_ROUNDS - 1) assert.ok(s.liveDebate.last.feedback);
+    assert.ok(s.liveDebate.last.feedback);
   }
+  assert.equal(comebacks, DEBATE_ROUNDS, 'every question is a back-and-forth');
   assert.equal(s.pendingDebate, null);
   assert.ok(s.liveDebate.result.winner);
   assert.equal(s.candidates.carter.prep, 0);
@@ -66,7 +69,7 @@ test('good answers beat bad answers', () => {
   const play = (pick, seed) => {
     let s = general(); s.pendingDebate = firstGeneral;
     s = startDebate(s, rng(seed));
-    for (let i = 0; i < DEBATE_ROUNDS; i++) {
+    for (let i = 0; !s.liveDebate.result && i < DEBATE_ROUNDS * 2; i++) {
       const opts = debateOptions(s);
       s = answerDebate(s, pick(opts), rng(seed * 10 + i));
     }
@@ -83,9 +86,19 @@ test('Ford gets the real Eastern Europe trap in the second debate', () => {
   let s = general('ford', 'R'); s.pendingDebate = secondGeneral;
   s = startDebate(s, rng(1));
   const all = [];
-  for (let i = 0; i < DEBATE_ROUNDS; i++) { all.push(...debateOptions(s).map(o => o.kind)); s = answerDebate(s, 0, rng(i)); }
+  for (let i = 0; !s.liveDebate.result && i < DEBATE_ROUNDS * 2; i++) { all.push(...debateOptions(s).map(o => o.kind)); s = answerDebate(s, 0, rng(i)); }
   assert.ok(all.includes('trap'));
   let c = general(); c.pendingDebate = secondGeneral;
   c = startDebate(c, rng(1));
   assert.ok(!debateOptions(c).some(o => o.kind === 'trap'));
+});
+
+test('some questions go to the rival first, and they can take a shot at you', async () => {
+  const { rivalOpening } = await import('../js/engine/debatePlay.js');
+  let s = general(); s.pendingDebate = firstGeneral;
+  s = startDebate(s, rng(4));
+  assert.equal(rivalOpening(s), null, 'you answer the first question first');
+  s = answerDebate(s, 0, rng(1)); s = answerDebate(s, 1, rng(2));
+  const o = rivalOpening(s);
+  assert.ok(o && o.name === 'Gerald Ford' && o.text.includes('Ford'));
 });

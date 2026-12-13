@@ -273,3 +273,10 @@ details.faq p { margin: .4rem 0 0; }
 .deb-rank .delta { position: static; display: inline-block; font-size: .72rem; margin-left: 2px; }
 .deb-rank .delta:not(.up):not(.down) { color: var(--muted); padding: 0; font-weight: 400; }
 .deb-rank .dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--c); margin-right: .35rem; vertical-align: -1px; }
+.exchange { margin: .5rem 0; }
+.exchange .line { margin: .4rem 0; padding: .5rem .65rem; border-radius: 10px; font-size: .9rem; line-height: 1.35; }
+.exchange .line.them { background: rgba(0,0,0,.05); }
+.exchange .line.you { background: rgba(212,160,23,.13); }
+.exchange .dot { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; background: var(--c); margin-right: .35rem; vertical-align: -1px; }
+.exchange .delta, .debate .last .delta { position: static; display: inline-block; margin-left: 3px; }
+.debate .delta:not(.up):not(.down) { color: var(--muted); }

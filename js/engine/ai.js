@@ -1,6 +1,6 @@
 import { getElection } from '../data/index.js';
 import { clone, daysBetween } from './util.js';
-import { doAction, slotCost } from './actions.js';
+import { doAction, slotCost, actionCost } from './actions.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { generalMargin } from './general.js';
 import { bestSpeech } from './issues.js';
@@ -56,14 +56,17 @@ function generalMove(state, c, rand, marginFor) {
   if (c.money < 200) return ['fundraise'];
   const e = getElection(state.year);
   const soon = (e.debates || []).some(d => d.phase === 'general' && d.date >= state.date && daysBetween(state.date, d.date) <= 14);
-  if (soon && c.prep < 30) return ['debatePrep'];
+  if (soon && c.prep < 45) return ['debatePrep'];
   const sign = c.party === 'D' ? 1 : -1;
   const scored = e.states.map(st => {
     const m = marginFor(state, st.code) * sign;
     return { code: st.code, v: st.ev / (1 + Math.abs(m - 1)) };
   }).sort((a, b) => b.v - a.v);
-  const pick = scored[Math.floor(rand() * Math.min(4, scored.length))].code;
-  if (c.money > 700 && rand() < 0.5) return ['runAds', pick];
+  const pick = scored[Math.floor(rand() * Math.min(3, scored.length))].code;
+  // Spend the grant: keep enough for the weeks left, put the rest into TV in close states.
+  const weeksLeft = Math.max(1, Math.ceil(daysBetween(state.date, e.electionDay) / 7));
+  const adCost = actionCost(state, c, 'runAds', pick);
+  if (c.money - adCost > weeksLeft * 150 && rand() < 0.75) return ['runAds', pick];
   return ['campaignState', pick];
 }
 

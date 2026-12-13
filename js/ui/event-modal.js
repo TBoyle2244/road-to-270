@@ -2,11 +2,11 @@ import { getElection } from '../data/index.js';
 import { getEvent, effectParts, realHistory } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
-import { ACTION_LABELS, COST, slotCost } from '../engine/actions.js';
+import { ACTION_LABELS, COST, slotCost, actionCost } from '../engine/actions.js';
 import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList, stars } from '../engine/staff.js';
 import { budgetLeft } from '../engine/actions.js';
-import { debateOptions, DEBATE_ROUNDS, advice } from '../engine/debatePlay.js';
-import { DEBATE_MOMENTUM } from '../engine/debates.js';
+import { debateOptions, DEBATE_ROUNDS, advice, debateMeter, rivalFor, rivalOpening } from '../engine/debatePlay.js';
+import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX } from '../engine/debates.js';
 import { viewState } from './board.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink, colorOf } from './common.js';
@@ -105,9 +105,9 @@ export function targetSheet(game, action, queue = []) {
   }
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t-title">
     <h2 id="t-title">${ACTION_LABELS[action]}: where? ${helpLink('map')}</h2>
-    <p class="muted">${money(COST[action])} each time.${game.phase === 'general' ? ' Sorted by how much a state could swing the race.' : ' Sorted by contest date.'}</p>
+    <p class="muted">${action === 'runAds' && game.nominees[game.playerParty] === game.playerId ? 'Price depends on the state: bigger states cost more.' : `${money(COST[action])} each time.`}${game.phase === 'general' ? ' Sorted by how much a state could swing the race.' : ' Sorted by contest date.'}</p>
     ${rows.map(r => ({ ...r, note: action === 'campaignState' && slotCost(game, game.candidates[game.playerId], action, r.code, loc) > 1 ? `${r.note} · +1 action to travel` : r.note }))
-      .map(r => `<button class="opt" data-act="target" data-action="${action}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}</small></button>`).join('') || '<p>No states left to contest.</p>'}
+      .map(r => `<button class="opt" data-act="target" data-action="${action}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}${action === 'runAds' ? ` · ${money(actionCost(game, game.candidates[game.playerId], action, r.code))}` : ''}</small></button>`).join('') || '<p>No states left to contest.</p>'}
     <button class="opt" data-act="close">Cancel</button>
   </div>`;
 }
@@ -196,7 +196,7 @@ export function debateRanking(game, ld) {
       return `<tr class="${me ? 'me' : ''}"><td><b>${label}</b></td><td><span class="dot" style="--c:${colorOf(game, pid)}"></span>${esc(r.name || game.candidates[r.id]?.name || '')}${me ? ' (you)' : ''}</td>
         ${ld.phase === 'primary' ? `<td>${sign(r.momentum, 0)}</td>` : ''}<td>${r.pollAfter.toFixed(1)}% ${sign(r.pollAfter - r.pollBefore)}</td></tr>`;
     }).join('')}</tbody></table>
-    <p class="muted">${ld.phase === 'primary' ? `Winner +${DEBATE_MOMENTUM.first} momentum, runner-up +${DEBATE_MOMENTUM.second} (with 3 or more on stage), last place ${DEBATE_MOMENTUM.last}. Poll changes come from that momentum.` : ld.phase === 'vp' ? 'The VP debate moves the national race by up to 1 point.' : 'The winner gains up to 2 points nationwide; a close debate moves less.'}</p>`;
+    <p class="muted">${ld.phase === 'primary' ? `Winner +${DEBATE_MOMENTUM.first} momentum, runner-up +${DEBATE_MOMENTUM.second} (with 3 or more on stage), last place ${DEBATE_MOMENTUM.last}. Poll changes come from that momentum.` : ld.phase === 'vp' ? `The VP debate moves the national race by up to ${VP_DEBATE_MAX} points.` : `The winner gains up to ${GENERAL_DEBATE_MAX} points nationwide; a close debate moves less.`}</p>`;
 }
 
 export function debateSheet(game) {
@@ -231,13 +231,34 @@ export function debateSheet(game) {
   }
   const opts = debateOptions(game);
   const issueId = live.questions[live.round];
-  const meter = Math.max(5, Math.min(95, 50 + live.points * 1.6));
+  const meter = debateMeter(live);
+  const opp = rivalFor(game, live.round);
+  const opening = rivalOpening(game);
+  const pts = v => `<span class="delta ${v >= 0.5 ? 'up' : v <= -0.5 ? 'down' : ''}">${v >= 0 ? '+' : ''}${v.toFixed(0)}</span>`;
+  const optBtns = opts.map((o, i) => `<button class="opt ${o.advised ? 'advised' : ''}" data-act="debate" data-kind="answer" data-i="${i}">${o.advised ? '<span class="tag">Your team says: go with this</span>' : ''}${esc(o.label)}<small>${esc(o.hint)}</small></button>`).join('');
+  const meterHtml = `<div class="meter" aria-label="Audience reaction"><span>Audience</span><div class="track"><div class="fill" style="width:${meter}%"></div></div></div>`;
+  const head = `<div class="dateline">${title} · Question ${live.round + 1} of ${DEBATE_ROUNDS}${opp ? ` · facing ${esc(opp.name)}` : ''} ${helpLink('debates')}</div>`;
+  if (live.stage === 'comeback') {
+    const x = live.exchange;
+    return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    ${head}${meterHtml}
+    <p class="muted">"${esc(e.debateQuestions?.[issueId] || issueId)}"</p>
+    <div class="exchange">
+      ${live.last.opening ? `<p class="line them"><span class="dot" style="--c:${colorOf(game, x.id)}"></span>${esc(live.last.opening)}</p>` : ''}
+      <p class="line you"><b>You:</b> ${esc(live.last.answer)} ${pts(live.last.points)}<br><span class="muted">${esc(live.last.feedback)}</span></p>
+      <p class="line them"><span class="dot" style="--c:${colorOf(game, x.id)}"></span>${esc(x.text)}</p>
+    </div>
+    <h2 id="d-title">How do you respond?</h2>
+    ${optBtns}
+  </div>`;
+  }
   return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
-    <div class="dateline">${title} · Question ${live.round + 1} of ${DEBATE_ROUNDS} ${helpLink('debates')}</div>
-    ${live.last ? `<div class="last"><p class="muted">Last question: you chose "${esc(live.last.answer)}"</p><p><b>${esc(live.last.feedback)}</b></p><p class="muted">${esc(live.last.rival)}</p></div>` : ''}
-    <div class="meter" aria-label="Audience reaction"><span>Audience</span><div class="track"><div class="fill" style="width:${meter}%"></div></div></div>
+    ${head}
+    ${live.last ? `<div class="last"><p class="muted">Last exchange: ${esc(live.last.answer)} ${pts(live.last.points)}</p><p><b>${esc(live.last.feedback)}</b></p></div>` : ''}
+    ${meterHtml}
     <h2 id="d-title">"${esc(e.debateQuestions?.[issueId] || issueId)}"</h2>
-    ${opts.map((o, i) => `<button class="opt ${o.advised ? 'advised' : ''}" data-act="debate" data-kind="answer" data-i="${i}">${o.advised ? '<span class="tag">Your team says: go with this</span>' : ''}${esc(o.label)}<small>${esc(o.hint)}</small></button>`).join('')}
+    ${opening ? `<div class="exchange"><p class="line them"><span class="dot" style="--c:${colorOf(game, opening.id)}"></span>${esc(opening.text)}</p></div>` : `<p class="muted">The moderator asks you first.</p>`}
+    ${optBtns}
   </div>`;
 }
 

@@ -1,4 +1,4 @@
-import { clone, log, regionOf } from './util.js';
+import { clone, log, regionOf, placeInfo } from './util.js';
 import { ACTIONS_PER_WEEK } from './state.js';
 import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
@@ -27,20 +27,31 @@ export function fundraiseGain(state, c) {
     * (1 + 0.25 * roleFactor(state, c.id, 'fundraiser')) * (c.id === state.playerId ? diff(state).raise : 1);
 }
 
+// General-election TV time is priced by market size: big states cost more.
+export const GENERAL_AD = { base: 100, perElector: 25 };
+const isNominee = (state, c) => !!c && state.nominees?.[c.party] === c.id;
+export function actionCost(state, c, action, target) {
+  if (action === 'runAds' && target && isNominee(state, c)) {
+    const ev = placeInfo(state.year, target)?.ev || 3;
+    return GENERAL_AD.base + GENERAL_AD.perElector * ev;
+  }
+  return COST[action] || 0;
+}
+
 // Money left to spend this week after what's already planned (can go into debt for the player).
-export const planCost = plan => plan.reduce((a, p) => a + (COST[p.action] || 0), 0);
+export const planCost = (plan, state, c) => plan.reduce((a, p) => a + (state ? actionCost(state, c, p.action, p.target) : (COST[p.action] || 0)), 0);
 export function budgetLeft(state, c, plan) {
   const f = finance(state);
   const general = inGeneral(state, c);
   const floor = general ? (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0) : (c.id === state.playerId ? diff(state).debtLimit : 0);
-  const byMoney = c.money - planCost(plan) - floor;
-  const byLimit = general ? Infinity : f.primaryLimit - (c.primarySpent || 0) - planCost(plan);
+  const byMoney = c.money - planCost(plan, state, c) - floor;
+  const byLimit = general ? Infinity : f.primaryLimit - (c.primarySpent || 0) - planCost(plan, state, c);
   return Math.min(byMoney, byLimit);
 }
 
 // Rough balance after this week: planned spending, fundraising, and weekly costs.
 export const projectedMoney = (state, c, plan) =>
-  c.money - planCost(plan) + plan.filter(p => p.action === 'fundraise').length * fundraiseGain(state, c) - weeklyCost(state, c);
+  c.money - planCost(plan, state, c) + plan.filter(p => p.action === 'fundraise').length * fundraiseGain(state, c) - weeklyCost(state, c);
 
 // What a campaign pays every week for its organization and senior staff ($K).
 export const weeklyCost = (state, c) => Math.round(c.org * 0.8 + staffOf(state, c.id).length * WAGE);
@@ -49,7 +60,8 @@ export const weeklyCost = (state, c) => Math.round(c.org * 0.8 + staffOf(state, 
 export function doAction(state, c, action, target, rand) {
   if (!ACTIONS.includes(action)) return false;
   if (NEEDS_TARGET.has(action) && !target) return false;
-  if (!canAfford(state, c, COST[action])) return false;
+  const cost = actionCost(state, c, action, target);
+  if (!canAfford(state, c, cost)) return false;
   if (action === 'giveSpeech' && !(getElection(state.year).issues || []).some(i => i.id === target)) return false;
   if (action === 'changeStance') return changeStance(state, c, target);
   if (action === 'recruit') return recruit(state, c, target);
@@ -58,10 +70,10 @@ export function doAction(state, c, action, target, rand) {
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
   const you = c.id === state.playerId;
-  const power = you ? 1 : diff(state).aiPower;
+  const power = you ? 1 : general ? diff(state).aiGeneralPower : diff(state).aiPower;
   if (action === 'fundraise' && fundraiseGain(state, c) === 0) return false;
-  c.money -= COST[action];
-  recordSpend(state, c, COST[action]);
+  c.money -= cost;
+  recordSpend(state, c, cost);
   switch (action) {
     case 'fundraise': c.money += fundraiseGain(state, c); break;
     case 'hireStaff': c.org = Math.min(LIMITS.org, c.org + 3); break;

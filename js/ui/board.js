@@ -3,7 +3,7 @@ import { getElection } from '../data/index.js';
 import { STATES } from './us-paths.js';
 import { generalMargin } from '../engine/general.js';
 import { money } from '../engine/util.js';
-import { COST, budgetLeft } from '../engine/actions.js';
+import { COST, budgetLeft, actionCost } from '../engine/actions.js';
 import { HIRE_COST, staffOf, upgrades } from '../engine/staff.js';
 import { LIMITS } from '../engine/limits.js';
 import { finance, inGeneral } from '../engine/finance.js';
@@ -153,7 +153,7 @@ export function board(app, left) {
     : general ? `${fmtShort(e.electionDay)} is Election Day · tap a state to campaign`
     : next.length ? `Next: ${next.map(c => `${c.state} ${fmtShort(c.date)}`).join(' · ')}` : 'All contests are in. The convention decides.';
   const roundBtns = ROUND.map(b => {
-    const cost = b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
+    const cost = b.action === 'runAds' && g.nominees[me.party] === me.id ? null : b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
     const jobsFilled = b.jobs ? staffOf(g, me.id).length + app.queue.filter(q => q.action === 'recruit').length : 0;
     const ups = b.jobs ? upgrades(g, me.id).length : 0;
     const fin = finance(g);
@@ -203,6 +203,6 @@ export function stateSheet(game, code, loc, left, queue = []) {
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
     <h2 id="s-title">${esc(st.name)} ${helpLink(general ? 'general' : 'primaries')}</h2>${info}
     <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || budget < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
-    <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || budget < COST.runAds ? 'disabled' : ''}>Run TV ads<small>${money(COST.runAds)} · 1 action, no travel needed</small></button>
+    <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || budget < actionCost(game, game.candidates[game.playerId], 'runAds', code) ? 'disabled' : ''}>Run TV ads<small>${money(actionCost(game, game.candidates[game.playerId], 'runAds', code))} · 1 action, no travel needed${general ? ' · bigger states cost more' : ''}</small></button>
     <button class="opt" data-act="close">Close</button></div>`;
 }

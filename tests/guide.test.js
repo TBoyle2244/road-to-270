@@ -17,7 +17,7 @@ const text = JSON.stringify(GUIDE) + JSON.stringify(FAQ);
 
 test('guide numbers match the game', () => {
   for (const s of [`$${COST.campaignState}K`, `$${COST.runAds}K`, `$${COST.hireStaff}K`, `$${HIRE_COST}K`, `$${WAGE}K`,
-    `$${COURT_COST}K`, `${THRESHOLD}%`, `$${-DEBT_LIMIT}K`, money(GENERAL_GRANT), money(PRIMARY_LIMIT), `$21.8 million`, `$10.9 million`, 'March 22', `${SPEECH_WEEKS} weeks`, `$${COST.giveSpeech}K`, `Answer ${DEBATE_ROUNDS} moderator questions`]) {
+    `$${COURT_COST}K`, `${THRESHOLD}%`, `$${-DEBT_LIMIT}K`, money(GENERAL_GRANT), money(PRIMARY_LIMIT), `$21.8 million`, `$10.9 million`, 'March 22', `${SPEECH_WEEKS} weeks`, `$${COST.giveSpeech}K`, `${['Zero','One','Two','Three','Four','Five','Six'][DEBATE_ROUNDS]} questions on real 1976 issues`]) {
     assert.ok(text.includes(s), `guide should mention ${s}`);
   }
 });
@@ -65,4 +65,13 @@ test('guide states the real debate momentum numbers', async () => {
   const html = guideScreen(true, 'debates');
   assert.ok(html.includes(`winner gains ${DEBATE_MOMENTUM.first} momentum`));
   assert.ok(html.includes(`last place ${DEBATE_MOMENTUM.last}`));
+});
+
+test('guide states general ad prices and debate swing from the engine', async () => {
+  const { GENERAL_AD } = await import('../js/engine/actions.js');
+  const { GENERAL_DEBATE_MAX, VP_DEBATE_MAX } = await import('../js/engine/debates.js');
+  const all = guideScreen(true, 'debates') + guideScreen(true, 'actions');
+  assert.ok(all.includes(`$${GENERAL_AD.base}K plus $${GENERAL_AD.perElector}K per electoral vote`));
+  assert.ok(all.includes(`up to ${GENERAL_DEBATE_MAX} points nationwide`));
+  assert.ok(all.includes(`worth up to ${VP_DEBATE_MAX} points`));
 });

@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.14.0';
+export const VERSION = '1.15.0';
 
 export const CHANGELOG = [
+  { version: '1.15.0', date: '2026-12-13', notes: 'Debates are now a back-and-forth: rivals answer first on some questions, fire back at your answers, and you choose your comeback. Normal is harder: general-election TV is priced by state size, rivals spend their money and prep fully, debates swing less, and November leans slightly against you on Normal and Hard.' },
   { version: '1.14.0', date: '2026-12-13', notes: 'After every debate you see the full finishing order and how each campaign moved: momentum and poll change. Debates you are not in show up on the Week over card. Runner-ups in crowded primary debates now gain a little momentum.' },
   { version: '1.13.0', date: '2026-12-13', notes: 'New setting: see what really happened in events before you choose, or only after. Pick it on the start screen or at the bottom of any event.' },
   { version: '1.12.0', date: '2026-12-13', notes: 'Event choices now show what each one helps and hurts, warn when a choice can come back later, and show what the real candidates did.' },

@@ -8,6 +8,11 @@ import { nationalMargin, marginToPoll } from './general.js';
 
 // Momentum by finish in a primary debate: winner, runner-up (3+ on stage), last place.
 export const DEBATE_MOMENTUM = { first: 4, second: 1, last: -2 };
+// Most a general-election debate can move the national race (points).
+export const GENERAL_DEBATE_MAX = 0.8;
+// How much each point of debate prep is worth on debate night.
+export const PREP_WEIGHT = 0.6;
+export const VP_DEBATE_MAX = 0.5;
 
 // National primary poll for one party (same weighting as the weekly polls).
 function partyPoll(state, party) {
@@ -36,7 +41,7 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
     const before = generalPoll(state);
     const score = v => (v.debate ?? state.candidates[v.id]?.ratings.debate ?? 50) + gauss(rand) * 12;
     const sa = score(a), sb = score(b);
-    const swing = Math.max(0.2, Math.min(1, Math.abs(sa - sb) / 25));
+    const swing = Math.max(0.1, Math.min(VP_DEBATE_MAX, Math.abs(sa - sb) / 40));
     state.general.shift += sa >= sb ? swing : -swing;
     const after = generalPoll(state);
     const order = sa >= sb ? [[a, 'D'], [b, 'R']] : [[b, 'R'], [a, 'D']];
@@ -61,7 +66,7 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
       c.momentum += m; moved[c.id] = m;
     });
   } else {
-    const swing = Math.min(2, (scored[0].s - scored[1].s) / 15 + 0.3);
+    const swing = Math.min(GENERAL_DEBATE_MAX, (scored[0].s - scored[1].s) / 20 + 0.2);
     state.general.shift += win.party === 'D' ? swing : -swing;
   }
   for (const { c } of scored) c.prep = 0;
@@ -74,7 +79,7 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
   log(state, `${title}: ${win.name} is judged the winner.${rest}`);
 }
 
-export const simScore = (c, rand) => c.ratings.debate + c.prep + gauss(rand) * 12;
+export const simScore = (c, rand) => c.ratings.debate + c.prep * PREP_WEIGHT + gauss(rand) * 12;
 
 // Who is on stage for a debate right now.
 export function debateField(state, debate) {
