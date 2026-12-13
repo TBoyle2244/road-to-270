@@ -66,6 +66,7 @@ function generalMove(state, c, rand, marginFor) {
   // Spend the grant: keep enough for the weeks left, put the rest into TV in close states.
   const weeksLeft = Math.max(1, Math.ceil(daysBetween(state.date, e.electionDay) / 7));
   const adCost = actionCost(state, c, 'runAds', pick);
+  if (c.money - 1500 > weeksLeft * 600 && rand() < 0.2) return ['nationalAd'];
   if (c.money - adCost > weeksLeft * 150 && rand() < 0.75) return ['runAds', pick];
   return ['campaignState', pick];
 }

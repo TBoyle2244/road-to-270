@@ -85,6 +85,7 @@ function upkeep(state) {
   for (const p of ['D', 'R']) {
     for (const k in state.general.presence[p]) state.general.presence[p][k] *= 0.85;
     for (const k in state.general.ads[p]) state.general.ads[p][k] *= 0.7;
+    if (state.general.national) state.general.national[p] = (state.general.national[p] || 0) * 0.7;
   }
 }
 

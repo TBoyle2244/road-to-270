@@ -3,7 +3,7 @@ import { getEvent, effectParts, realHistory } from '../engine/events.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost, actionCost } from '../engine/actions.js';
-import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList, stars } from '../engine/staff.js';
+import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList, stars, endorsementEffects, endorsementChance } from '../engine/staff.js';
 import { budgetLeft } from '../engine/actions.js';
 import { debateOptions, DEBATE_ROUNDS, advice, debateMeter, rivalFor, rivalOpening } from '../engine/debatePlay.js';
 import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX } from '../engine/debates.js';
@@ -139,6 +139,15 @@ export function hireSheet(game, queue = []) {
     <button class="opt" data-act="close">Done</button></div>`;
 }
 
+const REGION_NAME = { NE: 'the Northeast', South: 'the South', Midwest: 'the Midwest', West: 'the West' };
+function endorseFx(game, me, x) {
+  const f = endorsementEffects(game, me, x);
+  const helps = [`+${f.momentum} momentum now`, f.region ? `+${f.regionBoost} with primary voters in ${REGION_NAME[f.region]}, +${f.generalRegion} there in November` : ''];
+  if (f.delegates) helps.unshift(`${f.delegates} of their delegates`);
+  const odds = Math.round(endorsementChance(game, me, x) * 100);
+  return `<small class="fx"><span class="good">Helps: ${helps.filter(Boolean).join(', ')}</span>${f.baggage ? `<span class="bad">Hurts: -${f.baggage} nationally in November (too far from swing voters)</span>` : ''}<span>Odds they say yes this week: about ${odds}%</span></small>`;
+}
+
 export function endorseSheet(game, queue = []) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
@@ -146,12 +155,13 @@ export function endorseSheet(game, queue = []) {
     .sort((a, b) => (b.candidate ? 1 : 0) - (a.candidate ? 1 : 0));
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="e-title">
     <h2 id="e-title">Ask for an endorsement ${helpLink('endorsements')}</h2>
-    <p class="muted">Better odds with momentum, charisma, good polls, and views close to theirs. A win boosts you in their part of the country. Candidates who have dropped out can endorse too, and bring delegates with them.</p>
+    <p class="muted">Better odds with momentum, charisma, good polls, and views close to theirs. Each one shows what it does for you if they say yes.</p>
     ${list.map(x => {
       const who = game.endorsers[x.id];
       const asked = queue.some(q => q.action === 'seekEndorsement' && q.target === x.id);
       return `<button class="opt" data-act="qsheet" data-action="seekEndorsement" data-target="${x.id}" ${who || asked ? 'disabled' : ''}>${esc(x.name)}
-        <small>${esc(x.title)}${who ? ` · endorsed ${esc(game.candidates[who].name)}` : asked ? ' · already asking this week' : ''}${x.candidate ? ' · Wins you half their delegates' : ` · In 1976: ${esc(x.real)}`}</small></button>`;
+        <small>${esc(x.title)}${who ? ` · endorsed ${esc(game.candidates[who].name)}` : asked ? ' · already asking this week' : ''}${x.candidate ? '' : ` · In ${game.year}: ${esc(x.real)}`}</small>
+        ${who ? '' : endorseFx(game, me, x)}</button>`;
     }).join('')}
     <button class="opt" data-act="close">Cancel</button></div>`;
 }

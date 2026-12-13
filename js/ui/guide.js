@@ -1,5 +1,5 @@
 import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX, PREP_WEIGHT } from '../engine/debates.js';
-import { GENERAL_AD } from '../engine/actions.js';
+import { GENERAL_AD, NATIONAL_TV } from '../engine/actions.js';
 import { DEBATE_ROUNDS } from '../engine/debatePlay.js';
 // How to Play guide and FAQ. Numbers here match the engine; update both together.
 import { esc } from './common.js';
@@ -9,7 +9,7 @@ import { money } from '../engine/util.js';
 import { LIMITS } from '../engine/limits.js';
 import { getElection, YEARS } from '../data/index.js';
 
-import { ROLE_DETAIL, ROLE_LABELS, HIRE_COST, WAGE } from '../engine/staff.js';
+import { ROLE_DETAIL, ROLE_LABELS, HIRE_COST, WAGE, ENDORSE_BAGGAGE } from '../engine/staff.js';
 
 const S = (id, title, intro, items = []) => ({ id, title, intro, items });
 const I = (name, what, helps, hurts) => ({ name, what, helps, hurts });
@@ -30,6 +30,7 @@ export function guideFor(year = YEARS[0]) {
   S('actions', 'Actions', 'What each button does.', [
     I('Raise money', 'Fundraise. About $60K plus 3× your fundraising skill, more with endorsements, a finance chair and federal matching money. Not allowed in the general election, where nominees live on public money.', 'Money pays for everything else. One fundraiser a week usually covers your weekly costs.', 'Uses an action you could spend campaigning.'),
     I('Hold a rally (tap a state)', '$15K. Raises your support in that one state. Charisma makes rallies stronger; a field organizer adds 25%.', 'The cheapest way to win a specific state.', 'You have to be there: a rally outside your current region costs an extra action to travel. Rally support fades about 15% a week.'),
+    I('National TV address', `A prime-time speech on all three networks reaches the whole country at once. Costs $${NATIONAL_TV.primaryCost}K in the primaries ($${NATIONAL_TV.generalCost}K in the general) and 1 action. In the primaries it adds ${NATIONAL_TV.momentum} momentum, which lifts you in every state. In the general it moves you up to ${NATIONAL_TV.general} points nationwide per address (at most ${NATIONAL_TV.cap} points at once). An ad maker adds 30%.`, 'The one action that helps everywhere at once.', 'Expensive, and the effect fades about 30% a week, so it works best close to a big vote.'),
     I('Run TV ads (tap a state)', `$150K in the primaries. In the general, TV time is priced by market: $${GENERAL_AD.base}K plus $${GENERAL_AD.perElector}K per electoral vote (Ohio about $${GENERAL_AD.base + 25 * GENERAL_AD.perElector}K, California about $${GENERAL_AD.base + 45 * GENERAL_AD.perElector}K). Raises your support in a state without traveling. An ad maker adds 30%.`, 'Reach any state from anywhere, good for big or far-off states.', 'Expensive, and ads fade fast (about 30% a week).'),
     I('Debate prep', `Free. Adds 15 prep points (up to ${LIMITS.prep}), used up at your next debate.`, 'Prep plus debate skill decides who wins a debate.', 'Only worth it in the 1–2 weeks before a debate. Prep is spent at the debate whether you win or not.'),
     I('Field offices', '$120K. Opens local offices: your organization goes up by 3 (up to 100). Organization is your ground game. Every point adds a little to your support in every state at once, and your organization number is on the Team tab.', 'A slow, steady lift everywhere, and it never fades like rallies and ads do.', 'Each point of organization costs about $0.8K a week to run, so a big organization eats into your money every week.'),
@@ -52,14 +53,15 @@ export function guideFor(year = YEARS[0]) {
   ]),
   S('issues', 'Issues and speeches', `${['No','One','Two','Three','Four','Five','Six','Seven','Eight'][E.issues.length]} real issues from ${E.year}. Each position plays differently with your party\'s voters, with general-election voters, and by region.`, [
     I('Your positions', `Real candidates start with their real ${E.year} stands. Custom candidates start with the stand closest to their views.`, 'A good fit lifts you in the regions that care about that issue.', 'A bad fit drags you down there.'),
-    I('Give a speech', 'Doubles the effect of one position for 3 weeks.', 'Huge in a region where your position is popular.', 'Doubles the damage if your position is unpopular there.'),
+    I('Give a speech', 'Doubles the effect of one position for 3 weeks, in every state at once: with your party\'s voters in the primaries and with all voters in November.', 'Huge in a region where your position is popular.', 'Doubles the damage if your position is unpopular there.'),
     I('Switch a position', 'Free and silent before Iowa votes.', 'Fix a bad fit early.', 'After the first contest it costs 3 momentum and the press calls it a flip-flop.'),
     I('Pollster', 'Having a pollster on staff makes all your positions land 25% harder.', '', 'Also makes bad positions hurt 25% more.'),
   ]),
   S('staff', 'Staff', `Real ${E.year} operatives start on the campaigns they worked for. When a campaign folds, its people become free to hire. Some made-up hires (marked "game") are always available. Each hire costs $${HIRE_COST}K up front plus $${WAGE}K a week, uses 1 action, and starts work when you end the week. One person per job. Every staffer has a skill of 1 to 5 stars (game estimates; the real ${E.year} operatives rate highest). Effects below are for a 3-star hire and scale with stars, so a 5-star pollster is two-thirds stronger than a 3-star one. You can replace someone with a better person in the same job; the Team tab lists better people whenever they are free, for example after a rival campaign folds and its staff come loose.`,
     Object.entries(ROLE_DETAIL).map(([role, d]) => I(ROLE_LABELS[role], d.what, d.helps, d.hurts))),
   S('endorsements', 'Endorsements', `Real party figures. Each one shows who they really backed in ${E.year}, but here anyone can win them.`, [
-    I('Your odds', 'Better with high charisma, momentum and polls, and with views close to theirs.', 'A win adds momentum equal to their weight and a lasting boost in their home region, in the primaries and (half as much) in November.', 'Rivals ask too. Once someone endorses, they are off the board.'),
+    I('Your odds', 'Better with high charisma, momentum and polls, and with views close to theirs. The list shows your odds for each person this week.', 'A win adds momentum equal to their weight and a lasting boost in their home region, in the primaries and (half as much) in November. Each name in the list shows exactly what they add.', 'Rivals ask too. Once someone endorses, they are off the board.'),
+    I('Endorsers who hurt', `Backers far from the political center (more extreme than about halfway to either edge) cost you with swing voters everywhere in November: up to ${ENDORSE_BAGGAGE} points per point of their weight for the most extreme. The list marks these with "Hurts".`, 'They still help in the primaries and in their home region.', 'Pile up enough of them and November gets harder nationwide.'),
     I('When candidates drop out', 'Anyone who had endorsed them is free again and can be asked. The dropped-out candidate can be asked for an endorsement too: they are listed first, with their delegate count.', 'A former rival\'s endorsement brings half of their delegates to you right away.', 'Your rivals will be asking them too.'),
   ]),
   S('primaries', 'Primaries and delegates', `Every state votes on its real ${E.year} date. Win delegates; reach the number needed at the convention.`, [

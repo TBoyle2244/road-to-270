@@ -126,18 +126,32 @@ export function bestEndorser(state, c) {
 }
 
 // Mutates state. Returns true if the endorsement was won.
+// What an endorsement does for a candidate: momentum now, a regional lift, delegates from a former rival,
+// and baggage: backers far from the center cost a little with November's swing voters nationwide.
+export const ENDORSE_BAGGAGE = 0.3;
+export function endorsementEffects(state, c, x) {
+  const region = regionOf(state.year, x.home);
+  return {
+    momentum: x.weight, region, regionBoost: x.weight, generalRegion: x.weight * 0.5,
+    delegates: x.candidate ? Math.floor((state.candidates[x.candidate]?.delegates || 0) / 2) : 0,
+    baggage: Math.round(Math.max(0, Math.abs(x.ideology) - 50) / 50 * x.weight * ENDORSE_BAGGAGE * 10) / 10,
+  };
+}
+export function endorsementChance(state, c, x) {
+  const poll = state.polls?.[c.party]?.national?.[c.id] ?? 10;
+  return Math.max(0.03, Math.min(0.6, 0.05 + c.ratings.charisma / 400 + c.momentum / 100 + poll / 200 - Math.abs(x.ideology - c.ideology) / 250));
+}
+
 export function seekEndorsement(state, c, endorserId, rand) {
   const x = endorserId ? endorserList(state).find(y => y.id === endorserId) : bestEndorser(state, c);
   if (!x || x.party !== c.party || state.endorsers[x.id] !== null) return false;
-  const poll = state.polls?.[c.party]?.national?.[c.id] ?? 10;
-  const chance = Math.max(0.03, Math.min(0.6,
-    0.05 + c.ratings.charisma / 400 + c.momentum / 100 + poll / 200 - Math.abs(x.ideology - c.ideology) / 250));
-  if (rand() >= chance) return false;
+  if (rand() >= endorsementChance(state, c, x)) return false;
   state.endorsers[x.id] = c.id;
   c.endorsements += 1;
   c.momentum += x.weight;
   const region = regionOf(state.year, x.home);
   c.boost[region] = (c.boost[region] || 0) + x.weight;
+  c.baggage = (c.baggage || 0) + endorsementEffects(state, c, x).baggage;
   if (x.candidate) {
     // A former rival's endorsement brings half of their delegates along.
     const from = state.candidates[x.candidate];

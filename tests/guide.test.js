@@ -75,3 +75,12 @@ test('guide states general ad prices and debate swing from the engine', async ()
   assert.ok(all.includes(`up to ${GENERAL_DEBATE_MAX} points nationwide`));
   assert.ok(all.includes(`worth up to ${VP_DEBATE_MAX} points`));
 });
+
+test('guide states national TV and endorsement baggage numbers from the engine', async () => {
+  const { NATIONAL_TV } = await import('../js/engine/actions.js');
+  const { ENDORSE_BAGGAGE } = await import('../js/engine/staff.js');
+  const html = guideScreen(true, 'actions') + guideScreen(true, 'endorsements');
+  assert.ok(html.includes(`$${NATIONAL_TV.primaryCost}K in the primaries ($${NATIONAL_TV.generalCost}K in the general)`));
+  assert.ok(html.includes(`adds ${NATIONAL_TV.momentum} momentum`));
+  assert.ok(html.includes(`up to ${ENDORSE_BAGGAGE} points per point of their weight`));
+});

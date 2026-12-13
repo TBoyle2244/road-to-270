@@ -7,11 +7,15 @@ import { diff } from './difficulty.js';
 import { finance, inGeneral, canAfford, recordSpend, optedOut, primaryLimitFor } from './finance.js';
 import { LIMITS } from './limits.js';
 
-export const ACTIONS = ['fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
+export const ACTIONS = ['nationalAd', 'fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
 export const NEEDS_TARGET = new Set(['campaignState', 'runAds', 'giveSpeech', 'changeStance', 'recruit']);
-export const COST = { fundraise: 0, hireStaff: 120, campaignState: 15, seekEndorsement: 10, runAds: 150, debatePrep: 0, giveSpeech: 20, changeStance: 0, recruit: HIRE_COST };
+// A prime-time address on all three networks: reaches the whole country at once.
+export const NATIONAL_TV = { primaryCost: 400, generalCost: 1500, momentum: 3, general: 0.8, cap: 2 };
+
+export const COST = { nationalAd: NATIONAL_TV.primaryCost, fundraise: 0, hireStaff: 120, campaignState: 15, seekEndorsement: 10, runAds: 150, debatePrep: 0, giveSpeech: 20, changeStance: 0, recruit: HIRE_COST };
 
 export const ACTION_LABELS = {
+  nationalAd: 'National TV address',
   fundraise: 'Fundraise', hireStaff: 'Hire staff', campaignState: 'Campaign in a state',
   seekEndorsement: 'Seek endorsements', runAds: 'Run TV ads', debatePrep: 'Debate prep',
   giveSpeech: 'Give a speech', changeStance: 'Change a position', recruit: 'Hire someone',
@@ -31,6 +35,7 @@ export function fundraiseGain(state, c) {
 export const GENERAL_AD = { base: 100, perElector: 25 };
 const isNominee = (state, c) => !!c && state.nominees?.[c.party] === c.id;
 export function actionCost(state, c, action, target) {
+  if (action === 'nationalAd') return isNominee(state, c) ? NATIONAL_TV.generalCost : NATIONAL_TV.primaryCost;
   if (action === 'runAds' && target && isNominee(state, c)) {
     const ev = placeInfo(state.year, target)?.ev || 3;
     return GENERAL_AD.base + GENERAL_AD.perElector * ev;
@@ -77,6 +82,14 @@ export function doAction(state, c, action, target, rand) {
   switch (action) {
     case 'fundraise': c.money += fundraiseGain(state, c); break;
     case 'hireStaff': c.org = Math.min(LIMITS.org, c.org + 3); break;
+    case 'nationalAd': {
+      const f = (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power;
+      if (general) {
+        state.general.national = state.general.national || { D: 0, R: 0 };
+        state.general.national[c.party] = (state.general.national[c.party] || 0) + NATIONAL_TV.general * f;
+      } else c.momentum += NATIONAL_TV.momentum * f;
+      break;
+    }
     case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (1 + 0.25 * roleFactor(state, c.id, 'organizer')) * power; break;
     case 'runAds': ads[target] = (ads[target] || 0) + 8 * (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power; break;
     case 'seekEndorsement': seekEndorsement(state, c, target, rand); break;

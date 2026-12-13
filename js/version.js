@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.16.0';
+export const VERSION = '1.17.0';
 
 export const CHANGELOG = [
+  { version: '1.17.0', date: '2026-12-13', notes: 'New action: National TV address, which reaches the whole country at once. Each endorser now shows what they help, what they hurt, and your odds of getting them. Endorsers far from the center cost a little with November swing voters.' },
   { version: '1.16.0', date: '2026-12-13', notes: 'New election: 1980. Carter against Kennedy, Reagan against Bush and a crowded Republican field, John Anderson\'s independent run, the hostage crisis, the Nashua microphone, and the one Carter–Reagan debate. Pick the year on the start screen.' },
   { version: '1.15.1', date: '2026-12-13', notes: 'Behind the scenes: groundwork for the 1980 election. Nothing changes in how 1976 plays.' },
   { version: '1.15.0', date: '2026-12-13', notes: 'Debates are now a back-and-forth: rivals answer first on some questions, fire back at your answers, and you choose your comeback. Normal is harder: general-election TV is priced by state size, rivals spend their money and prep fully, debates swing less, and November leans slightly against you on Normal and Hard.' },

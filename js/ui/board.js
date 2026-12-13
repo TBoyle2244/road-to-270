@@ -137,6 +137,7 @@ const ROUND = [
   { act: 'sheet', kind: 'hire', label: 'Hire staff', cls: 'ring', jobs: true },
   { act: 'action', action: 'hireStaff', label: 'Field offices', sub: '+3 organization', cls: 'ring' },
   { act: 'tab', tab: 'issues', label: 'Speeches & issues', cls: 'ring' },
+  { act: 'action', action: 'nationalAd', label: 'National TV', sub: 'Whole country', cls: 'ring' },
 ];
 
 export function board(app, left) {
@@ -153,7 +154,7 @@ export function board(app, left) {
     : general ? `${fmtShort(e.electionDay)} is Election Day · tap a state to campaign`
     : next.length ? `Next: ${next.map(c => `${c.state} ${fmtShort(c.date)}`).join(' · ')}` : 'All contests are in. The convention decides.';
   const roundBtns = ROUND.map(b => {
-    const cost = b.action === 'runAds' && g.nominees[me.party] === me.id ? null : b.action ? COST[b.action] : b.kind === 'hire' ? HIRE_COST : 0;
+    const cost = b.action ? actionCost(g, me, b.action, null) : b.kind === 'hire' ? HIRE_COST : 0;
     const jobsFilled = b.jobs ? staffOf(g, me.id).length + app.queue.filter(q => q.action === 'recruit').length : 0;
     const ups = b.jobs ? upgrades(g, me.id).length : 0;
     const fin = finance(g);
