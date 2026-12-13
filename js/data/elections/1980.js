@@ -173,7 +173,8 @@ export default {
     AR: 20.5, AZ: 21, CO: 21, KS: 21, LA: 21, MI: 21, MN: 21, NE: 21, NM: 21, NY: 21, ND: 21, SD: 21, WI: 21, WY: 21,
     IA: 22, MT: 22, NV: 22, UT: 22, CA: 23, ID: 23, OR: 23, WA: 23, HI: 23, AK: 25 },
 
-  // Real campaign-finance rules for 1980 (Federal Election Campaign Act as amended). TODO: verify figures against FEC records.
+  // Real campaign-finance rules for 1980 (Federal Election Campaign Act as amended).
+  // $14.7M primary limit: Christian Science Monitor, April 28, 1980. $29.4M general grant: the amount Carter tried to deny Reagan.
   rules: {
     moneyScale: 1,
     primary: { matching: true, matchingRate: 0.5, matchingStart: '1980-01-01', spendingLimit: 14700 },
@@ -255,11 +256,11 @@ export default {
     C('1980-03-04', 'MA', 'R', 42, 'primary'), C('1980-03-04', 'VT', 'R', 19, 'primary'), C('1980-03-08', 'SC', 'R', 25, 'primary'),
     C('1980-03-11', 'AL', 'R', 27, 'primary'), C('1980-03-11', 'FL', 'R', 51, 'primary'), C('1980-03-11', 'GA', 'R', 36, 'primary'),
     C('1980-03-18', 'IL', 'R', 92, 'primary'), C('1980-03-25', 'CT', 'R', 35, 'primary'), C('1980-03-25', 'NY', 'R', 123, 'primary'),
-    C('1980-04-01', 'KS', 'R', 32, 'primary'), C('1980-04-01', 'WI', 'R', 34, 'primary'), C('1980-04-05', 'LA', 'R', 31, 'primary'),
+    C('1980-04-01', 'KS', 'R', 35, 'primary'), C('1980-04-01', 'WI', 'R', 34, 'primary'), C('1980-04-05', 'LA', 'R', 29, 'primary'),
     C('1980-04-17', 'ND', 'R', 17, 'caucus'), C('1980-04-19', 'ME', 'R', 21, 'caucus'), C('1980-04-20', 'AK', 'R', 19, 'caucus'),
     C('1980-04-22', 'PA', 'R', 83, 'primary'), C('1980-04-26', 'MN', 'R', 34, 'caucus'), C('1980-04-26', 'MO', 'R', 37, 'caucus'),
-    C('1980-05-03', 'TX', 'R', 80, 'primary'), C('1980-05-03', 'AZ', 'R', 28, 'caucus'), C('1980-05-03', 'OK', 'R', 34, 'caucus'),
-    C('1980-05-06', 'DC', 'R', 14, 'primary'), C('1980-05-06', 'IN', 'R', 54, 'primary'), C('1980-05-06', 'NC', 'R', 40, 'primary'),
+    C('1980-05-03', 'TX', 'R', 80, 'primary'), C('1980-05-03', 'AZ', 'R', 28, 'caucus'), C('1980-05-03', 'OK', 'R', 28, 'caucus'),
+    C('1980-05-06', 'DC', 'R', 14, 'primary'), C('1980-05-06', 'IN', 'R', 56, 'primary'), C('1980-05-06', 'NC', 'R', 40, 'primary'),
     C('1980-05-06', 'TN', 'R', 32, 'primary'), C('1980-05-10', 'WY', 'R', 19, 'caucus'),
     C('1980-05-13', 'MD', 'R', 30, 'primary'), C('1980-05-13', 'NE', 'R', 25, 'primary'), C('1980-05-17', 'DE', 'R', 12, 'caucus'),
     C('1980-05-17', 'HI', 'R', 14, 'caucus'), C('1980-05-20', 'MI', 'R', 82, 'primary'), C('1980-05-20', 'OR', 'R', 29, 'primary'),
