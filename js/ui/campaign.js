@@ -31,6 +31,7 @@ export function renderGame(app) {
       ${pin(g, g.playerId, 'sm')}
       <div class="when"><b>${fmtDate(g.date)}</b><span>${PHASE[g.phase]} · in ${esc(placeInfo(g.year, me.location).name)}</span></div>
       <div class="cash" title="Campaign money">${money(me.money)}</div>
+      <button class="help" data-act="guide" aria-label="How to play">?</button>
     </header>
     <nav class="tabs">${[['campaign', 'Map'], ['issues', 'Issues'], ['team', 'Team'], ['polls', 'Polls'], ['news', 'News']].map(([t, l]) =>
       `<button data-act="tab" data-tab="${t}" class="${tab === t ? 'on' : ''}" aria-pressed="${tab === t}">${l}</button>`).join('')}</nav>

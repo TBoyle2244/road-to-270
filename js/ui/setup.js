@@ -38,7 +38,7 @@ export function renderSetup(app, hasSave) {
   <header class="title">
     <h1>Road to 270</h1>
     <p>Run for president against the real candidates of a real election year, from the first handshake in Iowa to election night.</p>
-    ${hasSave ? '<button class="primary" data-act="continue">Continue saved campaign</button>' : ''}
+    <div class="choice-row">${hasSave ? '<button class="primary" data-act="continue">Continue saved campaign</button>' : ''}<button data-act="guide">How to play</button></div>
   </header>
   <section class="card stack">
     <h2>Pick an election</h2>

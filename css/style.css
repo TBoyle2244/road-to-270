@@ -186,3 +186,19 @@ h1 { font-weight: 700; text-transform: uppercase; }
   .sheet { max-width: 620px; border-radius: 18px; margin-bottom: 2rem; }
   .modal { place-items: center; }
 }
+
+.top .help { min-height: 36px; width: 36px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: transparent; color: #fff; font: 700 1rem var(--slab); flex: none; }
+details.guide summary, details.faq summary { cursor: pointer; list-style: none; }
+details.guide summary::-webkit-details-marker, details.faq summary::-webkit-details-marker { display: none; }
+details.guide summary h2 { display: flex; justify-content: space-between; align-items: center; margin: 0; }
+details.guide summary h2::after { content: '+'; font-size: 1.4rem; color: var(--muted); }
+details.guide[open] summary h2::after { content: '−'; }
+details.guide[open] summary { margin-bottom: .6rem; }
+.gitem { border-top: 1px solid var(--line); padding: .6rem 0 .2rem; }
+.gitem h3 { margin-bottom: .25rem; }
+.gitem p { margin-bottom: .35rem; font-size: .95rem; }
+.helps { color: #1f7a3a; }
+.hurts { color: #b3261e; }
+details.faq { border-top: 1px solid var(--line); padding: .6rem 0; }
+details.faq summary { font-weight: 700; }
+details.faq p { margin: .4rem 0 0; }
