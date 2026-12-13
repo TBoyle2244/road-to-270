@@ -7,8 +7,11 @@ import { floorMove } from './engine/floor.js';
 import { simulateDebate, startDebate, answerDebate } from './engine/debatePlay.js';
 import { rng } from './engine/rng.js';
 import { updatePolls } from './engine/polls.js';
-import { NEEDS_TARGET, planSlots } from './engine/actions.js';
-import { saveGame, loadGame, clearSave } from './engine/save.js';
+import { NEEDS_TARGET, planSlots, projectedMoney } from './engine/actions.js';
+import { diff } from './engine/difficulty.js';
+import { simulateRest } from './engine/spectate.js';
+import { CRISIS_WEEKS } from './engine/primaries.js';
+import { saveGame, loadGame, clearSave, loadPrevious } from './engine/save.js';
 import { renderSetup, defaultSetup } from './ui/setup.js';
 import { guideScreen } from './ui/guide.js';
 import { renderGame } from './ui/campaign.js';
@@ -77,7 +80,7 @@ function render() {
     else if (g.pendingDebate != null || g.liveDebate) sheet = debateSheet(g);
     else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
-    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue), app.queue), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue) }[app.sheet.kind]?.() || withdrawSheet();
+    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue), app.queue), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue), foldwarn: () => foldSheet(g, app.sheet.after) }[app.sheet.kind]?.() || withdrawSheet();
   }
   if (app.flash) {
     const f = typeof app.flash === 'string' ? { text: app.flash } : app.flash;
@@ -89,7 +92,23 @@ function render() {
   if (sheet) modal.querySelector('button')?.focus();
 }
 
+function foldSheet(g, after) {
+  const me = g.candidates[g.playerId];
+  const limit = diff(g).debtLimit;
+  const fold = me.crisis === 1;
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fw-title">
+    <h2 id="fw-title">${fold ? 'This week will end your campaign' : 'You are about to go too deep into debt'}</h2>
+    <p>Ending this week leaves you at about <b>-$${Math.round(-after)}K</b>, past your -$${-limit}K limit.</p>
+    <p>${fold ? 'You are in the last week of your money crisis. If you end it this far in debt, the campaign folds.' : `That starts a money crisis: your senior staff quit, you lose momentum and organization, and you have ${CRISIS_WEEKS} weeks to get back above -$${-limit}K or the campaign folds.`}</p>
+    <button class="opt primary" data-act="close">Go back and change my plans<small>Tip: Raise money costs nothing, and cutting an ad buy saves $150K</small></button>
+    <button class="opt" data-act="end-week" data-confirmed="1">End the week anyway</button></div>`;
+}
+
 function afterTurn() {
+  const g0 = app.game;
+  if (g0.phase === 'results' && !g0.results && !g0.aftermath) {
+    try { g0.aftermath = simulateRest(g0); } catch { /* the end screen still works without it */ }
+  }
   saveGame(app.game);
   const g = app.game;
   if (g.phase === 'results') {
@@ -186,8 +205,12 @@ const handlers = {
   close: () => { app.sheet = null; },
   'withdraw-ask': () => { app.sheet = { kind: 'withdraw' }; },
   withdraw: () => { app.sheet = null; app.game = advanceWeek(app.game, [{ action: 'withdraw' }]); afterTurn(); return true; },
-  'end-week': () => {
+  'end-week': d => {
     if (app.game.pending.length || app.game.awaitingVp || app.game.floor || app.game.pendingDebate != null || app.game.liveDebate) return;
+    const me = app.game.candidates[app.game.playerId];
+    const after = projectedMoney(app.game, me, app.queue);
+    if (!d.confirmed && after < diff(app.game).debtLimit && !app.game.nominees[me.party]) { app.sheet = { kind: 'foldwarn', after }; return; }
+    app.sheet = null;
     const prev = app.game;
     app.game = advanceWeek(app.game, app.queue);
     app.queue = [];
@@ -220,6 +243,7 @@ const handlers = {
   vp: d => { app.game = pickVP(app.game, app.game.playerParty, d.id); phaseCheck(app.game); saveGame(app.game); },
   'skip-night': () => { clearInterval(nightTimer); app.night = nightLength(app.game); },
   results: () => { app.screen = 'results'; app.tab = 'campaign'; scrollTo(0, 0); },
+  'go-back': () => { const p = loadPrevious(); if (!p) return; app.game = p; app.queue = []; app.tab = 'campaign'; app.screen = 'game'; app.summary = null; saveGame(p); scrollTo(0, 0); },
   new: () => { clearSave(); app.game = null; app.setup = defaultSetup(); app.screen = 'setup'; app.tab = 'campaign'; scrollTo(0, 0); },
 };
 

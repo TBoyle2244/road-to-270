@@ -20,7 +20,7 @@ export function needs(state, party) {
 // Contested: nobody has a majority, or a rival's majority is thin enough to pry loose.
 export function needsFloor(state, party) {
   const me = state.candidates[state.playerId];
-  if (party !== state.playerParty || !me.active) return false;
+  if (state.spectator || party !== state.playerParty || !me.active) return false;
   const need = needs(state, party);
   const leader = inParty(state, party).reduce((a, c) => (c.delegates > a.delegates ? c : a));
   if (leader.delegates < need) return true;

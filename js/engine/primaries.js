@@ -6,7 +6,8 @@ import { releaseStaff } from './staff.js';
 import { diff } from './difficulty.js';
 
 export const THRESHOLD = 15;
-export const DEBT_LIMIT = -200; // campaigns can run some debt before they fold
+export const DEBT_LIMIT = -200;
+export const CRISIS_WEEKS = 3; // weeks to get back above the debt limit // campaigns can run some debt before they fold
 
 // Delegates from vote shares under one contest rule.
 //   proportional: everyone over the threshold splits by vote share (largest remainder)
@@ -91,10 +92,21 @@ export function checkDropoutsInPlace(state) {
   const e = getElection(state.year);
   const me = state.candidates[state.playerId];
   if (state.phase === 'results') return;
-  if (!me.active && me.exitReason === 'withdrew') return endRun(state, 'withdrew', `${me.name} withdraws from the race.`);
-  if (me.money < diff(state).debtLimit && !state.nominees[me.party]) {
-    me.active = false; me.exitReason = 'out of money';
-    return endRun(state, 'withdrew', `${me.name} runs out of money and drops out.`);
+  if (!state.spectator && !me.active && me.exitReason === 'withdrew') return endRun(state, 'withdrew', `${me.name} withdraws from the race.`);
+  if (!state.spectator) {
+    const limit = diff(state).debtLimit;
+    if (me.money >= limit && me.crisis) { me.crisis = 0; log(state, `${me.name}'s campaign is out of its money crisis.`); }
+    else if (me.money < limit && !me.crisis && !state.nominees[me.party]) {
+      // Money crisis: staff walk out and the press smells blood, but you get a few weeks to recover.
+      me.crisis = CRISIS_WEEKS;
+      releaseStaff(state, me.id, { keepEndorsers: true });
+      me.momentum -= 5;
+      me.org = Math.max(10, me.org - 10);
+      log(state, `Money crisis: ${me.name}'s senior staff quit over unpaid bills. Get back above -$${-limit}K within ${CRISIS_WEEKS} weeks or the campaign folds.`);
+    } else if (me.money < limit && me.crisis === 1 && !state.nominees[me.party]) {
+      me.active = false; me.exitReason = 'out of money';
+      return endRun(state, 'withdrew', `${me.name} never climbed out of debt and drops out.`);
+    } else if (me.money < limit && me.crisis > 1) me.crisis -= 1;
   }
   if (state.nominees.D && state.nominees.R) return;
   for (const party of ['D', 'R']) {

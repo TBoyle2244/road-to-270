@@ -3,6 +3,7 @@ import { esc, fmtDate, partyName, pin, helpLink } from './common.js';
 import { usMap } from './board.js';
 import { nightSteps } from '../engine/night.js';
 import { historyDiff } from '../engine/history.js';
+import { loadPrevious } from '../engine/save.js';
 
 export function electionNight(game, step) {
   const e = getElection(game.year);
@@ -47,11 +48,15 @@ export function resultsScreen(game) {
     <p class="muted">${esc(e.historicalResult || '')}</p>
   </section>
   ${historyCard(game)}
+  ${game.aftermath?.results ? `<section class="card"><h3>How the race finished without you</h3>
+    <p>${partyName('D')} nominee: <b>${esc(game.candidates[game.aftermath.nominees.D]?.name || '?')}</b>. ${partyName('R')} nominee: <b>${esc(game.candidates[game.aftermath.nominees.R]?.name || '?')}</b>.</p>
+    <p><b>${esc(game.candidates[game.aftermath.nominees[game.aftermath.results.winner]]?.name || '')}</b> won the presidency, ${game.aftermath.results.ev[game.aftermath.results.winner]} to ${game.aftermath.results.ev[game.aftermath.results.winner === 'D' ? 'R' : 'D']}.</p></section>` : ''}
   <section class="card"><h3>How the ${game.year} race went</h3>
-    <p>${partyName('D')} nominee: <b>${esc(game.nominees.D ? game.candidates[game.nominees.D].name : 'not decided')}</b>${game.vp.D ? ` with ${esc(game.vp.D.name)}` : ''}</p>
-    <p>${partyName('R')} nominee: <b>${esc(game.nominees.R ? game.candidates[game.nominees.R].name : 'not decided')}</b>${game.vp.R ? ` with ${esc(game.vp.R.name)}` : ''}</p>
+    <p>${partyName('D')} nominee: <b>${esc((game.nominees.D || game.aftermath?.nominees?.D) ? game.candidates[game.nominees.D || game.aftermath.nominees.D].name : 'not decided')}</b>${game.vp.D ? ` with ${esc(game.vp.D.name)}` : ''}</p>
+    <p>${partyName('R')} nominee: <b>${esc((game.nominees.R || game.aftermath?.nominees?.R) ? game.candidates[game.nominees.R || game.aftermath.nominees.R].name : 'not decided')}</b>${game.vp.R ? ` with ${esc(game.vp.R.name)}` : ''}</p>
   </section>
   <div class="pad stack">
+    ${loadPrevious() && game.phase === 'results' && !game.results ? '<button style="width:100%" data-act="go-back">Go back one week and try again</button>' : ''}
     <button class="primary" style="width:100%" data-act="new">Start a new campaign</button>
     <button style="width:100%" data-act="tab" data-tab="news">Read the campaign news</button>
   </div>`;

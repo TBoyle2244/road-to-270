@@ -53,12 +53,12 @@ test('broke AI drops out', () => {
   assert.equal(t.candidates.harris.exitReason, 'out of money');
 });
 
-test('player elimination ends run', () => {
+test('player past the debt limit goes into a money crisis', () => {
   const s = start();
   s.candidates.carter.money = -250;
   const t = checkDropouts(s);
-  assert.equal(t.phase, 'results');
-  assert.equal(t.outcome.type, 'withdrew');
+  assert.notEqual(t.phase, 'results');
+  assert.ok(t.candidates.carter.crisis > 0);
 });
 
 test('withdraw action ends run', () => {

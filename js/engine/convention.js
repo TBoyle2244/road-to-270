@@ -70,7 +70,7 @@ export function runConventionInPlace(state, party, rand) {
   const name = cands[nominee].name;
   log(state, `${e.parties[party]} convention: ${name} is nominated${ballots > 1 ? ` on ballot ${ballots}` : ' on the first ballot'}.`);
 
-  if (party === state.playerParty) {
+  if (party === state.playerParty && !state.spectator) {
     if (nominee === state.playerId) state.awaitingVp = true;
     else {
       state.phase = 'results';

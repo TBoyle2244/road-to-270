@@ -3,6 +3,7 @@ import { getElection } from '../data/index.js';
 // How this game's race differed from what really happened.
 export function historyDiff(game) {
   const e = getElection(game.year);
+  if (game.aftermath && !game.results) game = { ...game, nominees: game.aftermath.nominees, vp: game.aftermath.vp, results: game.aftermath.results };
   const nominees = {};
   for (const p of ['D', 'R']) {
     const real = e.realNominees?.[p];

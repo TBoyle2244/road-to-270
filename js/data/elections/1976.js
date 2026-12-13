@@ -157,9 +157,9 @@ export default {
     IA: 22, MT: 22, NV: 22, UT: 22, CA: 23, ID: 23, OR: 23, WA: 23, HI: 23, AK: 25 },
 
   // Real campaign-finance rules for this election (Federal Election Campaign Act, 1974 amendments; Buckley v. Valeo).
-  // Dollar figures are real ($K); moneyScale converts real dollars to game dollars (game money runs at half of real).
+  // Dollar figures are real ($K); moneyScale converts real dollars to game dollars (1 = game money matches real dollars).
   rules: {
-    moneyScale: 0.5,
+    moneyScale: 1,
     primary: {
       matching: true, matchingRate: 0.5, matchingStart: '1976-01-01',
       matchingFrozen: ['1976-03-22', '1976-05-21'],

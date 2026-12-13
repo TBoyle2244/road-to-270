@@ -35,7 +35,7 @@ test('rival rallies are weaker on easy, stronger on hard', () => {
 });
 
 test('debt limit depends on difficulty', () => {
-  const folds = (d, money) => { const s = g(d); s.candidates.udall.money = money; return checkDropouts(s).phase === 'results'; };
+  const folds = (d, money) => { const s = g(d); s.candidates.udall.money = money; return checkDropouts(s).candidates.udall.crisis > 0; }; // past the limit = money crisis
   assert.equal(folds('easy', -300), false);
   assert.equal(folds('normal', -300), true);
   assert.equal(folds('hard', -150), true);

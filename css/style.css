@@ -256,3 +256,5 @@ details.faq p { margin: .4rem 0 0; }
 .upgrades .opt { display: block; width: 100%; text-align: left; margin-top: .5rem; font-weight: 700; }
 .upgrades .opt small { display: block; font-weight: 400; color: var(--muted); }
 .upgrades h3 { margin: .4rem 0 0; }
+.crisis { background: var(--rep); color: #fff; border-radius: 8px; padding: .5rem .7rem; font-weight: 600; font-size: .88rem; margin: .3rem 0; }
+.crisis.warn { background: #fff4cc; color: #6b4e00; }

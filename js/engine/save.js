@@ -23,7 +23,17 @@ export function deserialize(str) {
 }
 
 export function saveGame(state) {
-  try { globalThis.localStorage?.setItem(KEY, serialize(state)); } catch { /* storage unavailable */ }
+  try {
+    const ls = globalThis.localStorage;
+    const cur = ls?.getItem(KEY);
+    // Keep the previous week so a player can go back once.
+    if (cur) { const prev = deserialize(cur); if (prev && prev.week < state.week) ls.setItem(`${KEY}-prev`, cur); }
+    ls?.setItem(KEY, serialize(state));
+  } catch { /* storage unavailable */ }
+}
+
+export function loadPrevious() {
+  try { return deserialize(globalThis.localStorage?.getItem(`${KEY}-prev`) ?? null); } catch { return null; }
 }
 
 export function loadGame() {
@@ -31,5 +41,5 @@ export function loadGame() {
 }
 
 export function clearSave() {
-  try { globalThis.localStorage?.removeItem(KEY); } catch { /* ignore */ }
+  try { globalThis.localStorage?.removeItem(KEY); globalThis.localStorage?.removeItem(`${KEY}-prev`); } catch { /* ignore */ }
 }

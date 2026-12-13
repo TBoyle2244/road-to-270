@@ -98,8 +98,9 @@ export function recruit(state, c, staffId) {
   return true;
 }
 
-export function releaseStaff(state, cid) {
+export function releaseStaff(state, cid, { keepEndorsers = false } = {}) {
   for (const id in state.staff || {}) if (state.staff[id] === cid) state.staff[id] = null;
+  if (keepEndorsers) return;
   // Endorsers are free to back someone else once their candidate is out.
   for (const id in state.endorsers || {}) if (state.endorsers[id] === cid) state.endorsers[id] = null;
   // ...and the candidate who left can now endorse someone.

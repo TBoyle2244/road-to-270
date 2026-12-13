@@ -7,6 +7,7 @@ import { COST, budgetLeft } from '../engine/actions.js';
 import { HIRE_COST, staffOf, upgrades } from '../engine/staff.js';
 import { LIMITS } from '../engine/limits.js';
 import { finance, inGeneral } from '../engine/finance.js';
+import { diff } from '../engine/difficulty.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
 
@@ -166,6 +167,9 @@ export function board(app, left) {
   return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : 'var(--rep)'}">
     <div class="chips">${chips(g)}</div>
     <div class="ribbon"><b>Week ${g.week + 1}</b><span>${esc(sub)}</span>${helpLink('map')}</div>
+    ${(() => { const f = finance(g); const used = (me.primarySpent || 0) / f.primaryLimit;
+      return !general && isFinite(f.primaryLimit) && used >= 0.8 ? `<p class="crisis warn">You have used ${Math.round(used * 100)}% of the legal primary spending limit (${money(f.primaryLimit)}). When it runs out, only free actions are left until your convention.</p>` : ''; })()}
+    ${me.crisis ? `<p class="crisis">Money crisis: get back above -$${-diff(g).debtLimit}K within ${me.crisis} week${me.crisis === 1 ? '' : 's'} or your campaign folds. Raise money is free.</p>` : ''}
     ${w ? `<p class="other-race">${partyName(w.party)} race: ${w.field.slice(0, 3).map(c => `${esc(c.name)} ${c.delegates}`).join(' · ')} <span class="muted">(${e.delegatesToWin[w.party]} to win). The map assumes ${esc(g.candidates[w.leader]?.name || '')} is your likely opponent.</span></p>` : ''}
     ${!general ? `<div class="party-toggle"><button data-act="mapParty" data-party="D" class="${party === 'D' ? 'on' : ''}">Democrats</button><button data-act="mapParty" data-party="R" class="${party === 'R' ? 'on' : ''}">Republicans</button></div>` : ''}
     ${usMap(g, party)}
