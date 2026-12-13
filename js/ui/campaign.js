@@ -155,7 +155,7 @@ function natLine(g) {
 function bars(g, rows, max = 100) {
   return rows.map(({ id, value, label }) => `<div class="bar" style="--c:${colorOf(g, id)}">
     ${pin(g, id, 'sm')}<div class="track"><div class="fill" style="width:${Math.max(0, Math.min(100, (value / max) * 100))}%"></div></div>
-    <span class="num">${label}</span><span class="who">${esc(g.candidates[id].name)}${g.candidates[id].active ? '' : ' (out)'}</span></div>`).join('');
+    <span class="num">${label}</span><span class="who">${esc(g.candidates[id].name)}${g.candidates[id].active || g.candidates[id].uncommitted ? '' : ' (out)'}</span></div>`).join('');
 }
 
 // Weekly poll trend: primary race lines, or the general-election margin.

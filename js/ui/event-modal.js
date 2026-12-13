@@ -118,16 +118,17 @@ export function floorSheet(game) {
   const people = Object.values(game.candidates).filter(c => c.party === f.party && c.delegates > 0).sort((a, b) => b.delegates - a.delegates);
   const need = Math.min(e.delegatesToWin[f.party], Math.floor(people.reduce((a, c) => a + c.delegates, 0) / 2) + 1);
   const others = people.filter(c => c.id !== me.id);
+  const vpable = others.filter(c => !c.uncommitted);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="f-title">
     <div class="dateline">${fmtDate(e.conventions[f.party])} · Round ${f.round} of 3</div>
     <h2 id="f-title">Convention floor fight ${helpLink('conventions')}</h2>
     <p>${need} delegates wins. Make your move, then the roll call begins.</p>
-    ${people.map(c => `<div class="next"><span>${esc(c.name)}${c.active ? '' : ' (released)'}</span><b>${c.delegates}</b></div>`).join('')}
+    ${people.map(c => `<div class="next"><span>${esc(c.name)}${c.uncommitted ? '' : c.active ? '' : ' (released)'}</span><b>${c.delegates}</b></div>`).join('')}
     ${f.notes.length ? `<p class="muted" style="margin-top:.5rem">${esc(f.notes[f.notes.length - 1])}</p>` : ''}
     <h3 style="margin-top:1rem">Court delegates (${money(300)})</h3>
-    ${others.map(c => `<button class="opt" data-act="floor" data-kind="court" data-id="${c.id}" ${me.money - 300 < diff(game).debtLimit ? 'disabled' : ''}>Work ${esc(c.name)}'s delegates<small>${c.active ? 'Pledged to a rival: only a few are soft' : 'Released and up for grabs'}</small></button>`).join('')}
+    ${others.map(c => `<button class="opt" data-act="floor" data-kind="court" data-id="${c.id}" ${me.money - 300 < diff(game).debtLimit ? 'disabled' : ''}>Work ${esc(c.name)}'s delegates<small>${c.active ? 'Pledged to a rival: only a few are soft' : c.uncommitted ? 'Uncommitted and up for grabs' : 'Released and up for grabs'}</small></button>`).join('')}
     ${f.vpPromise ? '' : `<h3 style="margin-top:1rem">Offer the vice presidency</h3>
-    ${others.map(c => `<button class="opt" data-act="floor" data-kind="offerVP" data-id="${c.id}">Offer ${esc(c.name)} the VP slot<small>If they say yes, most of their delegates come with them</small></button>`).join('')}`}
+    ${vpable.map(c => `<button class="opt" data-act="floor" data-kind="offerVP" data-id="${c.id}">Offer ${esc(c.name)} the VP slot<small>If they say yes, most of their delegates come with them</small></button>`).join('')}`}
     <h3 style="margin-top:1rem">Or</h3>
     ${others.some(c => c.active) ? '' : '<!-- no front-runner -->'}<button class="opt" data-act="floor" data-kind="rules" ${others.some(c => c.active) ? '' : 'disabled'}>Start a rules fight<small>Risky: win and you pull delegates from the leader; lose and some of yours walk</small></button>
     <button class="opt primary" data-act="floor" data-kind="callVote">Call the roll</button>

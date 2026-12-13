@@ -61,7 +61,7 @@ export function floorMove(input, kind, targetId, rand) {
     const share = target.active ? 0.04 + rand() * 0.08 : 0.15 + rand() * 0.2;
     const got = rand() < 0.35 + closeness * 0.5 ? move(state, target, me, target.delegates * share) : 0;
     note(got ? `You win over ${got} of ${target.name}'s delegates.` : `${target.name}'s delegates won't budge.`);
-  } else if (kind === 'offerVP' && target && !f.vpPromise && target.party === f.party && target.id !== me.id) {
+  } else if (kind === 'offerVP' && target && !target.uncommitted && !f.vpPromise && target.party === f.party && target.id !== me.id) {
     const behind = target.delegates < me.delegates ? 0.25 : 0;
     const chance = 0.3 + behind - Math.abs(target.ideology - me.ideology) / 250;
     if (rand() < chance) {

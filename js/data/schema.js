@@ -42,7 +42,7 @@ export function validateElection(e) {
     if (!['D', 'R'].includes(c.party)) err.push(`contest party ${c.state}`);
     if (!(c.delegates > 0)) err.push(`contest delegates ${c.state}`);
     if (!['primary', 'caucus'].includes(c.type)) err.push(`contest type ${c.state}`);
-    if (!['proportional', 'wta'].includes(c.rule)) err.push(`contest rule ${c.state}`);
+    if (!['proportional', 'wta', 'district', 'uncommitted'].includes(c.rule)) err.push(`contest rule ${c.state}`);
   }
 
   for (const p of ['D', 'R']) {

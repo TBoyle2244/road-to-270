@@ -6,6 +6,7 @@ export const D_COLORS = ['#2f5fbf', '#1f8a70', '#6a4fb3', '#0f7c99', '#3d6b2f', 
 export const R_COLORS = ['#c23b3b', '#d9711c', '#a3305b', '#b5651d'];
 
 export function colorOf(game, id) {
+  if (String(id).startsWith('uncommitted')) return '#8a93a8';
   if (id === game.playerId && game.candidates[id].custom) return '#d4951a';
   const e = getElection(game.year);
   const c = game.candidates[id];
@@ -15,6 +16,7 @@ export function colorOf(game, id) {
 }
 
 export const lastName = name => {
+  if (name === 'Uncommitted delegates') return 'Uncomm.';
   const parts = String(name).replace(/".*?"\s*/g, '').trim().split(/\s+/);
   const last = parts[parts.length - 1];
   return /^(Jr\.?|III|II|IV)$/.test(last) && parts.length > 1 ? parts[parts.length - 2] : last;

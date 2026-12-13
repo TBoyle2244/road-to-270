@@ -16,7 +16,7 @@ export function waitingFor(game) {
   if (game.phase === 'general' || game.phase === 'results' || game.nominees[me.party] !== me.id) return null;
   const party = me.party === 'D' ? 'R' : 'D';
   if (game.nominees[party]) return null;
-  const field = Object.values(game.candidates).filter(c => c.party === party && (c.active || c.delegates > 0))
+  const field = Object.values(game.candidates).filter(c => c.party === party && !c.uncommitted && (c.active || c.delegates > 0))
     .sort((a, b) => b.delegates - a.delegates);
   return { party, date: getElection(game.year).conventions[party], leader: field[0]?.id, field };
 }
@@ -191,7 +191,7 @@ export function stateSheet(game, code, loc, left, queue = []) {
     const ct = e.calendar.map((c, i) => ({ ...c, i })).find(c => c.state === code && c.party === me.party);
     const polls = Object.entries(game.polls?.[me.party]?.states?.[code] || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
     const done = ct && game.contestResults?.[ct.i];
-    info = ct ? `<p>${partyName(me.party)} ${ct.type}: <b>${fmtShort(ct.date)}</b>, ${ct.delegates} delegates.${done ? ` Won by ${esc(game.candidates[done.winner].name)}.` : ''}</p>` : '<p>No contest here for your party.</p>';
+    info = ct ? `<p>${partyName(me.party)} ${ct.type}: <b>${fmtShort(ct.date)}</b>, ${ct.delegates} delegates.${done ? ` Won by ${esc(game.candidates[done.winner].name)}.` : ''}</p><p class="muted">${esc(e.ruleNotes?.[ct.rule] || '')}${ct.rule === 'proportional' ? ` ${e.thresholds?.[me.party] ? `You need ${e.thresholds[me.party]}% to win any.` : 'No minimum share.'}` : ''}</p>` : '<p>No contest here for your party.</p>';
     if (!done) info += polls.map(([id, v]) => `<div class="next"><span>${esc(game.candidates[id].name)}</span><b>${v.toFixed(0)}%</b></div>`).join('');
   }
   const travel = code !== loc && (e.states.find(s => s.code === loc)?.region !== st.region);

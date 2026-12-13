@@ -8,15 +8,31 @@ import { diff } from './difficulty.js';
 export const THRESHOLD = 15;
 export const DEBT_LIMIT = -200; // campaigns can run some debt before they fold
 
-// Delegates from vote shares. Proportional uses a 15% threshold and largest remainder.
-export function allocate(shares, delegates, rule) {
+// Delegates from vote shares under one contest rule.
+//   proportional: everyone over the threshold splits by vote share (largest remainder)
+//   wta: statewide winner takes all
+//   district: "loophole" primary, each ~3-delegate congressional district goes to its own winner
+export function allocate(shares, delegates, rule, rand = Math.random, threshold = THRESHOLD) {
   const ids = Object.keys(shares);
   if (!ids.length) return {};
   if (rule === 'wta') {
     const top = ids.reduce((a, b) => (shares[b] > shares[a] ? b : a));
     return { [top]: delegates };
   }
-  let eligible = ids.filter(id => shares[id] >= THRESHOLD);
+  if (rule === 'district') {
+    const districts = Math.max(1, Math.round(delegates / 3));
+    const out = {};
+    let given = 0;
+    for (let d = 0; d < districts; d++) {
+      const n = d === districts - 1 ? delegates - given : Math.floor(delegates / districts);
+      given += n;
+      const local = Object.fromEntries(ids.map(id => [id, Math.max(0, shares[id] + gauss(rand) * 7)]));
+      const top = ids.reduce((a, b) => (local[b] > local[a] ? b : a));
+      out[top] = (out[top] || 0) + n;
+    }
+    return out;
+  }
+  let eligible = ids.filter(id => shares[id] >= threshold);
   if (!eligible.length) eligible = ids;
   const total = eligible.reduce((s, id) => s + shares[id], 0) || 1;
   const raw = eligible.map(id => ({ id, q: (shares[id] / total) * delegates }));
@@ -40,8 +56,11 @@ export function runContestInPlace(state, idx, rand) {
   let sum = 0;
   for (const id in base) { noisy[id] = Math.max(0.5, base[id] * (1 + gauss(rand) * 0.12)); sum += noisy[id]; }
   for (const id in noisy) noisy[id] = (noisy[id] / sum) * 100;
-  const alloc = allocate(noisy, contest.delegates, contest.rule);
-  for (const id in alloc) state.candidates[id].delegates += alloc[id];
+  const e = getElection(state.year);
+  const alloc = contest.rule === 'uncommitted'
+    ? { [`uncommitted-${contest.party}`]: contest.delegates }
+    : allocate(noisy, contest.delegates, contest.rule, rand, e.thresholds?.[contest.party] ?? THRESHOLD);
+  for (const id in alloc) if (state.candidates[id]) state.candidates[id].delegates += alloc[id];
 
   const order = Object.keys(noisy).sort((a, b) => noisy[b] - noisy[a]);
   const early = state.contestsDone.filter(i => getElection(state.year).calendar[i].party === contest.party).length <= 4;

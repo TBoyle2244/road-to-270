@@ -103,7 +103,7 @@ export function releaseStaff(state, cid) {
   // Endorsers are free to back someone else once their candidate is out.
   for (const id in state.endorsers || {}) if (state.endorsers[id] === cid) state.endorsers[id] = null;
   // ...and the candidate who left can now endorse someone.
-  if (state.endorsers && state.candidates[cid] && cid !== state.playerId) state.endorsers[`c:${cid}`] = null;
+  if (state.endorsers && state.candidates[cid] && !state.candidates[cid].uncommitted && cid !== state.playerId) state.endorsers[`c:${cid}`] = null;
 }
 
 // Real endorsers from the data, plus candidates who have dropped out (id "c:<candidate>").

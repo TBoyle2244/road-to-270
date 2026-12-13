@@ -55,3 +55,7 @@ test('guide explains debate advice staff and dropout endorsements', async () => 
   assert.equal(Object.keys(ADVICE_STAFF).length, 3);
   assert.ok(t.includes('half of their delegates'));
 });
+
+test('guide names the real 1976 delegate rules', () => {
+  for (const s of ['Illinois, Pennsylvania and Texas', 'California and Maryland', 'Mississippi, Iowa and New York', '15%']) assert.ok(text.includes(s), s);
+});

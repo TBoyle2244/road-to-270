@@ -5,6 +5,7 @@ import { runConvention, pickVP } from '../js/engine/convention.js';
 import { advanceWeek } from '../js/engine/turn.js';
 import { rng } from '../js/engine/rng.js';
 import { simulateDebate } from '../js/engine/debatePlay.js';
+import { floorMove } from '../js/engine/floor.js';
 import { resolveEvent } from '../js/engine/events.js';
 
 const start = (pid = 'carter', party = 'D') => newGame({ year: 1976, party, playerId: pid, seed: 4 });
@@ -77,8 +78,9 @@ test('advanceWeek is blocked while VP choice is pending', () => {
 
 test('full season as Ford reaches a convention outcome', () => {
   let s = start('ford', 'R');
-  for (let i = 0; i < 60 && s.phase !== 'results' && s.phase !== 'general'; i++) {
-    if (s.pendingDebate != null) s = simulateDebate(s, rng(7));
+  for (let i = 0; i < 90 && s.phase !== 'results' && s.phase !== 'general'; i++) {
+    if (s.floor) s = floorMove(s, 'callVote', null, rng(3));
+    else if (s.pendingDebate != null) s = simulateDebate(s, rng(7));
     else if (s.pending.length) s = resolveEvent(s, s.pending[0], 0);
     else if (s.awaitingVp) s = pickVP(s, 'R', 'dole');
     else s = advanceWeek(s, [{ action: 'fundraise' }, { action: 'campaignState', target: 'NH' }, { action: 'runAds', target: 'FL' }]);

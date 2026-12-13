@@ -3,6 +3,9 @@
 // "1976 Republican Party presidential primaries" (contest dates, delegate counts,
 // delegates needed); 1976 Electoral College apportionment (1970 census).
 // One contest per party per state, dated at the first stage of that state's process.
+// Delegate rules (sources: Illinois Issues/NIU on 1976 "loophole" primaries; Wikipedia 1976 primaries footnotes;
+// Ford Library 1976 primaries exhibit; Colby College thesis on Texas 1976). States without a confirmed special rule use
+// the party default: Democrats proportional with a 15% threshold, Republicans proportional with no threshold.
 // Candidate ratings, ideology and state leans are game estimates, not historical figures.
 // lean: + favors Democrats, - favors Republicans, before candidate home-state effects.
 
@@ -18,6 +21,13 @@ export default {
   incumbentParty: 'R',
   parties: { D: 'Democratic', R: 'Republican' },
   delegatesToWin: { D: 1505, R: 1130 },
+  thresholds: { D: 15, R: 0 },
+  ruleNotes: {
+    proportional: 'Delegates split by vote share.',
+    district: 'Loophole primary: the winner of each congressional district takes that district\'s delegates.',
+    wta: 'Winner-take-all: the statewide winner takes every delegate.',
+    uncommitted: 'Delegates go to the convention uncommitted and choose a side there.',
+  },
 
   realNominees: { D: { name: 'Jimmy Carter', vp: 'Walter Mondale' }, R: { name: 'Gerald Ford', vp: 'Bob Dole' } },
   // Who carried each state in 1976.
@@ -204,7 +214,7 @@ export default {
   ],
 
   calendar: [
-    C('1976-01-19', 'IA', 'D', 47, 'caucus'), C('1976-01-19', 'IA', 'R', 36, 'caucus'),
+    C('1976-01-19', 'IA', 'D', 47, 'caucus'), C('1976-01-19', 'IA', 'R', 36, 'caucus', 'uncommitted'),
     C('1976-01-24', 'MS', 'D', 24, 'caucus'), C('1976-01-31', 'GU', 'R', 4, 'caucus'),
     C('1976-02-07', 'OK', 'D', 37, 'caucus'),
     C('1976-02-24', 'MN', 'D', 65, 'caucus'), C('1976-02-24', 'NH', 'D', 17, 'primary'), C('1976-02-24', 'NH', 'R', 21, 'primary'),
@@ -212,19 +222,19 @@ export default {
     C('1976-03-02', 'MA', 'D', 104, 'primary'), C('1976-03-02', 'MA', 'R', 43, 'primary'),
     C('1976-03-02', 'VT', 'D', 12, 'primary'), C('1976-03-02', 'VT', 'R', 18, 'primary'), C('1976-03-02', 'WA', 'D', 53, 'caucus'),
     C('1976-03-09', 'FL', 'D', 81, 'primary'), C('1976-03-09', 'FL', 'R', 66, 'primary'),
-    C('1976-03-16', 'IL', 'D', 169, 'primary'), C('1976-03-16', 'IL', 'R', 101, 'primary'),
+    C('1976-03-16', 'IL', 'D', 169, 'primary', 'district'), C('1976-03-16', 'IL', 'R', 101, 'primary'),
     C('1976-03-23', 'NC', 'D', 61, 'primary'), C('1976-03-23', 'NC', 'R', 54, 'primary'),
     C('1976-03-31', 'SC', 'D', 31, 'caucus'),
     C('1976-04-03', 'KS', 'D', 34, 'caucus'), C('1976-04-03', 'VA', 'D', 54, 'caucus'), C('1976-04-04', 'PR', 'D', 22, 'caucus'),
-    C('1976-04-06', 'NY', 'D', 274, 'primary'), C('1976-04-06', 'NY', 'R', 154, 'primary'),
+    C('1976-04-06', 'NY', 'D', 274, 'primary'), C('1976-04-06', 'NY', 'R', 154, 'primary', 'uncommitted'),
     C('1976-04-06', 'WI', 'D', 68, 'primary'), C('1976-04-06', 'WI', 'R', 45, 'primary'),
-    C('1976-04-10', 'MS', 'R', 30, 'caucus'), C('1976-04-21', 'MO', 'D', 71, 'caucus'), C('1976-04-23', 'AK', 'D', 10, 'caucus'),
+    C('1976-04-10', 'MS', 'R', 30, 'caucus', 'uncommitted'), C('1976-04-21', 'MO', 'D', 71, 'caucus'), C('1976-04-23', 'AK', 'D', 10, 'caucus'),
     C('1976-04-24', 'AZ', 'R', 29, 'caucus'), C('1976-04-24', 'MN', 'R', 42, 'caucus'), C('1976-04-24', 'SC', 'R', 36, 'caucus'),
     C('1976-04-24', 'VI', 'R', 3, 'caucus'), C('1976-04-26', 'AZ', 'D', 25, 'caucus'),
-    C('1976-04-27', 'PA', 'D', 178, 'primary'), C('1976-04-27', 'PA', 'R', 103, 'primary'),
+    C('1976-04-27', 'PA', 'D', 178, 'primary', 'district'), C('1976-04-27', 'PA', 'R', 103, 'primary'),
     C('1976-04-30', 'ME', 'R', 20, 'caucus'),
-    C('1976-05-01', 'LA', 'D', 41, 'primary'), C('1976-05-01', 'TX', 'D', 98, 'primary'), C('1976-05-01', 'TX', 'R', 100, 'primary'),
-    C('1976-05-04', 'AL', 'D', 35, 'primary'), C('1976-05-04', 'AL', 'R', 37, 'primary'),
+    C('1976-05-01', 'LA', 'D', 41, 'primary'), C('1976-05-01', 'TX', 'D', 98, 'primary', 'district'), C('1976-05-01', 'TX', 'R', 100, 'primary', 'district'),
+    C('1976-05-04', 'AL', 'D', 35, 'primary'), C('1976-05-04', 'AL', 'R', 37, 'primary', 'district'),
     C('1976-05-04', 'GA', 'D', 50, 'primary'), C('1976-05-04', 'GA', 'R', 48, 'primary'),
     C('1976-05-04', 'IN', 'D', 69, 'primary'), C('1976-05-04', 'IN', 'R', 54, 'primary'), C('1976-05-04', 'DC', 'D', 13, 'primary'),
     C('1976-05-08', 'KS', 'R', 34, 'caucus'), C('1976-05-08', 'MO', 'R', 49, 'caucus'), C('1976-05-08', 'OK', 'R', 36, 'caucus'),
@@ -234,7 +244,7 @@ export default {
     C('1976-05-11', 'WV', 'D', 33, 'primary'), C('1976-05-11', 'WV', 'R', 28, 'primary'),
     C('1976-05-15', 'NM', 'D', 18, 'caucus'), C('1976-05-15', 'HI', 'R', 19, 'caucus'), C('1976-05-15', 'VA', 'R', 51, 'caucus'),
     C('1976-05-17', 'UT', 'D', 17, 'caucus'),
-    C('1976-05-18', 'MD', 'D', 53, 'primary'), C('1976-05-18', 'MD', 'R', 43, 'primary'),
+    C('1976-05-18', 'MD', 'D', 53, 'primary'), C('1976-05-18', 'MD', 'R', 43, 'primary', 'wta'),
     C('1976-05-18', 'MI', 'D', 133, 'primary'), C('1976-05-18', 'MI', 'R', 84, 'primary'),
     C('1976-05-22', 'AK', 'R', 19, 'caucus'),
     C('1976-05-25', 'AR', 'D', 26, 'primary'), C('1976-05-25', 'AR', 'R', 27, 'primary'),
