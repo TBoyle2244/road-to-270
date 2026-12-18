@@ -92,3 +92,8 @@ test('guide ranks issues by the national weights in the data', async () => {
   assert.ok(html.includes(names.join(', ')));
   assert.equal(names[0], 'Jobs and the economy');
 });
+
+test('2024 guide: stepping aside gives the real bump', async () => {
+  const { HANDOFF_MOMENTUM } = await import('../js/engine/handoff.js');
+  assert.ok(getElection(2024).handoff.guideHelps.includes(`+${HANDOFF_MOMENTUM} momentum`));
+});

@@ -10,6 +10,7 @@ import { updatePolls } from './polls.js';
 
 import { runContestInPlace, checkDropoutsInPlace, superdelegatesInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
+import { handoffInPlace } from './handoff.js';
 import { playerInDebate } from './debatePlay.js';
 import { runConventionInPlace } from './convention.js';
 import { needsFloor } from './floor.js';
@@ -59,12 +60,13 @@ function calendarStep(state, prev, rand) {
       runContestInPlace(state, i, rand);
     }
   });
+  handoffInPlace(state);
   superdelegatesInPlace(state);
   if (state.phase === 'invisible' && state.contestsDone.length) state.phase = 'primaries';
   (e.debates || []).forEach((d, i) => {
     if (d.date > prev && d.date <= state.date && !state.debatesDone.includes(i)) {
       state.debatesDone.push(i);
-      const on = d.phase === 'primary' ? !state.nominees[d.party] : state.phase === 'general';
+      const on = d.phase === 'primary' ? !state.nominees[d.party] : state.phase === 'general' || !!d.presumptive;
       if (on && playerInDebate(state, d) && state.phase !== 'results') state.pendingDebate = i; // player chooses: play or simulate
       else if (on) runDebateInPlace(state, d, rand);
     }
@@ -98,8 +100,9 @@ function upkeep(state) {
 }
 
 function entries(state) {
+  const heir = getElection(state.year).handoff?.to; // enters only when the campaign is handed over
   for (const c of Object.values(state.candidates)) {
-    if (!c.active && !c.exitReason && c.entryDate && c.entryDate <= state.date) {
+    if (!c.active && !c.exitReason && c.entryDate && c.entryDate <= state.date && c.id !== heir) {
       c.active = true;
       log(state, `${c.name} enters the race.`);
     }

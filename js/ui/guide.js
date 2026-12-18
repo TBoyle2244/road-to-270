@@ -91,6 +91,7 @@ export function guideFor(year = YEARS[0]) {
   ]),
   S('general', 'General election', `${OPTOUT.length ? `A nominee who takes the public grant (${money(GRANT)} in game money) gets nothing else: no private fundraising and no spending past the grant. ${OPTOUT.map(c => c.name).join(' and ')} can turn it down instead and keep raising money.` : `Both nominees get the same public grant (${money(GRANT)} in game money) and nothing else: no private fundraising, no carrying over primary money, and no spending past the grant.`} Win 270 electoral votes.`, [
     I('What moves a state', 'How the state usually votes, your home state (big) and region (small, bigger in the South), your running mate\'s home state, charisma, being more moderate than your opponent, momentum, your rallies and ads there (capped so you can\'t buy a state forever), attack ads from either side, issue positions, endorsement boosts, and national swings from debates and events.', '', ''),
+    ...(E.handoff ? [I(E.handoff.title || 'Stepping aside', E.handoff.guide, E.handoff.guideHelps || '', E.handoff.guideHurts || '')] : []),
     ...(E.thirdParty || []).map(t => I(t.name, t.guide || t.real, '', t.guideHurts || '')),
     I('Election night', 'States are called hour by hour as polls close (times approximate). States within 2 points stay "too close to call" until late.', '', 'A 269–269 tie goes to the House, where Democrats held the majority.'),
   ]),

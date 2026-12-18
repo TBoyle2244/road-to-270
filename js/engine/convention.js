@@ -32,7 +32,7 @@ export function aiPickVP(state, party, nomineeId) {
   // A renominated incumbent keeps the sitting vice president (keepWith).
   const keep = e.vpShortlist[party].find(v => v.keepWith === nomineeId);
   if (keep) return keep;
-  return [...e.vpShortlist[party]].sort((a, b) => score(b) - score(a))[0];
+  return e.vpShortlist[party].filter(v => v.name !== nom.name).sort((a, b) => score(b) - score(a))[0];
 }
 
 // Mutates state. Returns nominee id.

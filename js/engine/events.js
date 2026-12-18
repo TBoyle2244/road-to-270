@@ -1,5 +1,6 @@
 import { getElection } from '../data/index.js';
 import { clone, log } from './util.js';
+import { handoffInPlace } from './handoff.js';
 
 // Who an event lands on right now.
 export function eventTargets(state, ev) {
@@ -29,6 +30,7 @@ export function effectParts(effects = {}) {
   if (effects.money) add(effects.money, `${effects.money > 0 ? '+' : '-'}$${Math.abs(effects.money)}K`);
   if (effects.org) add(effects.org, `${effects.org > 0 ? '+' : ''}${effects.org} organization`);
   if (effects.noGeneralGrant === true) { helps.push('raise unlimited private money in the fall'); hurts.push('no public grant for the general election'); }
+  if (effects.handoff) { helps.push('your running mate takes over with your delegates, money and staff, and a fresh start'); hurts.push('you leave the race'); }
   if (effects.noGeneralGrant === false) { helps.push('the full public grant in the fall'); hurts.push('no fundraising in the fall'); }
   return { helps, hurts };
 }
@@ -46,6 +48,7 @@ export function applyEffects(state, c, effects = {}, withShift = true) {
   if (effects.flag) (state.flags = state.flags || {})[effects.flag] = true;
   if (effects.org) c.org = Math.max(1, Math.min(100, c.org + effects.org));
   if (effects.noGeneralGrant != null) c.noGeneralGrant = effects.noGeneralGrant;
+  if (effects.handoff) handoffInPlace(state, true);
   if (effects.nationalShift && withShift) {
     if (c.party === 'I') state.general.indieShift = (state.general.indieShift || 0) + effects.nationalShift;
     else state.general.shift += effects.nationalShift * (c.party === 'D' ? 1 : -1);

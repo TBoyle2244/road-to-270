@@ -5,7 +5,7 @@ import { getElection } from '../data/index.js';
 import { placeInfo } from './util.js';
 import { primaryShares } from './polls.js';
 import { nationalMargin, marginToPoll, activeThirdParty, nationalThirdShare } from './general.js';
-import { inDebates, isIndie, nationalIndie, INDIE } from './independent.js';
+import { inDebates, isIndie, nationalIndie, INDIE, likelyNominees } from './independent.js';
 
 // Momentum by finish in a primary debate: winner, runner-up (3+ on stage), last place.
 export const DEBATE_MOMENTUM = { first: 4, second: 1, last: -2 };
@@ -73,7 +73,7 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
     });
   } else {
     const swing = Math.min(GENERAL_DEBATE_MAX, (scored[0].s - scored[1].s) / 20 + 0.2);
-    const indep = c => !Object.values(state.nominees).includes(c.id);
+    const indep = c => !Object.values(nomineesFor(state, debate)).includes(c.id);
     if (!indep(win)) state.general.shift += win.party === 'D' ? swing : -swing;
     // An independent on stage gains or loses support by how they did.
     for (const { c } of scored) if (indep(c)) {
@@ -86,7 +86,7 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
   }
   for (const { c } of scored) c.prep = 0;
   const after = debate.phase === 'primary' ? partyPoll(state, debate.party) : generalPoll(state);
-  const nomineeIds = Object.values(state.nominees);
+  const nomineeIds = Object.values(nomineesFor(state, debate));
   const key = c => (debate.phase === 'primary' ? c.id : nomineeIds.includes(c.id) ? c.party : `ind:${c.id}`);
   state.lastDebate = { date: debate.date, phase: debate.phase, party: debate.party, title, winner: win.id,
     ranking: scored.map(({ c }, i) => ({ id: c.id, name: c.name, party: c.party, rank: i + 1, momentum: moved[c.id] || 0,
@@ -96,6 +96,9 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
 }
 
 export const simScore = (c, rand) => c.ratings.debate + c.prep * PREP_WEIGHT + gauss(rand) * 12;
+
+// A general-election debate before the conventions (Biden–Trump, June 2024) uses each party's likely nominee.
+const nomineesFor = (state, debate) => (debate.presumptive ? likelyNominees(state) : state.nominees);
 
 // Who is on stage for a debate right now.
 // participants: limit the stage to these candidate ids or nominee tokens ('D', 'R'), e.g. the Nashua debate.
@@ -107,8 +110,9 @@ export function debateField(state, debate) {
   let field;
   if (debate.phase === 'primary') field = activeIn(state, debate.party);
   else if (debate.phase === 'general') {
-    const parties = ['D', 'R'].filter(p => !(debate.skippedBy === p && !(debate.joinFlag && state.flags?.[debate.joinFlag] && state.nominees[p] === state.playerId)));
-    field = parties.map(p => state.candidates[state.nominees[p]]).filter(Boolean);
+    const noms = nomineesFor(state, debate);
+    const parties = ['D', 'R'].filter(p => !(debate.skippedBy === p && !(debate.joinFlag && state.flags?.[debate.joinFlag] && noms[p] === state.playerId)));
+    field = parties.map(p => state.candidates[noms[p]]).filter(Boolean);
     for (const t of activeThirdParty(state)) if (debate.independents?.includes(t.from) && state.candidates[t.from]) field.push(state.candidates[t.from]);
     if (inDebates(state)) field.push(state.candidates[state.playerId]); // an independent polling high enough gets in
   } else return [];

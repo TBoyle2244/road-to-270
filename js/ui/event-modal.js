@@ -7,7 +7,7 @@ import { ACTION_LABELS, COST, slotCost, actionCost } from '../engine/actions.js'
 import { staffOf, ROLE_LABELS, ROLE_DETAIL, HIRE_COST, WAGE, endorserList, stars, endorsementEffects, endorsementChance } from '../engine/staff.js';
 import { budgetLeft } from '../engine/actions.js';
 import { debateOptions, DEBATE_ROUNDS, advice, debateMeter, rivalFor, rivalOpening } from '../engine/debatePlay.js';
-import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX } from '../engine/debates.js';
+import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX, debateField } from '../engine/debates.js';
 import { viewState } from './board.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink, colorOf } from './common.js';
@@ -103,7 +103,7 @@ export function vpSheet(game) {
     <div class="dateline">${fmtDate(e.conventions[p])}</div>
     <h2 id="vp-title">You're the ${partyName(p)} nominee ${helpLink('conventions')}</h2>
     <p>The convention nominated you ${ballots}. Now pick a running mate. Their home state leans your way, and the ticket's balance matters.</p>
-    ${e.vpShortlist[p].map(v => `<button class="opt" data-act="vp" data-id="${v.id}">${esc(v.name)}
+    ${e.vpShortlist[p].filter(v => v.name !== game.candidates[game.playerId]?.name).map(v => `<button class="opt" data-act="vp" data-id="${v.id}">${esc(v.name)}
       <small>${esc(placeInfo(game.year, v.home).name)} (${placeInfo(game.year, v.home).ev} electoral votes) · ${ideologyWord(v.ideology)}</small></button>`).join('')}
   </div>`;
 }
@@ -253,9 +253,7 @@ export function debateSheet(game) {
       ${debateRanking(game, game.lastDebate)}
       <button class="primary" style="width:100%" data-act="debate-done">Continue</button></div>`;
   }
-  const stage = d.phase === 'primary'
-    ? Object.values(game.candidates).filter(c => c.party === d.party && c.active)
-    : ['D', 'R'].map(p => game.candidates[game.nominees[p]]);
+  const stage = debateField(game, d);
   if (!live) {
     return `<div class="sheet debate" role="dialog" aria-modal="true" aria-labelledby="d-title">
       <div class="dateline">${fmtDate(d.date)}</div>
