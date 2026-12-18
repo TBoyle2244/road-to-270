@@ -72,7 +72,7 @@ export function validateElection(e) {
     const ind = e.independent;
     if (!(ind.ballotDeadline < e.electionDay)) err.push('independent ballotDeadline');
     for (const c of ind.candidates || []) {
-      if (!c.id || !c.name || !stateCodes.has(c.home) || !c.ratings || !/\(game/.test(c.title || '')) err.push(`independent ${c.id}`);
+      if (!c.id || !c.name || !stateCodes.has(c.home) || !c.ratings || !/\((game|What-if)/.test(c.title || '')) err.push(`independent ${c.id}`);
     }
     for (const v of ind.vpShortlist || []) if (!v.id || !stateCodes.has(v.home) || !/\(game\)/.test(v.name)) err.push(`independent vp ${v.id}`);
     if (!(ind.vpShortlist || []).length) err.push('independent vpShortlist');

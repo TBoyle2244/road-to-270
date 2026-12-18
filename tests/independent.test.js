@@ -105,3 +105,16 @@ test('guide shows the independent rules from the engine', () => {
   assert.ok(html.includes(`adds ${INDIE.debateWin} points`));
   assert.ok(html.includes('Buck Holloway'));
 });
+
+test('1988 offers Donald Trump as a labeled what-if, and only the independent you pick runs', () => {
+  const e = getElection(1988);
+  const t = e.independent.candidates.find(c => c.id === 'trump88');
+  assert.ok(t && t.title.includes('(What-if)'));
+  const s = newGame({ year: 1988, party: 'I', playerId: 'trump88', seed: 3 });
+  assert.ok(s.candidates.trump88.active);
+  assert.ok(!s.candidates.ramsey, 'the other celebrity stays out');
+  const evs = e.events.filter(x => x.target === 'trump88');
+  assert.equal(evs.length, 4);
+  for (const ev of evs) assert.ok(ev.real?.length, `${ev.id} says what really happened`);
+  assert.match(guideScreen(true, 'independent', 1988), /never actually ran/);
+});

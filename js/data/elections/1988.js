@@ -142,13 +142,19 @@ export default {
     { id: 'gford88', name: 'Gerald Ford', title: 'Former President', party: 'R', home: 'MI', weight: 4, ideology: 25, real: 'Stayed neutral in the primaries' },
   ],
 
-  // A celebrity independent you can run as. Invented for the game: no such person ran.
+  // Celebrity independents you can run as. Duke Ramsey is invented for the game.
+  // Donald Trump is a what-if: a real 1987 "Draft Trump" committee (Mike Dunbar, Portsmouth NH)
+  // urged him to run; he spoke in Portsmouth on Oct 22, 1987, said he was not a candidate, and never ran.
   independent: {
     ballotDeadline: '1988-08-31',
     candidates: [
       { id: 'ramsey', name: 'Duke Ramsey', title: 'Super Bowl quarterback turned TV sportscaster (game character)', home: 'PA', ideology: 10, baseShare: 24,
         blurb: 'Two Super Bowl rings and ten years in the broadcast booth made him the most trusted voice on Sunday afternoons. He says Washington needs a two-minute drill, and a lot of fans are ready to sign up.',
         ratings: { money: 75, charisma: 95, organization: 15, debate: 45 } },
+      { id: 'trump88', name: 'Donald Trump', title: 'New York real estate developer (What-if)', home: 'NY', ideology: 15, baseShare: 22,
+        stances: { trade: 'gettough' },
+        blurb: 'What-if: in 1987 a New Hampshire activist started a "Draft Trump" committee, and Trump spent nearly $100,000 on newspaper ads saying America\'s allies should pay for their own defense. He never ran. Here he does, as an independent, saying Japan and the allies are ripping the country off.',
+        ratings: { money: 85, charisma: 85, organization: 15, debate: 50 } },
     ],
     vpShortlist: [
       { id: 'ind-alvarez', debate: 55, name: 'Rep. Maria Alvarez (game)', home: 'NM', ideology: -10 },
@@ -290,6 +296,35 @@ export default {
 
   // Real events. "real" says what the real candidates did.
   events: [
+    // Donald Trump what-if events (only when you run as him). Real rows say what really happened.
+    { id: 'trump-portsmouth', date: '1987-10-22', target: 'trump88', title: 'The Portsmouth Rotary Club',
+      text: 'The Draft Trump committee flies you by helicopter to Yoken\'s restaurant in Portsmouth, New Hampshire, where Dole, Robertson and Kemp have already spoken. The crowd is bigger than theirs, and reporters want to know: are you running?',
+      choices: [
+        { label: 'Say yes: tell them the country is being ripped off and you\'re in it to win', effects: { momentum: 2, money: -100 } },
+        { label: 'Keep them guessing: talk trade and Japan, and deny you\'re running', effects: { momentum: 1 } },
+      ],
+      real: [{ who: 'trump88', choice: 1, text: 'Trump spoke to the Rotary Club on October 22, 1987, drew a bigger crowd than the declared candidates, and told the Draft Trump committee he was not a candidate.' }] },
+    { id: 'trump-artofdeal', date: '1987-11-02', target: 'trump88', title: 'The Art of the Deal',
+      text: 'Your book, The Art of the Deal, comes out this month. Your publisher wants a national tour.',
+      choices: [
+        { label: 'Make the book tour your campaign tour', effects: { momentum: 1, money: 300 } },
+        { label: 'Skip the tour and build a campaign staff', effects: { org: 4, money: -200 } },
+      ],
+      real: [{ who: 'trump88', choice: 0, text: 'The Art of the Deal came out in November 1987 and became a New York Times bestseller. Biographers say the 1987 run talk helped sell it.' }] },
+    { id: 'trump-oprah', date: '1988-04-25', target: 'trump88', title: 'On Oprah',
+      text: 'Oprah Winfrey asks you on her show whether you would really be president.',
+      choices: [
+        { label: '"I\'d have a hell of a chance of winning": make the allies-should-pay case', effects: { momentum: 2 } },
+        { label: 'Talk about your buildings and keep politics light', effects: { money: 200 } },
+      ],
+      real: [{ who: 'trump88', choice: 0, text: 'In April 1988 Trump told Oprah he probably wouldn\'t run, but that if he did he\'d have "a hell of a chance of winning," and that he\'d make America\'s allies pay their fair share.' }] },
+    { id: 'trump-atwater', date: '1988-08-08', target: 'trump88', title: 'A call to the Bush campaign',
+      text: 'Bush is about to pick a running mate. A friend says you could call his campaign manager, Lee Atwater, and ask to be considered.',
+      choices: [
+        { label: 'Stay independent and keep running', effects: { momentum: 1 } },
+        { label: 'Make the call', effects: { momentum: -3 } },
+      ],
+      real: [{ who: 'trump88', choice: 1, text: 'Trump approached Atwater about being considered for vice president. Bush chose Dan Quayle on August 16.' }] },
     { id: 'wimp', date: '1987-10-12', target: 'bush88', title: 'The "wimp factor"',
       text: 'On the day you announce, Newsweek puts you on its cover with the headline "Fighting the Wimp Factor."',
       choices: [

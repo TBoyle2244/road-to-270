@@ -27,8 +27,8 @@ export function newGame({ year, party, playerId, custom, seed = Date.now() % 214
   const e = getElection(year);
   const candidates = {};
   for (const c of e.candidates) candidates[c.id] = makeCandidate(c, e.startDate, e);
-  // Independent candidates exist only when you run as one.
-  if (party === 'I') for (const c of e.independent?.candidates || []) candidates[c.id] = makeCandidate({ ...c, party: 'I' }, e.startDate, e);
+  // Independent candidates exist only when you run as one, and only the one you picked.
+  if (party === 'I') for (const c of (e.independent?.candidates || []).filter(x => x.id === playerId)) candidates[c.id] = makeCandidate({ ...c, party: 'I' }, e.startDate, e);
 
   // Uncommitted delegates are held by a bloc that never campaigns and picks a side at the convention.
   for (const [party, ideology] of [['D', -30], ['R', 40]]) {
