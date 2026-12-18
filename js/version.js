@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.24.0';
+export const VERSION = '1.25.0';
 
 export const CHANGELOG = [
+  { version: '1.25.0', date: '2026-12-17', notes: 'New election: 1996. President Clinton against Bob Dole, Pat Buchanan, Steve Forbes and his flat tax, Lamar Alexander and Phil Gramm, with Ross Perot back as the Reform Party nominee (kept out of the debates). Run as Colin Powell, an independent what-if: the most popular man in America said no in November 1995. Includes the government shutdowns, "the era of big government is over," Dole leaving the Senate, welfare reform, the fall in Chico and "Where\'s the outrage?"' },
   { version: '1.24.0', date: '2026-12-17', notes: 'New election: 1992. Bush against Pat Buchanan; Clinton, Tsongas, Jerry Brown, Harkin and Kerrey; and Ross Perot as a real independent in every game, out from July 16 to October 1 and on stage in all three fall debates. Or run as Perot yourself. Includes Gennifer Flowers, "the Comeback Kid," "Message: I care," the Los Angeles riots, Sister Souljah, the bus tour, Hurricane Andrew and the watch-check in Richmond.' },
   { version: '1.23.0', date: '2026-12-17', notes: 'New in 1988: run as Donald Trump, an independent what-if. A real "Draft Trump" committee urged him to run in 1987, but he never did. Four real moments from 1987–88 come up as choices (the Portsmouth Rotary speech, The Art of the Deal, Oprah, and a call to the Bush campaign), each showing what really happened.' },
   { version: '1.22.0', date: '2026-12-17', notes: 'New election: 1988. Bush, Dole, Robertson and Kemp; Dukakis, Jackson, Gore, Gephardt and Gary Hart\'s comeback; Super Tuesday, superdelegates, the Dan Rather interview, "Read my lips," the tank ride, the furlough ads and "You\'re no Jack Kennedy." Plus a celebrity independent: a Super Bowl quarterback turned sportscaster (a game character).' },

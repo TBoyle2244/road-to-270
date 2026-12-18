@@ -3,8 +3,9 @@ import e1980 from './elections/1980.js';
 import e1984 from './elections/1984.js';
 import e1988 from './elections/1988.js';
 import e1992 from './elections/1992.js';
+import e1996 from './elections/1996.js';
 
-const ELECTIONS = { 1976: e1976, 1980: e1980, 1984: e1984, 1988: e1988, 1992: e1992 };
+const ELECTIONS = { 1976: e1976, 1980: e1980, 1984: e1984, 1988: e1988, 1992: e1992, 1996: e1996 };
 
 export const YEARS = Object.keys(ELECTIONS).map(Number).sort((a, b) => a - b);
 
