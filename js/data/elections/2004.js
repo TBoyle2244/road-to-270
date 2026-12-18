@@ -145,7 +145,7 @@ export default {
   independent: {
     ballotDeadline: '2004-08-31',
     candidates: [
-      { id: 'ventura04', name: 'Jesse Ventura', title: 'Former pro wrestler and Governor of Minnesota (What-if)', home: 'MN', ideology: 0, baseShare: 16,
+      { id: 'ventura04', name: 'Jesse Ventura', title: 'Former pro wrestler and Governor of Minnesota (What-if)', home: 'MN', ideology: 0, baseShare: 18,
         stances: { values: 'tolerance', economy: 'jobs', terror: 'smarter', iraq: 'wrongwar', health: 'hsas', taxes: 'permanent' },
         blurb: 'What-if: "The Body" shocked the country by winning Minnesota\'s governorship as a third-party candidate in 1998. He left office in January 2003 and for years talked about running for president as an independent, but never did. Here he does: fiscally conservative, socially liberal, and against both parties.',
         strengths: 'Strengths: famous, blunt, and he has beaten both parties before. Weaknesses: no money of his own to speak of, a thin organization, and a habit of saying things that blow up.',

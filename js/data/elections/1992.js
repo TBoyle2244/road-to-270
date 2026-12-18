@@ -150,7 +150,7 @@ export default {
   independent: {
     ballotDeadline: '1992-08-31',
     candidates: [
-      { id: 'perot92', name: 'Ross Perot', title: 'Texas billionaire, founder of EDS (ran in 1992)', home: 'TX', ideology: 10, baseShare: 20,
+      { id: 'perot92', name: 'Ross Perot', title: 'Texas billionaire, founder of EDS (ran in 1992)', home: 'TX', ideology: 10, baseShare: 21,
         stances: { economy: 'change', deficit: 'cutdeficit', health: 'market', values: 'choice', trade: 'americafirst', world: 'homefirst' },
         blurb: 'He built Electronic Data Systems into a fortune, paid to rescue his employees from Iran, and talks about the deficit with charts. On February 20 he tells Larry King he will run if volunteers get him on the ballot in all 50 states. By June he leads the polls.',
         strengths: 'Strengths: nearly unlimited money of his own, an army of volunteers, and a message about the deficit and jobs that both parties ignore. Weaknesses: no party, a thin skin, and in real life he quit in July.',

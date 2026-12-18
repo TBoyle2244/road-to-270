@@ -165,7 +165,7 @@ export default {
   independent: {
     ballotDeadline: '2008-08-31',
     candidates: [
-      { id: 'colbert08', name: 'Stephen Colbert', title: 'Comedian, host of The Colbert Report (What-if)', home: 'SC', ideology: 0, baseShare: 18,
+      { id: 'colbert08', name: 'Stephen Colbert', title: 'Comedian, host of The Colbert Report (What-if)', home: 'SC', ideology: 0, baseShare: 16,
         stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' },
         blurb: 'What-if: "South Carolina\'s favorite son" announces on his own show that he is running for president, in his home state only. In real life the state\'s Democrats kept him off their ballot and he quit two weeks later. Here he keeps going, as an independent, with a slogan of "first to secede, first to succeed."',
         strengths: 'Strengths: famous, very funny, and huge with young voters online. Weaknesses: nobody knows if he is serious, no organization, no money of his own in the race, and no ballot access yet.',

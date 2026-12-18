@@ -151,7 +151,7 @@ export default {
   independent: {
     ballotDeadline: '1980-08-31',
     candidates: [
-      { id: 'calloway', name: 'Wade Calloway', title: 'Country music superstar (game character)', home: 'TN', ideology: 20, baseShare: 24,
+      { id: 'calloway', name: 'Wade Calloway', title: 'Country music superstar (game character)', home: 'TN', ideology: 20, baseShare: 14,
         blurb: 'His records sell in every truck stop in America and his TV specials top the ratings. He says Washington has forgotten working people, and voters love him for it.',
         ratings: { money: 75, charisma: 95, organization: 15, debate: 40 } },
     ],

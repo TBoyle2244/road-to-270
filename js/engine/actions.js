@@ -35,7 +35,8 @@ export function fundraiseGain(state, c) {
   if (inGeneral(state, c) && !privateGeneralFor(state, c)) return 0; // public funding: no private fundraising
   const match = !inGeneral(state, c) && !isIndependent(c) && f.matchingOn && !optedOut(state, c) ? 1 + f.matchingRate : 1;
   return (60 + c.ratings.money * 3 + c.endorsements * 5) * match
-    * (1 + 0.25 * roleFactor(state, c.id, 'fundraiser')) * (c.id === state.playerId ? diff(state).raise : 1);
+    * (1 + 0.25 * roleFactor(state, c.id, 'fundraiser')) * (c.id === state.playerId ? diff(state).raise : 1)
+    * (isIndependent(c) ? INDIE.fanRaise : 1);
 }
 
 // General-election TV time is priced by market size: big states cost more.

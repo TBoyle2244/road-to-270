@@ -136,7 +136,7 @@ export default {
   independent: {
     ballotDeadline: '1984-08-31',
     candidates: [
-      { id: 'sullivan', name: 'Mickey Sullivan', title: 'Host of the top late-night talk show (game character)', home: 'NY', ideology: -5, baseShare: 24,
+      { id: 'sullivan', name: 'Mickey Sullivan', title: 'Host of the top late-night talk show (game character)', home: 'NY', ideology: -5, baseShare: 18,
         blurb: 'Fifteen million people watch his monologue every night. He jokes that both parties are the punchline, and a lot of voters agree with him.',
         ratings: { money: 75, charisma: 95, organization: 15, debate: 55 } },
     ],

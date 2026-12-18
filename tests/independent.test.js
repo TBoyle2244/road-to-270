@@ -118,3 +118,20 @@ test('1988 offers Donald Trump as a labeled what-if, and only the independent yo
   for (const ev of evs) assert.ok(ev.real?.length, `${ev.id} says what really happened`);
   assert.match(guideScreen(true, 'independent', 1988), /never actually ran/);
 });
+
+test('independents: guide numbers match the rules, and every celebrity has a real shot', async () => {
+  const { guideScreen } = await import('../js/ui/guide.js');
+  const { DIFFICULTY } = await import('../js/engine/difficulty.js');
+  const { startShare } = await import('../js/engine/independent.js');
+  const { getElection, YEARS } = await import('../js/data/index.js');
+  const html = guideScreen(true, 'independent', 2020) + guideScreen(true, 'difficulty', 2020);
+  assert.ok(html.includes(`up to +${INDIE.nationalCap} everywhere`));
+  assert.ok(html.includes(`${Math.round((INDIE.fanRaise - 1) * 100)}% more`));
+  assert.ok(html.includes(`+${INDIE.momentum} per point`));
+  for (const d of Object.values(DIFFICULTY)) assert.ok(html.includes(`you get ${d.indieEdge} points of extra support`));
+  assert.ok(DIFFICULTY.easy.indieEdge > DIFFICULTY.normal.indieEdge && DIFFICULTY.normal.indieEdge > DIFFICULTY.hard.indieEdge);
+  for (const y of YEARS) for (const c of getElection(y).independent?.candidates || []) {
+    const s = startShare(c);
+    assert.ok(s >= 14 && s <= 30, `${c.name} ${y} starts at ${s}`);
+  }
+});

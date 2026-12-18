@@ -148,10 +148,10 @@ export default {
   independent: {
     ballotDeadline: '1988-08-31',
     candidates: [
-      { id: 'ramsey', name: 'Duke Ramsey', title: 'Super Bowl quarterback turned TV sportscaster (game character)', home: 'PA', ideology: 10, baseShare: 24,
+      { id: 'ramsey', name: 'Duke Ramsey', title: 'Super Bowl quarterback turned TV sportscaster (game character)', home: 'PA', ideology: 10, baseShare: 15,
         blurb: 'Two Super Bowl rings and ten years in the broadcast booth made him the most trusted voice on Sunday afternoons. He says Washington needs a two-minute drill, and a lot of fans are ready to sign up.',
         ratings: { money: 75, charisma: 95, organization: 15, debate: 45 } },
-      { id: 'trump88', name: 'Donald Trump', title: 'New York real estate developer (What-if)', home: 'NY', ideology: 15, baseShare: 22,
+      { id: 'trump88', name: 'Donald Trump', title: 'New York real estate developer (What-if)', home: 'NY', ideology: 15, baseShare: 14,
         stances: { trade: 'gettough' },
         blurb: 'What-if: in 1987 a New Hampshire activist started a "Draft Trump" committee, and Trump spent nearly $100,000 on newspaper ads saying America\'s allies should pay for their own defense. He never ran. Here he does, as an independent, saying Japan and the allies are ripping the country off.',
         ratings: { money: 85, charisma: 85, organization: 15, debate: 50 } },

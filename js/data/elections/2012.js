@@ -140,7 +140,7 @@ export default {
   independent: {
     ballotDeadline: '2012-08-31',
     candidates: [
-      { id: 'roseanne', name: 'Roseanne Barr', title: 'Comedian and star of "Roseanne" (ran in 2012)', home: 'HI', ideology: -55, baseShare: 14,
+      { id: 'roseanne', name: 'Roseanne Barr', title: 'Comedian and star of "Roseanne" (ran in 2012)', home: 'HI', ideology: -55, baseShare: 26,
         stances: { economy: 'forward', health: 'keepaca', deficit: 'balanced', taxes: 'fairshare', values: 'marriageeq', world: 'binladen' },
         blurb: 'The star of one of TV\'s biggest sitcoms says the two parties have failed working people, and she is running for president. In real life she sought the Green Party nomination, lost it to Jill Stein, and ran on the Peace and Freedom ticket instead. Here she runs as an independent everywhere.',
         strengths: 'Strengths: famous, funny and blunt, with a working-class story. Weaknesses: far to the left of most voters, little money, no organization, and many people don\'t take her seriously.',

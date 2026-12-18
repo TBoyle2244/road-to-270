@@ -154,13 +154,13 @@ export default {
   independent: {
     ballotDeadline: '2024-08-31',
     candidates: [
-      { id: 'rock', name: 'Dwayne "The Rock" Johnson', title: 'Actor and former wrestling champion (What-if)', home: 'FL', ideology: 0, baseShare: 20,
+      { id: 'rock', name: 'Dwayne "The Rock" Johnson', title: 'Actor and former wrestling champion (What-if)', home: 'FL', ideology: 0, baseShare: 18,
         stances: { democracy: 'protect', economy: 'cutcosts', abortion: 'states', immigration: 'borderbill', foreign: 'alliances' },
         blurb: 'One of Hollywood\'s highest-paid actors and a former WWE champion, and a registered independent. In 2017 he called a run for president a "realistic consideration," a 2021 poll found 46% of Americans would back him, and he said both parties approached him in 2022. That year he said a run was off the table, because being a father came first. Here he runs.',
         strengths: 'Strengths: enormous fame and likability across both parties, and his own money. Weaknesses: no political experience, no organization and no party behind him.',
         realNote: 'He never ran. He said in 2022 that a run was off the table while his daughters were young.',
         ratings: { money: 80, charisma: 92, organization: 15, debate: 40 } },
-      { id: 'rfk24', name: 'Robert F. Kennedy Jr.', title: 'Environmental lawyer and vaccine critic (ran in 2024)', home: 'CA', ideology: 10, baseShare: 14,
+      { id: 'rfk24', name: 'Robert F. Kennedy Jr.', title: 'Environmental lawyer and vaccine critic (ran in 2024)', home: 'CA', ideology: 10, baseShare: 26,
         stances: { democracy: 'drain', economy: 'opportunity', abortion: 'states', immigration: 'deport', foreign: 'americafirst' },
         blurb: 'The son of Robert F. Kennedy and nephew of President Kennedy, he challenged Biden for the Democratic nomination, then switched to an independent run on October 9, 2023. He polled near 20% at his peak. Here he runs all the way to November.',
         strengths: 'Strengths: the most famous name in Democratic politics, voters tired of both parties, and a loyal following. Weaknesses: a small organization, costly ballot fights in every state, and controversial views on vaccines.',

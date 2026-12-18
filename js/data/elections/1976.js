@@ -153,7 +153,7 @@ export default {
   independent: {
     ballotDeadline: '1976-08-31',
     candidates: [
-      { id: 'holloway', name: 'Buck Holloway', title: 'Star of a hit TV Western (game character)', home: 'OK', ideology: 15, baseShare: 24,
+      { id: 'holloway', name: 'Buck Holloway', title: 'Star of a hit TV Western (game character)', home: 'OK', ideology: 15, baseShare: 14,
         blurb: 'Twenty seasons as America\'s favorite TV marshal made him a household name. He has never held office, has no party behind him, and is tired of Watergate politics.',
         ratings: { money: 75, charisma: 95, organization: 15, debate: 45 } },
     ],

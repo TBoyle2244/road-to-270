@@ -149,7 +149,7 @@ export default {
   independent: {
     ballotDeadline: '2000-08-31',
     candidates: [
-      { id: 'trump00', name: 'Donald Trump', title: 'New York developer (What-if)', home: 'NY', ideology: 10, baseShare: 18,
+      { id: 'trump00', name: 'Donald Trump', title: 'New York developer (What-if)', home: 'NY', ideology: 10, baseShare: 20,
         stances: { economy: 'newleader', education: 'testing', taxes: 'targeted', socsec: 'lockbox', health: 'medicaredrugs', world: 'humble' },
         blurb: 'What-if: on October 7, 1999, Trump tells Larry King he is forming an exploratory committee for the Reform Party nomination, and names Oprah Winfrey as his ideal running mate. In real life he quit in February 2000. Here he runs all the way as an independent, promising to pay off the national debt and get tough on trade.',
         strengths: 'Strengths: famous, rich and willing to spend, and he says what other candidates won\'t. Weaknesses: no party, no campaign team, and many voters don\'t take him seriously yet.',

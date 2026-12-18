@@ -147,7 +147,7 @@ export default {
   independent: {
     ballotDeadline: '2020-08-31',
     candidates: [
-      { id: 'kanye', name: 'Kanye West', title: 'Rapper, producer and fashion designer (ran in 2020)', home: 'WY', ideology: 20, baseShare: 14,
+      { id: 'kanye', name: 'Kanye West', title: 'Rapper, producer and fashion designer (ran in 2020)', home: 'WY', ideology: 20, baseShare: 25,
         stances: { economy: 'reopen', race: 'justice', covid: 'reopenschools', crime: 'reformpolice', health: 'publicoption' },
         blurb: 'One of the most famous musicians in the world, he told the 2015 MTV Video Music Awards he would run for president in 2020. He did: he announced on July 4, 2020, running under his own "Birthday Party." In real life he started too late to get on most ballots. Here he runs all year.',
         strengths: 'Strengths: enormous fame, money of his own, and millions of fans online. Weaknesses: no organization, no experience, no party, and a campaign many voters did not take seriously.',

@@ -10,9 +10,11 @@ export const INDIE = {
   baseShare: 8,          // national support (percent) before anything else, for an unknown
   homeBonus: 10,         // extra support in your home state
   regionBonus: 3,        // extra support in your home region
-  momentum: 0.35,        // support per point of momentum
-  rallyBuzz: 0.7,        // momentum an independent gains from each rally (crowds make news), times charisma/100
-  fieldCap: 14,          // most that rallies and ads can add in one state
+  momentum: 0.8,         // support per point of momentum
+  rallyBuzz: 1.2,        // momentum an independent gains from each rally (crowds make news), times charisma/100
+  fanRaise: 1.5,         // independents raise this much more per fundraiser (fans give online)
+  fieldCap: 20,          // most that rallies and ads can add in one state
+  nationalCap: 5,        // most that national TV addresses can add everywhere
   debateGate: 15,        // national support needed to get into the fall debates
   debateWin: 2.5,        // support gained nationwide for winning a debate
   debateLoss: -1,        // support lost for losing one
@@ -47,6 +49,9 @@ export const ballotDeadline = state => indieData(state.year)?.ballotDeadline || 
 export const onBallot = (state, code) => !!state.ballot?.[code];
 export const petitionCost = (state, code) => INDIE.petitionBase + INDIE.petitionPerElector * (placeInfo(state.year, code)?.ev || 3);
 
+// Where a candidate starts nationally: fame (baseShare), charisma and how far from the center they are.
+export const startShare = c => (c.baseShare ?? INDIE.baseShare) + (c.ratings.charisma - 50) / 10 - Math.abs(c.ideology) / 10;
+
 // The independent's share of the vote (percent) in one state.
 export function indieShare(state, code) {
   const c = indieOf(state);
@@ -54,19 +59,17 @@ export function indieShare(state, code) {
   if (!onBallot(state, code) && state.date >= ballotDeadline(state)) return INDIE.writeIn;
   const st = placeInfo(state.year, code);
   const g = state.general || {};
-  let s = (c.baseShare ?? INDIE.baseShare)
-    + (c.ratings.charisma - 50) / 10
-    - Math.abs(c.ideology) / 10
+  let s = startShare(c)
     + c.momentum * INDIE.momentum
     + (g.indieShift || 0)
-    + diff(state).generalEdge
+    + diff(state).indieEdge
     + issueFit(state, c, st.region, 'general') * 0.4;
   if (c.home === code) s += INDIE.homeBonus;
   else if (st.region && regionOf(state.year, c.home) === st.region) s += INDIE.regionBonus;
   if (state.vp?.I?.home === code) s += 3;
   const field = (g.presence?.I?.[code] || 0) * 0.45 + (g.ads?.I?.[code] || 0) * 0.4;
   s += Math.min(INDIE.fieldCap, field);
-  s += Math.min(2, g.national?.I || 0);
+  s += Math.min(INDIE.nationalCap, g.national?.I || 0);
   s -= Math.min(4, (g.hits?.I?.[code] || 0) * 0.4);
   s -= (c.baggage || 0);
   return clamp(s, 1, 65);

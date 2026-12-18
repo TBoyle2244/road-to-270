@@ -169,7 +169,7 @@ export default {
   independent: {
     ballotDeadline: '2016-08-31',
     candidates: [
-      { id: 'cuban', name: 'Mark Cuban', title: 'Billionaire owner of the Dallas Mavericks and "Shark Tank" star (What-if)', home: 'TX', ideology: 0, baseShare: 18,
+      { id: 'cuban', name: 'Mark Cuban', title: 'Billionaire owner of the Dallas Mavericks and "Shark Tank" star (What-if)', home: 'TX', ideology: 0, baseShare: 21,
         stances: { economy: 'bigchange', terror: 'allies', world: 'steady', immigration: 'pathway', trade: 'freetrade16', health: 'fixaca' },
         blurb: 'What-if: the outspoken tech billionaire and "Shark Tank" investor calls himself "fiercely independent," and many fans want him to run. In real life he said there wasn\'t enough time, offered to be either nominee\'s running mate, and then endorsed Clinton. Here he runs himself, as a centrist outsider.',
         strengths: 'Strengths: famous, rich enough to pay his own way, and popular with independents. Weaknesses: no party, no campaign team, and a habit of saying exactly what he thinks.',

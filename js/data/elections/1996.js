@@ -144,7 +144,7 @@ export default {
   independent: {
     ballotDeadline: '1996-08-31',
     candidates: [
-      { id: 'powell96', name: 'Colin Powell', title: 'Retired general, former Chairman of the Joint Chiefs of Staff (What-if)', home: 'VA', ideology: 5, baseShare: 22,
+      { id: 'powell96', name: 'Colin Powell', title: 'Retired general, former Chairman of the Joint Chiefs of Staff (What-if)', home: 'VA', ideology: 5, baseShare: 16,
         stances: { economy: 'growth', taxes: 'balance', medicare: 'protect', education: 'schools', crime: 'cops', welfare: 'endwelfare' },
         blurb: 'What-if: the general who led the Gulf War is on a national book tour, Draft Powell committees are springing up, and polls show him beating Clinton. In real life he said on November 8, 1995 that he would not run. Here he runs as an independent, fiscally conservative and socially moderate.',
         strengths: 'Strengths: the most admired man in America, trusted by both parties, with crowds everywhere. Weaknesses: no party, no campaign team, conservatives dislike his moderate views, and he has never run for anything.',
