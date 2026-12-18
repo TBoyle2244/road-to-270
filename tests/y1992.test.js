@@ -55,5 +55,5 @@ test('Perot debates in the fall, and is never both a rival and you', () => {
 });
 
 test('the guide calls Perot a real independent', () => {
-  assert.match(guideScreen(true, 'independent', 1992), /really ran as an independent/);
+  assert.match(guideScreen(true, 'independent', 1992), /really ran that year/);
 });

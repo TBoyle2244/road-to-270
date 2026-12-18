@@ -192,6 +192,7 @@ export default {
     realMoment: 'Some debates include a choice that really happened. Play Clinton in Philadelphia and you may be offered her answer on driver\'s licenses.',
     realMomentHurts: 'History says give a straight answer.',
     historyRepeat: 'Clinton can beat Obama, Romney, Huckabee or Giuliani can beat McCain, and McCain can win in November.',
+    grantOptOut: 'Barack Obama starts out planning to turn down the public grant, as he did on June 19, 2008, the first major-party nominee ever to do so. An event lets you decide.',
     whoFirst: 'Barack Obama is the easiest start: charisma, money and a country that wants change. Hillary Clinton is the front-runner. John McCain has a hard road: a broke campaign in the fall of 2007 and an unpopular president. Stephen Colbert (Independent) is a what-if.',
   },
 
