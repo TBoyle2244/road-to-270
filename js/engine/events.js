@@ -8,6 +8,7 @@ export function eventTargets(state, ev) {
     const made = state.eventChoices?.[ev.after.event]?.[c.id];
     return made !== undefined && (ev.after.choice === undefined || made === ev.after.choice);
   });
+  if (ev.unlessPlayer && ev.unlessPlayer === state.playerId) return [];
   if (ev.requiresVp && !Object.values(state.vp).some(v => v && v.id === ev.requiresVp)) return [];
   const inPlay = c => (state.phase === 'general' ? state.nominees[c.party] === c.id || (c.party === 'I' && c.active) : c.active);
   if (ev.target === 'both') return all.filter(inPlay);

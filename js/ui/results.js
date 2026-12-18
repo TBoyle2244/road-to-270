@@ -74,6 +74,6 @@ function historyCard(game) {
   const flips = d.flipped.length
     ? `<p>${d.flipped.length} state${d.flipped.length === 1 ? '' : 's'} went the other way: ${d.flipped.map(f => `${esc(f.name)} (${{ D: 'Dem', R: 'Rep', I: 'you' }[f.game]})`).join(', ')}.</p>`
     : (game.results ? `<p>Every state went the way it really did in ${game.year}.</p>` : '');
-  const indie = game.candidates[game.playerId]?.party === 'I' ? `<p>You ran as an independent: <b>${esc(game.candidates[game.playerId].name)}</b>${game.vp?.I ? ` with ${esc(game.vp.I.name)}` : ''}. No such candidate ran in real life.</p>` : '';
+  const indie = game.candidates[game.playerId]?.party === 'I' ? `<p>You ran as an independent: <b>${esc(game.candidates[game.playerId].name)}</b>${game.vp?.I ? ` with ${esc(game.vp.I.name)}` : ''}. ${esc(game.candidates[game.playerId].realNote || 'No such candidate ran in real life.')}</p>` : '';
   return `<section class="card"><h3>How history changed</h3>${indie}${line('D')}${line('R')}${flips}</section>`;
 }

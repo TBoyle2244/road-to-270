@@ -77,7 +77,7 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
     if (!indep(win)) state.general.shift += win.party === 'D' ? swing : -swing;
     // An independent on stage gains or loses support by how they did.
     for (const { c } of scored) if (indep(c)) {
-      if (c.party === 'I') { state.general.indieShift = (state.general.indieShift || 0) + (c.id === win.id ? INDIE.debateWin : INDIE.debateLoss); continue; }
+      if (c.party === 'I' && c.id === state.playerId) { state.general.indieShift = (state.general.indieShift || 0) + (c.id === win.id ? INDIE.debateWin : INDIE.debateLoss); continue; }
       const t = activeThirdParty(state).find(x => x.from === c.id);
       if (!t) continue;
       state.general.thirdBoost = state.general.thirdBoost || {};

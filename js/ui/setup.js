@@ -83,7 +83,7 @@ function pickedInfo(e, id, party) {
   if (!c) return '';
   const late = c.entryDate ? ` Historically entered the race on ${c.entryDate}; as the player you start now.` : '';
   return `<div><h3>${esc(c.name)}</h3><p class="muted">${esc(c.title)}.${late}</p>${c.blurb ? `<p>${esc(c.blurb)}</p>` : ''}
-    ${party === 'I' ? '<p class="muted">Strengths: famous and well liked, so he starts with real support everywhere. Weaknesses: no organization, no party, no ballot access yet, and no debate experience.</p>' : ''}
+    ${party === 'I' ? `<p class="muted">${esc(c.strengths || 'Strengths: famous and well liked, so he starts with real support everywhere. Weaknesses: no organization, no party, no ballot access yet, and no debate experience.')}</p>` : ''}
     <div class="ratings">${Object.entries(RATING_LABELS).map(([k, l]) => `<span>${l}</span><b>${c.ratings[k]}</b>`).join('')}</div></div>`;
 }
 

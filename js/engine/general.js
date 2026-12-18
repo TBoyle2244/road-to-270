@@ -15,6 +15,8 @@ export function activeThirdParty(state) {
   const e = getElection(state.year);
   return (e.thirdParty || []).filter(t => {
     if (t.startDate && state.date < t.startDate) return false;
+    if (t.playable && t.playable === state.playerId) return false; // you are playing them
+    if (t.out && state.date >= t.out[0] && state.date < t.out[1]) return false; // out of the race for a while (Perot, July 16 to October 1, 1992)
     if (t.from && Object.values(state.nominees || {}).includes(t.from)) return false;
     if (t.from && (state.candidates?.[t.from]?.active || t.from === state.playerId)) return false; // still running for a nomination
     return true;
@@ -36,7 +38,7 @@ export function thirdPartyShare(state, code, which) {
   let total = 0;
   for (const t of activeThirdParty(state)) {
     if (which && t.id !== which) continue;
-    let sh = t.share * (t.home === code ? 2.5 : 1) * Math.max(0.2, 1 + (state.general?.thirdBoost?.[t.id] || 0));
+    let sh = (t.byState?.[code] ?? t.share * (t.home === code ? 2.5 : 1)) * Math.max(0.2, 1 + (state.general?.thirdBoost?.[t.id] || 0));
     const D = state.candidates[state.nominees.D];
     if (D && t.draws.D > 0.5 && D.ideology > -20) sh *= 1.3; // a centrist Democrat leaves room on the left
     total += sh;
