@@ -282,3 +282,10 @@ details.faq p { margin: .4rem 0 0; }
 .debate .delta:not(.up):not(.down) { color: var(--muted); }
 .choice-row button.ind { border-color: #7a3fa8; color: #7a3fa8; }
 .choice-row button.on.ind { background: #7a3fa8; color: #fff; }
+.regions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem .9rem; margin: .4rem 0; }
+.region h3 { margin: 0 0 .2rem; font-size: .95rem; }
+.region ol { margin: 0; padding-left: 1.2rem; font-size: .85rem; }
+.region li { margin: .15rem 0; }
+.region li small { display: block; font-size: .72rem; }
+.region .good { color: #1f7a3a; } .region .bad { color: #b3261e; }
+@media (min-width: 700px) { .regions { grid-template-columns: repeat(4, 1fr); } }

@@ -84,3 +84,11 @@ test('guide states national TV and endorsement baggage numbers from the engine',
   assert.ok(html.includes(`adds ${NATIONAL_TV.momentum} momentum`));
   assert.ok(html.includes(`up to ${ENDORSE_BAGGAGE} points per point of their weight`));
 });
+
+test('guide ranks issues by the national weights in the data', async () => {
+  const { issueRanking } = await import('../js/engine/issues.js');
+  const html = guideScreen(true, 'issues');
+  const names = issueRanking(1976, null).map(r => r.issue.name);
+  assert.ok(html.includes(names.join(', ')));
+  assert.equal(names[0], 'Jobs and the economy');
+});

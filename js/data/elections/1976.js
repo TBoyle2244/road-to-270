@@ -39,23 +39,28 @@ export default {
   blurb: 'Two years after Watergate, Gerald Ford is the only president never elected to national office. The economy is limping out of recession, trust in Washington is at a low, and both parties have open fights: Reagan is challenging Ford from the right, and a crowded Democratic field is wide open.',
 
   // Issues of 1976. Appeal numbers are game estimates: primary appeal by party, general appeal, and extra pull by region.
+  // Issue weights: how much each issue mattered nationally, from Gallup's "most important problem" poll of
+  // Oct 8-11, 1976 (inflation/high prices 43%, unemployment/recession 33%, dissatisfaction with government 7%,
+  // international problems 7%, crime 5%, morality 4%). Issues too small to make that list (busing, abortion,
+  // the Panama Canal) get low weights. The regional numbers (salience) are game estimates.
+  issueSource: 'Gallup, October 1976',
   issues: [
-    { id: 'economy', name: 'Jobs and the economy', salience: { NE: 1, South: 1, Midwest: 1.3, West: 1 }, options: [
+    { id: 'economy', name: 'Jobs and the economy', weight: 1.6, salience: { NE: 1, South: 1, Midwest: 1.3, West: 1 }, options: [
       { id: 'jobs', label: 'A federal jobs program', lean: -40, appeal: { D: 3, R: -2, general: 1 }, regions: { Midwest: 1, NE: 1 } },
       { id: 'budget', label: 'Balance the budget and cut taxes', lean: 40, appeal: { D: -1, R: 3, general: 0.5 }, regions: { West: 1, South: 0.5 } } ] },
-    { id: 'trust', name: 'Trust after Watergate', salience: { NE: 1, South: 1.2, Midwest: 1, West: 1 }, options: [
+    { id: 'trust', name: 'Trust after Watergate', weight: 1.0, salience: { NE: 1, South: 1.2, Midwest: 1, West: 1 }, options: [
       { id: 'outsider', label: 'Run as a Washington outsider', lean: 0, appeal: { D: 2, R: 1, general: 1.5 }, regions: { South: 1, West: 0.5 } },
       { id: 'experience', label: 'Stress experience and a steady hand', lean: 0, appeal: { D: 0, R: 1.5, general: 0.5 }, regions: { NE: 1 } } ] },
-    { id: 'panama', name: 'The Panama Canal', salience: { NE: 0.5, South: 1.3, Midwest: 0.7, West: 1.2 }, options: [
+    { id: 'panama', name: 'The Panama Canal', weight: 0.6, salience: { NE: 0.5, South: 1.3, Midwest: 0.7, West: 1.2 }, options: [
       { id: 'keep', label: 'Keep the canal: we built it', lean: 50, appeal: { D: -1, R: 3, general: 1 }, regions: { South: 1.5, West: 1 } },
       { id: 'treaty', label: 'Negotiate a new treaty', lean: -20, appeal: { D: 1, R: -2, general: -1 }, regions: { NE: 0.5 } } ] },
-    { id: 'busing', name: 'School busing', salience: { NE: 1.2, South: 1.3, Midwest: 1, West: 0.6 }, options: [
+    { id: 'busing', name: 'School busing', weight: 0.6, salience: { NE: 1.2, South: 1.3, Midwest: 1, West: 0.6 }, options: [
       { id: 'support', label: 'Support court-ordered busing', lean: -60, appeal: { D: 1, R: -3, general: -2.5 }, regions: { South: -1.5, NE: -0.5 } },
       { id: 'oppose', label: 'Oppose forced busing', lean: 30, appeal: { D: -0.5, R: 2, general: 2 }, regions: { South: 1.5, Midwest: 0.5 } } ] },
-    { id: 'abortion', name: 'Abortion', salience: { NE: 0.8, South: 0.8, Midwest: 1, West: 0.8 }, options: [
+    { id: 'abortion', name: 'Abortion', weight: 0.5, salience: { NE: 0.8, South: 0.8, Midwest: 1, West: 0.8 }, options: [
       { id: 'choice', label: 'Leave Roe v. Wade alone', lean: -30, appeal: { D: 1, R: -1, general: 0 }, regions: { NE: 1, West: 1 } },
       { id: 'amendment', label: 'Back a constitutional amendment', lean: 50, appeal: { D: -1, R: 2, general: 0 }, regions: { South: 1, Midwest: 1 } } ] },
-    { id: 'detente', name: 'The Soviet Union', salience: { NE: 1, South: 1, Midwest: 1, West: 1 }, options: [
+    { id: 'detente', name: 'The Soviet Union', weight: 0.8, salience: { NE: 1, South: 1, Midwest: 1, West: 1 }, options: [
       { id: 'continue', label: 'Keep up détente', lean: -20, appeal: { D: 0.5, R: -2, general: 0 }, regions: {} },
       { id: 'tougher', label: 'Get tougher on the Soviets', lean: 40, appeal: { D: 0, R: 2.5, general: 1 }, regions: { South: 0.5 } } ] },
   ],

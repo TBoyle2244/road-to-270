@@ -19,6 +19,15 @@ export function optionFor(e, c, issueId) {
   return issue && issue.options.find(o => o.id === c.stances?.[issueId]);
 }
 
+// How much one issue matters to one region's voters: its national weight (from polls of the time)
+// times the region's own interest (a game estimate).
+export const issueWeight = (issue, region) => (issue.weight ?? 1) * ((region && issue.salience[region]) || 1);
+
+// Issues ranked by how much they matter in a region, most important first.
+export function issueRanking(year, region) {
+  return [...(getElection(year).issues || [])].map(i => ({ issue: i, w: issueWeight(i, region) })).sort((a, b) => b.w - a.w);
+}
+
 // How well a candidate's stances play with one region's voters.
 // mode 'primary' uses the candidate's own party electorate; 'general' uses all voters.
 export function issueFit(state, c, region, mode) {
@@ -27,7 +36,7 @@ export function issueFit(state, c, region, mode) {
   for (const issue of e.issues || []) {
     const o = optionFor(e, c, issue.id);
     if (!o) continue;
-    const sal = (region && issue.salience[region]) || 1;
+    const sal = issueWeight(issue, region);
     const base = mode === 'general' ? o.appeal.general : o.appeal[c.party];
     const emph = c.emphasis?.[issue.id] ? 2 : 1;
     fit += sal * (base + ((region && o.regions[region]) || 0)) * emph;
@@ -42,7 +51,7 @@ export function bestSpeech(state, c, region) {
   for (const issue of e.issues || []) {
     const o = optionFor(e, c, issue.id);
     if (!o) continue;
-    const v = ((region && issue.salience[region]) || 1) * (o.appeal[c.party] + ((region && o.regions[region]) || 0));
+    const v = issueWeight(issue, region) * (o.appeal[c.party] + ((region && o.regions[region]) || 0));
     if (v > bestV) { bestV = v; best = issue.id; }
   }
   return best;

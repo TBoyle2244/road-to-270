@@ -12,6 +12,7 @@ import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
 import { isIndie, likelyNominees, indieShare, threeWay, leaderOf, onBallot, ballotDeadline, petitionCost, nationalIndie } from '../engine/independent.js';
 import { thirdPartyShare } from '../engine/general.js';
+import { issueRanking } from '../engine/issues.js';
 
 // Running as an independent: the map always shows November, against each party's likely nominee.
 export const indieView = g => ({ ...g, nominees: likelyNominees(g) });
@@ -263,6 +264,7 @@ export function stateSheet(game, code, loc, left, queue = []) {
   const rallyCost = travel ? 2 : 1;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
     <h2 id="s-title">${esc(st.name)} ${helpLink(isIndie(game) ? 'independent' : general ? 'general' : 'primaries')}</h2>${info}
+    ${st.region ? `<p class="muted">Top issues here (${({ NE: 'Northeast', South: 'South', Midwest: 'Midwest', West: 'West' })[st.region]}): ${issueRanking(game.year, st.region).slice(0, 3).map((r, i) => `${i + 1}. ${esc(r.issue.name)}`).join(' · ')}</p>` : ''}
     <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || budget < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
     <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || budget < actionCost(game, game.candidates[game.playerId], 'runAds', code) ? 'disabled' : ''}>Run TV ads<small>${money(actionCost(game, game.candidates[game.playerId], 'runAds', code))} · 1 action, no travel needed${general ? ' · bigger states cost more' : ''}</small></button>
     ${attackButton(game, code, left, budget, queue)}

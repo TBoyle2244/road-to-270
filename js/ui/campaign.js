@@ -11,6 +11,7 @@ import { VERSION } from '../version.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
 import { board, waitingFor, viewState, indieRace, indieStateShares } from './board.js';
 import { isIndie, onBallot, ballotDeadline, indieVpDate, INDIE } from '../engine/independent.js';
+import { issueRanking } from '../engine/issues.js';
 
 const HELP = {
   fundraise: 'Raise money from donors',
@@ -242,6 +243,24 @@ function pollsTab(g) {
   }).join('');
 }
 
+const REGIONS = [['NE', 'Northeast'], ['South', 'South'], ['Midwest', 'Midwest'], ['West', 'West']];
+
+// What each region cares about, most important first, with your position on each.
+function regionCard(g) {
+  const me = g.candidates[g.playerId];
+  const e = getElection(g.year);
+  const top = issueRanking(g.year, null).map(r => r.issue.name);
+  const general = g.phase === 'general' || g.nominees[me.party] === me.id || me.party === 'I';
+  return `<section class="card"><h2>What each region cares about ${helpLink('issues')}</h2>
+    <p class="muted">Ranked by how much each issue moves voters there. "Helps" and "hurts" are with ${general ? 'November voters' : `your party's primary voters`}. Nationally: ${top.slice(0, 3).map(esc).join(', ')}.</p>
+    <div class="regions">${REGIONS.map(([k, label]) => `<div class="region"><h3>${label}</h3><ol>${issueRanking(g.year, k).map(({ issue }) => {
+      const mine = issue.options.find(o => o.id === me.stances[issue.id]);
+      const fit = (general ? (mine?.appeal.general || 0) : (mine?.appeal[me.party] || 0)) + (mine?.regions?.[k] || 0);
+      return `<li>${esc(issue.name)} <small class="${fit > 0.4 ? 'good' : fit < -0.4 ? 'bad' : 'muted'}">${fit > 0.4 ? 'your stand helps' : fit < -0.4 ? 'your stand hurts' : 'about even'}</small></li>`;
+    }).join('')}</ol></div>`).join('')}</div>
+    <p class="muted">National rankings come from polls of the time (${esc(e.issueSource || 'see How to Play')}). Differences between regions are game estimates.</p></section>`;
+}
+
 function issuesTab(app) {
   const g = app.game;
   const e = getElection(g.year);
@@ -252,6 +271,7 @@ function issuesTab(app) {
   return `<section class="card"><h2>Where you stand ${helpLink('issues')}</h2>
     <p class="muted">A speech puts an issue front and center for ${3} weeks: it doubles that position's pull, good or bad.
     ${started ? 'Switching a position now costs 3 momentum: the press will call it a flip-flop.' : 'You can set positions for free until Iowa votes.'}</p></section>
+    ${regionCard(g)}
     ${(e.issues || []).map(issue => {
       const mine = issue.options.find(o => o.id === me.stances[issue.id]);
       const emph = me.emphasis[issue.id];

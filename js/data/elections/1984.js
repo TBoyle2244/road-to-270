@@ -41,20 +41,24 @@ export default {
   blurb: 'The economy is booming back from recession, and President Reagan is running on "Morning in America." Former Vice President Walter Mondale has the unions, the party leaders and the money, but Senator Gary Hart is selling "new ideas," and Jesse Jackson is building a Rainbow Coalition. For the first time, hundreds of superdelegates will help pick the Democratic nominee.',
 
   // Issues of 1984. Appeal numbers are game estimates: primary appeal by party, general appeal, and extra pull by region.
+  // Issue weights: how much each issue mattered nationally, from the CBS News/New York Times poll of
+  // Sep 30-Oct 4, 1984 (nuclear war 18%, economy 17%, unemployment 13%, domestic issues 11%, budget deficit 10%,
+  // inflation 5%, the Soviet Union 4%). Central America did not make that list. The regional numbers (salience) are game estimates.
+  issueSource: 'CBS News/New York Times, October 1984',
   issues: [
-    { id: 'economy', name: 'The recovery', salience: { NE: 1, South: 1, Midwest: 1.3, West: 1 }, options: [
+    { id: 'economy', name: 'The recovery', weight: 1.5, salience: { NE: 1, South: 1, Midwest: 1.3, West: 1 }, options: [
       { id: 'recovery', label: 'Stay the course: the recovery is working', lean: 40, appeal: { D: -1.5, R: 3, general: 1.5 }, regions: { South: 1, West: 1 } },
       { id: 'fairness', label: 'Fairness: the recovery is leaving millions behind', lean: -40, appeal: { D: 2.5, R: -2, general: 0 }, regions: { NE: 1, Midwest: 1 } } ] },
-    { id: 'deficit', name: 'The deficit and taxes', salience: { NE: 1, South: 1, Midwest: 1, West: 1.1 }, options: [
+    { id: 'deficit', name: 'The deficit and taxes', weight: 0.9, salience: { NE: 1, South: 1, Midwest: 1, West: 1.1 }, options: [
       { id: 'raise', label: 'Raise taxes to cut the deficit', lean: -30, appeal: { D: 1.5, R: -2, general: -1 }, regions: { NE: 0.5 } },
       { id: 'notax', label: 'No tax increase: grow out of the deficit', lean: 40, appeal: { D: -0.5, R: 2.5, general: 1 }, regions: { South: 1, West: 1 } } ] },
-    { id: 'arms', name: 'Nuclear arms and the Soviet Union', salience: { NE: 1.1, South: 1, Midwest: 1, West: 1 }, options: [
+    { id: 'arms', name: 'Nuclear arms and the Soviet Union', weight: 1.3, salience: { NE: 1.1, South: 1, Midwest: 1, West: 1 }, options: [
       { id: 'freeze', label: 'A mutual nuclear freeze with the Soviets', lean: -45, appeal: { D: 2.5, R: -2, general: 0.5 }, regions: { NE: 1, West: 0.5 } },
       { id: 'strength', label: 'Peace through strength, and a missile defense ("Star Wars")', lean: 50, appeal: { D: -1, R: 3, general: 0.5 }, regions: { South: 1.5, West: 1 } } ] },
-    { id: 'centralam', name: 'Central America', salience: { NE: 0.9, South: 1.1, Midwest: 0.9, West: 1.1 }, options: [
+    { id: 'centralam', name: 'Central America', weight: 0.6, salience: { NE: 0.9, South: 1.1, Midwest: 0.9, West: 1.1 }, options: [
       { id: 'contras', label: 'Back the Contras and stop communism in our hemisphere', lean: 50, appeal: { D: -1.5, R: 2.5, general: 0 }, regions: { South: 1, West: 0.5 } },
       { id: 'nointervention', label: 'Keep American troops and money out of Central America', lean: -40, appeal: { D: 2, R: -1.5, general: 0.5 }, regions: { NE: 0.5, West: 0.5 } } ] },
-    { id: 'direction', name: 'Where the party goes next', salience: { NE: 1, South: 1, Midwest: 1, West: 1.1 }, options: [
+    { id: 'direction', name: 'Where the party goes next', weight: 0.8, salience: { NE: 1, South: 1, Midwest: 1, West: 1.1 }, options: [
       { id: 'newideas', label: 'New ideas for a new generation', lean: -10, appeal: { D: 1.5, R: 0.5, general: 0.5 }, regions: { West: 1, NE: 0.5 } },
       { id: 'coalition', label: 'The party\'s traditions: labor, civil rights, the New Deal', lean: -40, appeal: { D: 2, R: -1.5, general: -0.5 }, regions: { Midwest: 1, NE: 0.5, South: 0.5 } } ] },
   ],

@@ -1,5 +1,6 @@
 import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX, PREP_WEIGHT } from '../engine/debates.js';
 import { INDIE } from '../engine/independent.js';
+import { issueRanking } from '../engine/issues.js';
 import { fmtDate } from './common.js';
 import { GENERAL_AD, NATIONAL_TV, ATTACK, COST } from '../engine/actions.js';
 import { DEBATE_ROUNDS } from '../engine/debatePlay.js';
@@ -57,6 +58,7 @@ export function guideFor(year = YEARS[0]) {
     I('Money and debt', 'In the primaries you can keep spending after your money runs out: on Normal down to -$200K (-$400K on Easy, -$100K on Hard). In the general election there is no debt: the public grant is all you get. The bar above the End week button shows roughly where you will be after this week, counting your plans, fundraising and weekly costs.', 'Debt lets you push hard before a big state and pay it back later.', 'Weekly costs keep coming even in debt. End a week past the limit and you are in a money crisis: your senior staff quit, you lose 5 momentum and 10 organization, and you have 3 weeks to get back above the limit or your campaign folds. The game warns you before you end a week that would do this.'),
   ]),
   S('issues', 'Issues and speeches', `${['No','One','Two','Three','Four','Five','Six','Seven','Eight'][E.issues.length]} real issues from ${E.year}. Each position plays differently with your party\'s voters, with general-election voters, and by region.`, [
+    I('What each region cares about', `The Issues tab ranks the issues for the Northeast, South, Midwest and West, and tapping a state shows its region's top three. How much an issue matters nationally comes from a poll of the time (${E.issueSource || 'polls of the time'}): ${issueRanking(E.year, null).map(r => r.issue.name).join(', ')}, in that order. How regions differ from each other is a game estimate.`, 'Put your speeches on the issues a region cares about most.', 'An unpopular stand on a top issue hurts most where that issue ranks high.'),
     I('Your positions', `Real candidates start with their real ${E.year} stands. Custom candidates start with the stand closest to their views.`, 'A good fit lifts you in the regions that care about that issue.', 'A bad fit drags you down there.'),
     I('Give a speech', 'Doubles the effect of one position for 3 weeks, in every state at once: with your party\'s voters in the primaries and with all voters in November.', 'Huge in a region where your position is popular.', 'Doubles the damage if your position is unpopular there.'),
     I('Switch a position', 'Free and silent before Iowa votes.', 'Fix a bad fit early.', 'After the first contest it costs 3 momentum and the press calls it a flip-flop.'),

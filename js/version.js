@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.20.0';
+export const VERSION = '1.21.0';
 
 export const CHANGELOG = [
+  { version: '1.21.0', date: '2026-12-17', notes: 'Issues now carry real weight: how much each issue mattered nationally comes from polls of the time (Gallup 1976, CBS/New York Times 1980 and 1984). The Issues tab ranks what each region cares about and whether your stand helps or hurts there, and tapping a state shows its top three issues.' },
   { version: '1.20.0', date: '2026-12-17', notes: 'Run as an independent. Every year has a celebrity outsider you can play (invented for the game: a TV Western star in 1976, a country superstar in 1980, a late-night host in 1984), or run as yourself. Skip the primaries, get on each state\'s ballot, poll your way into the debates, and win states three ways.' },
   { version: '1.19.1', date: '2026-12-13', notes: '1984 facts confirmed: the $20.2 million primary spending limit and $40.4 million general grant (FEC records), and the dates of the Des Moines, Atlanta and New York Democratic debates. Debates now say where they were held.' },
   { version: '1.19.0', date: '2026-12-13', notes: 'New election: 1984. Reagan runs for a second term on "Morning in America" while Mondale, Gary Hart and Jesse Jackson fight for the Democratic nomination. New for 1984: 568 superdelegates who declare after the last primaries and lean toward the delegate leader. Includes Grenada, "Where\'s the beef?", "I will raise taxes", and the two Reagan–Mondale debates. Pick the year on the start screen.' },

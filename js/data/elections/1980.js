@@ -40,23 +40,27 @@ export default {
   blurb: 'Inflation is in double digits, Americans are held hostage in Iran, and the Soviet Union has invaded Afghanistan. President Carter faces a challenge from Ted Kennedy in his own party. On the Republican side, Ronald Reagan is the front-runner in a crowded field, and George H. W. Bush is about to surprise him in Iowa.',
 
   // Issues of 1980. Appeal numbers are game estimates: primary appeal by party, general appeal, and extra pull by region.
+  // Issue weights: how much each issue mattered nationally, from the CBS News/New York Times poll of
+  // Oct 16-20, 1980 (inflation/prices 31%, the Soviet Union/war and peace 9%, unemployment 8%). Taxes, Iran,
+  // energy and the ERA did not make that top list and get lower weights. The regional numbers (salience) are game estimates.
+  issueSource: 'CBS News/New York Times, October 1980',
   issues: [
-    { id: 'inflation', name: 'Inflation and the economy', salience: { NE: 1, South: 1, Midwest: 1.3, West: 1 }, options: [
+    { id: 'inflation', name: 'Inflation and the economy', weight: 1.6, salience: { NE: 1, South: 1, Midwest: 1.3, West: 1 }, options: [
       { id: 'restraint', label: 'Balance the budget to beat inflation', lean: 20, appeal: { D: 0, R: 3, general: 1.5 }, regions: { West: 1, South: 0.5 } },
       { id: 'jobs', label: 'Wage-price controls and a jobs program', lean: -55, appeal: { D: 2.5, R: -3, general: -0.5 }, regions: { NE: 1, Midwest: 1 } } ] },
-    { id: 'taxes', name: 'Taxes', salience: { NE: 1, South: 1, Midwest: 1, West: 1.2 }, options: [
+    { id: 'taxes', name: 'Taxes', weight: 0.9, salience: { NE: 1, South: 1, Midwest: 1, West: 1.2 }, options: [
       { id: 'cut', label: 'A 30% across-the-board tax cut', lean: 50, appeal: { D: -1.5, R: 3, general: 1 }, regions: { West: 1, South: 0.5 } },
       { id: 'wait', label: 'No big tax cut until inflation falls', lean: -10, appeal: { D: 1.5, R: -1, general: 0.5 }, regions: { NE: 0.5 } } ] },
-    { id: 'iran', name: 'The hostages in Iran', salience: { NE: 1, South: 1.1, Midwest: 1, West: 1 }, options: [
+    { id: 'iran', name: 'The hostages in Iran', weight: 0.8, salience: { NE: 1, South: 1.1, Midwest: 1, West: 1 }, options: [
       { id: 'patience', label: 'Patience and diplomacy to bring them home', lean: -20, appeal: { D: 1.5, R: -1.5, general: 0.5 }, regions: { NE: 0.5 } },
       { id: 'tough', label: 'Stop the drift: get tough with Iran', lean: 45, appeal: { D: -0.5, R: 3, general: 1 }, regions: { South: 1, West: 1 } } ] },
-    { id: 'defense', name: 'Defense and the Soviet Union', salience: { NE: 0.9, South: 1.2, Midwest: 1, West: 1.1 }, options: [
+    { id: 'defense', name: 'Defense and the Soviet Union', weight: 1.0, salience: { NE: 0.9, South: 1.2, Midwest: 1, West: 1.1 }, options: [
       { id: 'buildup', label: 'A big defense buildup', lean: 50, appeal: { D: -0.5, R: 3, general: 1 }, regions: { South: 1.5, West: 1 } },
       { id: 'salt', label: 'Arms control: the SALT II treaty', lean: -40, appeal: { D: 2, R: -2.5, general: 0 }, regions: { NE: 1 } } ] },
-    { id: 'era', name: 'The Equal Rights Amendment', salience: { NE: 1, South: 0.9, Midwest: 1, West: 1 }, options: [
+    { id: 'era', name: 'The Equal Rights Amendment', weight: 0.5, salience: { NE: 1, South: 0.9, Midwest: 1, West: 1 }, options: [
       { id: 'support', label: 'Ratify the ERA', lean: -30, appeal: { D: 2.5, R: -1, general: 0.5 }, regions: { NE: 1, West: 0.5 } },
       { id: 'oppose', label: 'Oppose the ERA', lean: 55, appeal: { D: -2, R: 2, general: -0.5 }, regions: { South: 1.5 } } ] },
-    { id: 'energy', name: 'Energy and gas prices', salience: { NE: 1.1, South: 1, Midwest: 1.1, West: 1 }, options: [
+    { id: 'energy', name: 'Energy and gas prices', weight: 0.8, salience: { NE: 1.1, South: 1, Midwest: 1.1, West: 1 }, options: [
       { id: 'windfall', label: 'Conservation and a windfall profits tax on oil', lean: -35, appeal: { D: 2, R: -2, general: 0.5 }, regions: { NE: 1, Midwest: 0.5 } },
       { id: 'decontrol', label: 'Decontrol oil and drill more', lean: 45, appeal: { D: -1, R: 2.5, general: 0.5 }, regions: { South: 1, West: 1.5 } } ] },
   ],
