@@ -26,12 +26,15 @@ export const primaryLimitFor = (state, c) => (optedOut(state, c) ? Infinity : fi
 
 // Is this candidate running a general-election campaign right now?
 export const inGeneral = (state, c) => state.phase === 'general' && state.nominees[c.party] === c.id;
+// Independents get no public money and no primary spending limit; they raise private money all year.
+export const isIndependent = c => c?.party === 'I';
 
 // Can the candidate spend this much? Player may go into debt in the primaries (difficulty limit);
 // nominees on public money can't spend past their grant; primary spending is capped by law.
 export function canAfford(state, c, amount) {
   if (amount <= 0) return true;
   const f = finance(state);
+  if (isIndependent(c)) return c.money - amount >= (c.id === state.playerId ? diff(state).debtLimit : 0);
   if (inGeneral(state, c)) return c.money - amount >= (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0);
   if ((c.primarySpent || 0) + amount > primaryLimitFor(state, c)) return false;
   const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
@@ -41,5 +44,5 @@ export function canAfford(state, c, amount) {
 // Record spending against the primary limit (general spending is covered by the grant).
 export function recordSpend(state, c, amount) {
   c.spent = (c.spent || 0) + amount;
-  if (!inGeneral(state, c)) c.primarySpent = (c.primarySpent || 0) + amount;
+  if (!inGeneral(state, c) && !isIndependent(c)) c.primarySpent = (c.primarySpent || 0) + amount;
 }

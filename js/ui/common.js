@@ -5,8 +5,10 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;
 export const D_COLORS = ['#2f5fbf', '#1f8a70', '#6a4fb3', '#0f7c99', '#3d6b2f', '#8a5a1f', '#4b6584', '#9b3d7a', '#226b8f', '#5c7a29', '#7d5ba6', '#2c8c99'];
 export const R_COLORS = ['#c23b3b', '#d9711c', '#a3305b', '#b5651d'];
 
+export const I_COLOR = '#7a3fa8';
 export function colorOf(game, id) {
   if (String(id).startsWith('uncommitted')) return '#8a93a8';
+  if (game.candidates[id]?.party === 'I') return I_COLOR;
   if (id === game.playerId && game.candidates[id].custom) return '#d4951a';
   const e = getElection(game.year);
   const c = game.candidates[id];
@@ -31,7 +33,7 @@ export function pin(game, id, size = '') {
 export const fmtDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 export const fmtShort = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-export const partyName = p => (p === 'D' ? 'Democratic' : 'Republican');
+export const partyName = p => (p === 'D' ? 'Democratic' : p === 'I' ? 'Independent' : 'Republican');
 
 // Small ? that opens How to Play at one section.
 export const helpLink = section => `<button class="qmark" data-act="guide" data-section="${section}" aria-label="How this works">?</button>`;

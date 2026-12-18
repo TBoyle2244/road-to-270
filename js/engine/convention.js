@@ -94,10 +94,12 @@ export function runConvention(input, party, rand) {
 
 export function pickVP(input, party, vpId) {
   const state = clone(input);
-  const vp = getElection(state.year).vpShortlist[party].find(v => v.id === vpId);
+  const e = getElection(state.year);
+  const list = party === 'I' ? e.independent?.vpShortlist || [] : e.vpShortlist[party];
+  const vp = list.find(v => v.id === vpId);
   if (!vp) return state;
   state.vp[party] = vp;
   state.awaitingVp = false;
-  log(state, `${state.candidates[state.nominees[party]].name} picks ${vp.name} as running mate.`);
+  log(state, `${state.candidates[party === 'I' ? state.playerId : state.nominees[party]].name} picks ${vp.name} as running mate.`);
   return state;
 }

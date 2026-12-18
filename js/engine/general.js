@@ -4,6 +4,7 @@ import { gauss } from './rng.js';
 import { issueFit } from './issues.js';
 import { diff } from './difficulty.js';
 import { ATTACK } from './actions.js';
+import { isIndie, indieShare, indieDraws, threeWay, leaderOf, indieOf } from './independent.js';
 
 const cap = (v, m) => Math.max(-m, Math.min(m, v));
 export const NATIONAL_TV_CAP = 2; // must match NATIONAL_TV.cap in actions.js (tested)
@@ -67,6 +68,7 @@ export function generalMargin(state, code) {
   m -= (Math.abs(D.ideology) - Math.abs(R.ideology)) / 10; // moderates win swing voters
   m += (D.momentum - R.momentum) * 0.2;
   m -= thirdPartyNet(state, code);
+  if (isIndie(state)) { const d = indieDraws(state); m -= indieShare(state, code) * (d.D - d.R); }
   const edge = diff(state).generalEdge;
   if (state.nominees.D === state.playerId) m += edge;
   if (state.nominees.R === state.playerId) m -= edge;
@@ -94,9 +96,13 @@ export function nationalMargin(state) {
 // Two-way poll for a state from a margin.
 export const marginToPoll = m => ({ D: 50 + m / 2, R: 50 - m / 2 });
 
+// 270 wins. With no majority (a tie, or an independent carrying states), the House decides;
+// the game gives it to the party that controls the House.
 export function decideWinner(ev, houseControl) {
-  if (ev.D > ev.R) return 'D';
-  if (ev.R > ev.D) return 'R';
+  const total = (ev.D || 0) + (ev.R || 0) + (ev.I || 0);
+  const need = Math.floor(total / 2) + 1;
+  for (const p of ['D', 'R', 'I']) if ((ev[p] || 0) >= need) return p;
+  if (!ev.I) { if (ev.D > ev.R) return 'D'; if (ev.R > ev.D) return 'R'; }
   return houseControl;
 }
 
@@ -104,21 +110,37 @@ export function electionNight(state, rand) {
   const e = getElection(state.year);
   const national = gauss(rand) * 2;
   const results = {};
-  const ev = { D: 0, R: 0 };
+  const indie = isIndie(state) && indieOf(state)?.active;
+  const ev = indie ? { D: 0, R: 0, I: 0 } : { D: 0, R: 0 };
+  const nationalI = indie ? gauss(rand) * 1.5 : 0;
   for (const st of e.states) {
     const margin = generalMargin(state, st.code) + national + gauss(rand) * 3;
-    const winner = margin >= 0 ? 'D' : 'R';
-    results[st.code] = { winner, margin };
+    if (!indie) {
+      const winner = margin >= 0 ? 'D' : 'R';
+      results[st.code] = { winner, margin };
+      ev[winner] += st.ev;
+      continue;
+    }
+    const sh = threeWay(margin, Math.max(0.5, indieShare(state, st.code) + nationalI + gauss(rand) * 2), thirdPartyShare(state, st.code));
+    const winner = leaderOf(sh);
+    const sorted = [sh.D, sh.R, sh.I].sort((a, b) => b - a);
+    results[st.code] = { winner, margin, shares: sh, lead: sorted[0] - sorted[1] };
     ev[winner] += st.ev;
   }
   const winner = decideWinner(ev, e.houseControl);
+  const noMajority = indie && !['D', 'R', 'I'].some(p => (ev[p] || 0) >= 270);
   const thirdParty = {};
   for (const t of activeThirdParty(state)) {
     let w = 0, sum = 0;
     for (const st of e.states) { sum += thirdPartyShare(state, st.code, t.id) * st.ev; w += st.ev; }
     thirdParty[t.id] = sum / w;
   }
-  return { results, ev, winner, tie: ev.D === ev.R, thirdParty };
+  if (indie) {
+    let w = 0, sum = 0;
+    for (const st of e.states) { sum += results[st.code].shares.I * st.ev; w += st.ev; }
+    thirdParty.indie = sum / w;
+  }
+  return { results, ev, winner, tie: !indie && ev.D === ev.R, noMajority, thirdParty };
 }
 
 // Mutates state.
@@ -127,11 +149,14 @@ export function finishElection(state, rand) {
   const night = electionNight(state, rand);
   state.results = night;
   state.phase = 'results';
-  const winnerName = state.candidates[state.nominees[night.winner]].name;
+  const nomineeOf = p => (p === 'I' ? state.candidates[state.playerId] : state.candidates[state.nominees[p]]);
+  const winnerName = nomineeOf(night.winner).name;
   const won = night.winner === state.playerParty;
   const tieNote = night.tie ? ' The Electoral College ties 269–269 and the House decides.' : '';
-  state.outcome = { type: won ? 'won' : 'lost',
-    text: `${winnerName} wins the presidency, ${night.ev[night.winner]}–${night.ev[night.winner === 'D' ? 'R' : 'D']}.${tieNote}` };
+  const others = Object.keys(night.ev).filter(p => p !== night.winner).sort((a, b) => night.ev[b] - night.ev[a]);
+  const score = [night.winner, ...others].map(p => night.ev[p]).join('–');
+  const houseNote = night.noMajority ? ` No one reached 270 electoral votes, so the House chose, and the ${e.parties[e.houseControl]} House picked its nominee.` : '';
+  state.outcome = { type: won ? 'won' : 'lost', text: `${winnerName} wins the presidency, ${score}.${tieNote}${houseNote}` };
   log(state, `Election Day ${e.electionDay}: ${state.outcome.text}`);
 }
 

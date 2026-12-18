@@ -15,6 +15,7 @@ import { runConventionInPlace } from './convention.js';
 import { needsFloor } from './floor.js';
 import { fireEventsInPlace } from './events.js';
 import { finishElection, nationalMargin } from './general.js';
+import { isIndie, indieOf, ballotWeekInPlace, indieVpDate } from './independent.js';
 
 
 function conventionStep(state, rand) {
@@ -37,6 +38,7 @@ export function phaseCheck(state) {
   if (state.conventionsDone.D && state.conventionsDone.R) {
     state.phase = 'general';
     for (const c of Object.values(state.candidates)) {
+      if (c.party === 'I') continue; // an independent keeps running, on private money
       if (state.nominees[c.party] === c.id) {
         const f = finance(state);
         c.active = true; c.prep = 0;
@@ -85,7 +87,8 @@ function upkeep(state) {
     if (state.phase !== 'general') c.primarySpent = (c.primarySpent || 0) + upkeep;
     if (c.momentum < 0) c.momentum *= 1 - 0.2 * roleFactor(state, c.id, 'press');
   }
-  for (const p of ['D', 'R']) {
+  for (const p of ['D', 'R', 'I']) {
+    if (!state.general.presence[p]) continue;
     for (const k in state.general.presence[p]) state.general.presence[p][k] *= 0.85;
     for (const k in state.general.ads[p]) state.general.ads[p][k] *= 0.7;
     const h = state.general.hits?.[p] || {};
@@ -137,6 +140,11 @@ export function advanceWeek(input, playerActions = []) {
   calendarStep(state, prev, rand);
   conventionStep(state, rand);
   phaseCheck(state);
+  if (isIndie(state) && state.phase !== 'results') {
+    ballotWeekInPlace(state);
+    const me = indieOf(state);
+    if (me.active && !state.vp.I && state.date >= indieVpDate(state)) state.awaitingVp = true;
+  }
   if (state.phase !== 'results') fireEventsInPlace(state, prev);
   if (state.phase === 'general' && state.date >= getElection(state.year).electionDay) finishElection(state, rand);
   Object.assign(state, { polls: updatePolls(state).polls });

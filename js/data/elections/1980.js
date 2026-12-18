@@ -143,6 +143,21 @@ export default {
     { id: 'gford', name: 'Gerald Ford', title: 'Former President', party: 'R', home: 'MI', weight: 5, ideology: 25, real: 'Stayed out of the primaries, then backed Reagan' },
   ],
 
+  // A celebrity independent you can run as. Invented for the game: no such person ran.
+  independent: {
+    ballotDeadline: '1980-08-31',
+    candidates: [
+      { id: 'calloway', name: 'Wade Calloway', title: 'Country music superstar (game character)', home: 'TN', ideology: 20, baseShare: 24,
+        blurb: 'His records sell in every truck stop in America and his TV specials top the ratings. He says Washington has forgotten working people, and voters love him for it.',
+        ratings: { money: 75, charisma: 95, organization: 15, debate: 40 } },
+    ],
+    vpShortlist: [
+      { id: 'ind-reyes', debate: 55, name: 'Adm. Tom Reyes (game)', home: 'CA', ideology: 15 },
+      { id: 'ind-lindqvist', debate: 55, name: 'Sen. Karin Lindqvist (game)', home: 'MN', ideology: -15 },
+      { id: 'ind-bradford', debate: 45, name: 'Hal Bradford, oil executive (game)', home: 'TX', ideology: 35 },
+    ],
+  },
+
   // Year-specific text for the How to Play guide and FAQ.
   guide: {
     delegateRules: 'Democrats: every contest is proportional (the party banned winner-take-all and loophole primaries for 1980), with at least 15% needed to win any delegates. Republicans: states chose their own rules; California is winner-take-all and the rest split delegates by vote share here.',

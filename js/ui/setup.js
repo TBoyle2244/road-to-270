@@ -22,16 +22,18 @@ export function renderSetup(app, hasSave) {
 
   let field = '';
   if (su.party) {
-    const list = e.candidates.filter(c => c.party === su.party);
+    const list = su.party === 'I' ? (e.independent?.candidates || []) : e.candidates.filter(c => c.party === su.party);
+    if (su.party === 'I') colors.I = ['#7a3fa8'];
     field = `<section class="card stack">
-      <h2>Who are you running as? ${helpLink('polls')}</h2>
+      <h2>Who are you running as? ${helpLink(su.party === 'I' ? 'independent' : 'polls')}</h2>
+      ${su.party === 'I' ? '<p class="muted">No party, no primaries, no public money. You campaign for November all year, get your name on each state\'s ballot, and try to win states three ways.</p>' : ''}
       <div class="field">
         ${list.map((c, i) => `<button class="badge-pick" data-act="pick" data-id="${c.id}" aria-pressed="${su.pick === c.id}">
           <span class="pin" style="--c:${colors[su.party][i % colors[su.party].length]}">${esc(lastName(c.name))}</span>${esc(c.name)}</button>`).join('')}
         <button class="badge-pick" data-act="pick" data-id="custom" aria-pressed="${su.pick === 'custom'}">
           <span class="pin" style="--c:#d4951a">You</span>Create your own</button>
       </div>
-      ${su.pick && su.pick !== 'custom' ? pickedInfo(e, su.pick) : ''}
+      ${su.pick && su.pick !== 'custom' ? pickedInfo(e, su.pick, su.party) : ''}
       ${su.pick === 'custom' ? customForm(e, su.custom) : ''}
     </section>`;
   }
@@ -54,6 +56,7 @@ export function renderSetup(app, hasSave) {
     <div class="choice-row">
       <button class="dem ${su.party === 'D' ? 'on' : ''}" data-act="party" data-party="D" aria-pressed="${su.party === 'D'}">Democratic</button>
       <button class="rep ${su.party === 'R' ? 'on' : ''}" data-act="party" data-party="R" aria-pressed="${su.party === 'R'}">Republican</button>
+      ${e.independent ? `<button class="ind ${su.party === 'I' ? 'on' : ''}" data-act="party" data-party="I" aria-pressed="${su.party === 'I'}">Independent</button>` : ''}
     </div>
   </section>
   ${field}
@@ -75,10 +78,12 @@ export function renderSetup(app, hasSave) {
   </footer>`;
 }
 
-function pickedInfo(e, id) {
-  const c = e.candidates.find(x => x.id === id);
+function pickedInfo(e, id, party) {
+  const c = (party === 'I' ? e.independent?.candidates || [] : e.candidates).find(x => x.id === id);
+  if (!c) return '';
   const late = c.entryDate ? ` Historically entered the race on ${c.entryDate}; as the player you start now.` : '';
-  return `<div><h3>${esc(c.name)}</h3><p class="muted">${esc(c.title)}.${late}</p>
+  return `<div><h3>${esc(c.name)}</h3><p class="muted">${esc(c.title)}.${late}</p>${c.blurb ? `<p>${esc(c.blurb)}</p>` : ''}
+    ${party === 'I' ? '<p class="muted">Strengths: famous and well liked, so he starts with real support everywhere. Weaknesses: no organization, no party, no ballot access yet, and no debate experience.</p>' : ''}
     <div class="ratings">${Object.entries(RATING_LABELS).map(([k, l]) => `<span>${l}</span><b>${c.ratings[k]}</b>`).join('')}</div></div>`;
 }
 

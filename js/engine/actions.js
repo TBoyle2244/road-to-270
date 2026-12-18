@@ -4,11 +4,12 @@ import { getElection } from '../data/index.js';
 import { SPEECH_WEEKS } from './issues.js';
 import { recruit, seekEndorsement, hasRole, roleFactor, HIRE_COST, staffOf, WAGE } from './staff.js';
 import { diff } from './difficulty.js';
-import { finance, inGeneral, canAfford, recordSpend, optedOut, primaryLimitFor } from './finance.js';
+import { finance, inGeneral, canAfford, recordSpend, optedOut, primaryLimitFor, isIndependent } from './finance.js';
+import { petition, petitionCost, likelyNominees, INDIE } from './independent.js';
 import { LIMITS } from './limits.js';
 
-export const ACTIONS = ['nationalAd', 'fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'attackAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
-export const NEEDS_TARGET = new Set(['campaignState', 'runAds', 'attackAds', 'giveSpeech', 'changeStance', 'recruit']);
+export const ACTIONS = ['petition', 'nationalAd', 'fundraise', 'hireStaff', 'campaignState', 'seekEndorsement', 'runAds', 'attackAds', 'debatePrep', 'giveSpeech', 'changeStance', 'recruit'];
+export const NEEDS_TARGET = new Set(['petition', 'campaignState', 'runAds', 'attackAds', 'giveSpeech', 'changeStance', 'recruit']);
 // A prime-time address on all three networks: reaches the whole country at once.
 export const NATIONAL_TV = { primaryCost: 400, generalCost: 1500, momentum: 3, general: 0.8, cap: 2 };
 
@@ -20,6 +21,7 @@ export const ATTACK = { hit: 6, cap: 12, general: 0.4, generalCap: 4, backlash: 
 export const COST = { nationalAd: NATIONAL_TV.primaryCost, fundraise: 0, hireStaff: 120, campaignState: 15, seekEndorsement: 10, runAds: 150, attackAds: 150, debatePrep: 0, giveSpeech: 20, changeStance: 0, recruit: HIRE_COST };
 
 export const ACTION_LABELS = {
+  petition: 'Petition drive',
   nationalAd: 'National TV address',
   fundraise: 'Fundraise', hireStaff: 'Hire staff', campaignState: 'Campaign in a state',
   seekEndorsement: 'Seek endorsements', runAds: 'Run TV ads', attackAds: 'Run attack ads', debatePrep: 'Debate prep',
@@ -31,15 +33,17 @@ export { canAfford } from './finance.js';
 export function fundraiseGain(state, c) {
   const f = finance(state);
   if (inGeneral(state, c) && !f.privateGeneral) return 0; // public funding: no private fundraising
-  const match = !inGeneral(state, c) && f.matchingOn && !optedOut(state, c) ? 1 + f.matchingRate : 1;
+  const match = !inGeneral(state, c) && !isIndependent(c) && f.matchingOn && !optedOut(state, c) ? 1 + f.matchingRate : 1;
   return (60 + c.ratings.money * 3 + c.endorsements * 5) * match
     * (1 + 0.25 * roleFactor(state, c.id, 'fundraiser')) * (c.id === state.playerId ? diff(state).raise : 1);
 }
 
 // General-election TV time is priced by market size: big states cost more.
 export const GENERAL_AD = { base: 100, perElector: 25 };
-const isNominee = (state, c) => !!c && state.nominees?.[c.party] === c.id;
+// Nominees, and independents all year, campaign for November.
+const isNominee = (state, c) => !!c && (state.nominees?.[c.party] === c.id || c.party === 'I');
 export function actionCost(state, c, action, target) {
+  if (action === 'petition') return petitionCost(state, target);
   if (action === 'nationalAd') return isNominee(state, c) ? NATIONAL_TV.generalCost : NATIONAL_TV.primaryCost;
   if ((action === 'runAds' || action === 'attackAds') && target && isNominee(state, c)) {
     const ev = placeInfo(state.year, target)?.ev || 3;
@@ -54,8 +58,8 @@ export function budgetLeft(state, c, plan) {
   const f = finance(state);
   const general = inGeneral(state, c);
   const floor = general ? (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0) : (c.id === state.playerId ? diff(state).debtLimit : 0);
-  const byMoney = c.money - planCost(plan, state, c) - floor;
-  const byLimit = general ? Infinity : primaryLimitFor(state, c) - (c.primarySpent || 0) - planCost(plan, state, c);
+  const byMoney = c.money - planCost(plan, state, c) - (isIndependent(c) && c.id === state.playerId ? diff(state).debtLimit : floor);
+  const byLimit = general || isIndependent(c) ? Infinity : primaryLimitFor(state, c) - (c.primarySpent || 0) - planCost(plan, state, c);
   return Math.min(byMoney, byLimit);
 }
 
@@ -77,7 +81,8 @@ export function doAction(state, c, action, target, rand) {
   if (action === 'recruit') return recruit(state, c, target);
   if (action === 'seekEndorsement' && target && state.endorsers?.[target] !== null) return false; // taken, or not (yet) able to endorse
   if (action === 'attackAds' && !attackTarget(state, c, target)) return false;
-  const general = state.nominees[c.party] === c.id; // nominees campaign for November, even before the other convention
+  if (action === 'petition' && (c.party !== 'I' || state.ballot?.[target] || state.ballotClosed)) return false;
+  const general = isNominee(state, c); // nominees campaign for November, even before the other convention
   const pres = general ? state.general.presence[c.party] : c.presence;
   const ads = general ? state.general.ads[c.party] : c.ads;
   const you = c.id === state.playerId;
@@ -87,6 +92,7 @@ export function doAction(state, c, action, target, rand) {
   recordSpend(state, c, cost);
   switch (action) {
     case 'fundraise': c.money += fundraiseGain(state, c); break;
+    case 'petition': petition(state, c, target); break;
     case 'hireStaff': c.org = Math.min(LIMITS.org, c.org + 3); break;
     case 'nationalAd': {
       const f = (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power;
@@ -96,7 +102,9 @@ export function doAction(state, c, action, target, rand) {
       } else c.momentum += NATIONAL_TV.momentum * f;
       break;
     }
-    case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (1 + 0.25 * roleFactor(state, c.id, 'organizer')) * power; break;
+    case 'campaignState': pres[target] = (pres[target] || 0) + (5 + c.ratings.charisma / 15) * (1 + 0.25 * roleFactor(state, c.id, 'organizer')) * power;
+      if (c.party === 'I') c.momentum = Math.min(LIMITS.momentum, c.momentum + INDIE.rallyBuzz * c.ratings.charisma / 100);
+      break;
     case 'runAds': ads[target] = (ads[target] || 0) + 8 * (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power; break;
     case 'attackAds': attack(state, c, target, (1 + 0.3 * roleFactor(state, c.id, 'admaker')) * power); break;
     case 'seekEndorsement': seekEndorsement(state, c, target, rand); break;
@@ -110,6 +118,11 @@ export function doAction(state, c, action, target, rand) {
 // rival in your party polling best in that state.
 export function attackTarget(state, c, code) {
   if (!code) return null;
+  if (c.party === 'I') {
+    // An independent hits whichever major party usually carries the state.
+    const ln = likelyNominees(state);
+    return state.candidates[(placeInfo(state.year, code)?.lean ?? 0) >= 0 ? ln.D : ln.R] || null;
+  }
   if (isNominee(state, c)) {
     const other = state.candidates[state.nominees[c.party === 'D' ? 'R' : 'D']];
     if (other) return other;

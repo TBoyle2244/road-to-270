@@ -2,7 +2,7 @@
 import { getElection } from '../data/index.js';
 import { money, placeInfo } from '../engine/util.js';
 import { esc, pin, colorOf, partyName, helpLink } from './common.js';
-import { projectedEV } from './board.js';
+import { projectedEV, indieRace, viewState } from './board.js';
 import { debateRanking } from './event-modal.js';
 
 const delta = (n, digits = 0) => {
@@ -15,7 +15,12 @@ export function summarySheet(prev, next) {
   const e = getElection(next.year);
   const general = next.phase === 'general' || (next.phase === 'results' && next.results);
   let cards = '';
-  if (general && next.nominees.D && next.nominees.R && prev.nominees.D && prev.nominees.R) {
+  if (next.playerParty === 'I' && next.phase !== 'results') {
+    const a = indieRace(prev), b = indieRace(next);
+    const vp = viewState(next);
+    cards = card(next, next.playerId, `${b.pct.I.toFixed(0)}%`, `national · ${b.ev.I} electors`, delta(b.pct.I - a.pct.I), next.candidates[next.playerId].spent || 0)
+      + ['D', 'R'].filter(p => vp.nominees[p]).map(p => card(vp, vp.nominees[p], `${b.pct[p].toFixed(0)}%`, `national · ${b.ev[p]} electors`, delta(b.pct[p] - a.pct[p]), vp.candidates[vp.nominees[p]].spent || 0)).join('');
+  } else if (general && next.nominees.D && next.nominees.R && prev.nominees.D && prev.nominees.R) {
     const a = projectedEV(prev), b = projectedEV(next);
     cards = ['D', 'R'].map(p => {
       const id = next.nominees[p], c = next.candidates[id];

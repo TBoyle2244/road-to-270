@@ -10,6 +10,28 @@ import { finance, inGeneral } from '../engine/finance.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
+import { isIndie, likelyNominees, indieShare, threeWay, leaderOf, onBallot, ballotDeadline, petitionCost, nationalIndie } from '../engine/independent.js';
+import { thirdPartyShare } from '../engine/general.js';
+
+// Running as an independent: the map always shows November, against each party's likely nominee.
+export const indieView = g => ({ ...g, nominees: likelyNominees(g) });
+export function indieStateShares(g, code) {
+  const v = g.nominees.D && g.nominees.R ? g : indieView(g);
+  return threeWay(generalMargin(v, code), indieShare(v, code), thirdPartyShare(v, code));
+}
+export function indieRace(g) {
+  const e = getElection(g.year);
+  const ev = { D: 0, R: 0, I: 0 }, pct = { D: 0, R: 0, I: 0 };
+  let w = 0;
+  for (const st of e.states) {
+    const sh = indieStateShares(g, st.code);
+    ev[leaderOf(sh)] += st.ev;
+    for (const p of ['D', 'R', 'I']) pct[p] += sh[p] * st.ev;
+    w += st.ev;
+  }
+  for (const p in pct) pct[p] /= w;
+  return { ev, pct };
+}
 
 // Between your convention and the other party's: who you're waiting on and who leads that race.
 export function waitingFor(game) {
@@ -24,6 +46,7 @@ export function waitingFor(game) {
 
 // For drawing: while waiting, treat the other party's delegate leader as your likely opponent.
 export function viewState(game) {
+  if (isIndie(game) && (!game.nominees.D || !game.nominees.R)) return indieView(game);
   const w = waitingFor(game);
   if (!w || !w.leader) return game;
   return { ...game, nominees: { ...game.nominees, [w.party]: w.leader } };
@@ -33,6 +56,7 @@ export function viewState(game) {
 const CALLOUTS = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC'];
 
 export function projectedEV(game) {
+  if (isIndie(game)) return indieRace(game).ev;
   const e = getElection(game.year);
   const ev = { D: 0, R: 0 };
   for (const st of e.states) ev[generalMargin(game, st.code) >= 0 ? 'D' : 'R'] += st.ev;
@@ -48,6 +72,20 @@ function hexA(hex, a) {
 function stateCells(game, party) {
   const e = getElection(game.year);
   const cells = {};
+  if (isIndie(game)) {
+    const closed = game.date >= ballotDeadline(game);
+    for (const st of e.states) {
+      const sh = indieStateShares(game, st.code);
+      const lead = leaderOf(sh);
+      const sorted = [sh.D, sh.R, sh.I].sort((a, b) => b - a);
+      const gap = sorted[0] - sorted[1];
+      const color = lead === 'I' ? '#7a3fa8' : lead === 'D' ? '#2f5fbf' : '#c23b3b';
+      const off = !onBallot(game, st.code);
+      cells[st.code] = { fill: hexA(color, Math.min(0.95, 0.3 + gap / 20)), label: st.ev, dark: gap >= 6, hatch: off && !closed,
+        title: `${st.name}: you ${sh.I.toFixed(0)}%, D ${sh.D.toFixed(0)}%, R ${sh.R.toFixed(0)}%${off ? (closed ? ' · not on the ballot (write-in)' : ' · not on the ballot yet') : ''}` };
+    }
+    return cells;
+  }
   const general = game.phase === 'general' || game.phase === 'results' || !!waitingFor(game);
   game = viewState(game);
   if (general && game.nominees.D && game.nominees.R) {
@@ -108,6 +146,12 @@ function chip(game, id, big, sub) {
 function chips(game) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
+  if (isIndie(game)) {
+    const v = viewState(game);
+    const r = indieRace(game);
+    return chip(game, me.id, r.ev.I, `electors · ${r.pct.I.toFixed(0)}% · ${money(me.money)}`)
+      + ['D', 'R'].filter(p => v.nominees[p]).map(p => chip(v, v.nominees[p], r.ev[p], `electors · ${r.pct[p].toFixed(0)}%${game.nominees[p] ? '' : ' · likely nominee'}`)).join('');
+  }
   const w = waitingFor(game);
   if (w && w.leader) {
     const v = viewState(game);
@@ -133,7 +177,8 @@ function chips(game) {
 const ROUND = [
   { act: 'action', action: 'fundraise', label: 'Raise money', cls: 'gold', raise: true },
   { act: 'action', action: 'debatePrep', label: 'Debate prep', cls: 'gold' },
-  { act: 'sheet', kind: 'endorse', label: 'Endorse­ments', cls: 'ring' },
+  { act: 'sheet', kind: 'endorse', label: 'Endorse­ments', cls: 'ring', parties: ['D', 'R'] },
+  { act: 'sheet', kind: 'ballot', label: 'Ballot access', cls: 'ring', parties: ['I'], ballot: true },
   { act: 'sheet', kind: 'hire', label: 'Hire staff', cls: 'ring', jobs: true },
   { act: 'action', action: 'hireStaff', label: 'Field offices', sub: '+3 organization', cls: 'ring' },
   { act: 'tab', tab: 'issues', label: 'Speeches & issues', cls: 'ring' },
@@ -145,31 +190,36 @@ export function board(app, left) {
   const budget = budgetLeft(g, g.candidates[g.playerId], app.queue);
   const e = getElection(g.year);
   const me = g.candidates[g.playerId];
-  const general = g.phase === 'general' || g.nominees[me.party] === me.id;
+  const indie = isIndie(g);
+  const general = g.phase === 'general' || g.nominees[me.party] === me.id || indie;
   const party = app.mapParty || g.playerParty;
   const next = e.calendar.map((c, i) => ({ ...c, i })).filter(c => c.party === g.playerParty && !g.contestsDone.includes(c.i) && c.date > g.date).slice(0, 3);
   const debate = (e.debates || []).find(d => d.date > g.date && (general ? d.phase !== 'primary' : d.phase === 'primary' && d.party === me.party));
   const w = waitingFor(g);
-  const sub = w ? `You're the nominee. ${partyName(w.party)}s pick theirs ${fmtShort(w.date)}. Campaigning now counts for November.`
+  const onCount = indie ? e.states.filter(s => onBallot(g, s.code)).length : 0;
+  const sub = indie && g.phase !== 'general'
+    ? `Independent · on the ballot in ${onCount} of ${e.states.length} states (deadline ${fmtShort(ballotDeadline(g))}) · the parties pick nominees ${fmtShort([e.conventions.D, e.conventions.R].sort()[1])}`
+    : w ? `You're the nominee. ${partyName(w.party)}s pick theirs ${fmtShort(w.date)}. Campaigning now counts for November.`
     : general ? `${fmtShort(e.electionDay)} is Election Day · tap a state to campaign`
     : next.length ? `Next: ${next.map(c => `${c.state} ${fmtShort(c.date)}`).join(' · ')}` : 'All contests are in. The convention decides.';
-  const roundBtns = ROUND.map(b => {
+  const roundBtns = ROUND.filter(b => !b.parties || b.parties.includes(me.party)).map(b => {
     const cost = b.action ? actionCost(g, me, b.action, null) : b.kind === 'hire' ? HIRE_COST : 0;
     const jobsFilled = b.jobs ? staffOf(g, me.id).length + app.queue.filter(q => q.action === 'recruit').length : 0;
     const ups = b.jobs ? upgrades(g, me.id).length : 0;
     const fin = finance(g);
     const noRaise = b.raise && inGeneral(g, me) && !fin.privateGeneral;
-    const sub = b.jobs ? (jobsFilled >= 6 && ups ? 'Upgrade available' : `${jobsFilled} of 6 jobs`)
+    const onB = b.ballot ? e.states.filter(s => onBallot(g, s.code)).length : 0;
+    const sub = b.ballot ? `${onB} of ${e.states.length} states` : b.jobs ? (jobsFilled >= 6 && ups ? 'Upgrade available' : `${jobsFilled} of 6 jobs`)
       : b.raise ? (noRaise ? 'Not allowed: public funds' : !inGeneral(g, me) && fin.matchingOn ? `+${Math.round(fin.matchingRate * 100)}% federal match` : fin.matchingFrozen ? 'Matching frozen' : '') : b.sub;
     const dis = (b.act !== 'tab' && left <= 0) || budget < cost || (b.jobs && jobsFilled >= 6 && !ups) || noRaise;
-    const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub', 'jobs'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
+    const data = Object.entries(b).filter(([k]) => !['label', 'cls', 'sub', 'jobs', 'parties', 'ballot'].includes(k)).map(([k, v]) => `data-${k}="${v}"`).join(' ');
     return `<button class="round ${b.cls}" ${data} ${dis ? 'disabled' : ''}><span>${b.label}</span>${sub ? `<small>${sub}</small>` : ''}${cost ? `<small>${money(cost)}</small>` : ''}</button>`;
   }).join('');
-  return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : 'var(--rep)'}">
+  return `<section class="board" style="--frame:${me.party === 'D' ? 'var(--dem)' : me.party === 'I' ? '#7a3fa8' : 'var(--rep)'}">
     <div class="chips">${chips(g)}</div>
     <div class="ribbon"><b>Week ${g.week + 1}</b><span>${esc(sub)}</span>${helpLink('map')}</div>
     ${(() => { const f = finance(g); const used = (me.primarySpent || 0) / f.primaryLimit;
-      return !general && isFinite(f.primaryLimit) && used >= 0.8 ? `<p class="crisis warn">You have used ${Math.round(used * 100)}% of the legal primary spending limit (${money(f.primaryLimit)}). When it runs out, only free actions are left until your convention.</p>` : ''; })()}
+      return !general && !indie && isFinite(f.primaryLimit) && used >= 0.8 ? `<p class="crisis warn">You have used ${Math.round(used * 100)}% of the legal primary spending limit (${money(f.primaryLimit)}). When it runs out, only free actions are left until your convention.</p>` : ''; })()}
     ${me.crisis ? `<p class="crisis">Money crisis: get back above -$${-diff(g).debtLimit}K within ${me.crisis} week${me.crisis === 1 ? '' : 's'} or your campaign folds. Raise money is free.</p>` : ''}
     ${w ? `<p class="other-race">${partyName(w.party)} race: ${w.field.slice(0, 3).map(c => `${esc(c.name)} ${c.delegates}`).join(' · ')} <span class="muted">(${e.delegatesToWin[w.party]} to win). The map assumes ${esc(g.candidates[w.leader]?.name || '')} is your likely opponent.</span></p>` : ''}
     ${!general ? `<div class="party-toggle"><button data-act="mapParty" data-party="D" class="${party === 'D' ? 'on' : ''}">Democrats</button><button data-act="mapParty" data-party="R" class="${party === 'R' ? 'on' : ''}">Republicans</button></div>` : ''}
@@ -187,9 +237,19 @@ export function stateSheet(game, code, loc, left, queue = []) {
   const e = getElection(game.year);
   const st = e.states.find(s => s.code === code);
   const me = game.candidates[game.playerId];
-  const general = game.phase === 'general' || game.nominees[me.party] === me.id;
+  const general = game.phase === 'general' || game.nominees[me.party] === me.id || isIndie(game);
   let info = '';
-  if (general && game.nominees.D && game.nominees.R) {
+  if (isIndie(game)) {
+    const sh = indieStateShares(game, code);
+    const closed = game.date >= ballotDeadline(game);
+    const on = onBallot(game, code);
+    const cost = petitionCost(game, code);
+    info = `<div class="next"><span>You</span><b style="color:#7a3fa8">${sh.I.toFixed(0)}%</b></div>
+      <div class="next"><span>${esc(game.candidates[game.nominees.D]?.name || 'Democrat')}${game.nominees.D && !game.candidates[game.nominees.D]?.active ? '' : ''}</span><b style="color:var(--dem)">${sh.D.toFixed(0)}%</b></div>
+      <div class="next"><span>${esc(game.candidates[game.nominees.R]?.name || 'Republican')}</span><b style="color:var(--rep)">${sh.R.toFixed(0)}%</b></div>
+      <p>${st.ev} electoral votes. ${on ? '<b>You are on the ballot here.</b>' : closed ? '<b>Not on the ballot: write-in votes only.</b>' : `<b>Not on the ballot yet.</b> Deadline ${fmtShort(ballotDeadline(game))}.`}</p>`;
+    if (!on && !closed) info += `<button class="opt" data-act="target" data-action="petition" data-code="${code}" ${left < 1 || budget < cost || queue.some(q => q.action === 'petition' && q.target === code) ? 'disabled' : ''}>Petition drive<small>${money(cost)} · 1 action · puts you on the ballot here right away</small></button>`;
+  } else if (general && game.nominees.D && game.nominees.R) {
     const m = generalMargin(game, code);
     info = `<p class="big-result" style="color:${m >= 0 ? 'var(--dem)' : 'var(--rep)'}">${m >= 0 ? 'D' : 'R'}+${Math.abs(m).toFixed(1)}</p><p>${st.ev} electoral votes.</p>`;
   } else {
@@ -202,7 +262,7 @@ export function stateSheet(game, code, loc, left, queue = []) {
   const travel = code !== loc && (e.states.find(s => s.code === loc)?.region !== st.region);
   const rallyCost = travel ? 2 : 1;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
-    <h2 id="s-title">${esc(st.name)} ${helpLink(general ? 'general' : 'primaries')}</h2>${info}
+    <h2 id="s-title">${esc(st.name)} ${helpLink(isIndie(game) ? 'independent' : general ? 'general' : 'primaries')}</h2>${info}
     <button class="opt" data-act="target" data-action="campaignState" data-code="${code}" ${left < rallyCost || budget < COST.campaignState ? 'disabled' : ''}>Hold a rally<small>${money(COST.campaignState)} · ${travel ? 'uses 2 actions (travel there first)' : '1 action'}</small></button>
     <button class="opt" data-act="target" data-action="runAds" data-code="${code}" ${left < 1 || budget < actionCost(game, game.candidates[game.playerId], 'runAds', code) ? 'disabled' : ''}>Run TV ads<small>${money(actionCost(game, game.candidates[game.playerId], 'runAds', code))} · 1 action, no travel needed${general ? ' · bigger states cost more' : ''}</small></button>
     ${attackButton(game, code, left, budget, queue)}

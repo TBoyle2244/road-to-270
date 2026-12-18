@@ -5,6 +5,7 @@ import { getElection } from '../data/index.js';
 import { placeInfo } from './util.js';
 import { primaryShares } from './polls.js';
 import { nationalMargin, marginToPoll, activeThirdParty, nationalThirdShare } from './general.js';
+import { inDebates, isIndie, nationalIndie, INDIE } from './independent.js';
 
 // Momentum by finish in a primary debate: winner, runner-up (3+ on stage), last place.
 export const DEBATE_MOMENTUM = { first: 4, second: 1, last: -2 };
@@ -34,6 +35,7 @@ function partyPoll(state, party) {
 const generalPoll = state => {
   const p = marginToPoll(nationalMargin(state));
   for (const t of activeThirdParty(state)) p[`ind:${t.from}`] = nationalThirdShare(state, t.id);
+  if (isIndie(state)) p[`ind:${state.playerId}`] = nationalIndie(state);
   return p;
 };
 
@@ -75,6 +77,7 @@ export function runDebateInPlace(state, debate, rand, scores = {}) {
     if (!indep(win)) state.general.shift += win.party === 'D' ? swing : -swing;
     // An independent on stage gains or loses support by how they did.
     for (const { c } of scored) if (indep(c)) {
+      if (c.party === 'I') { state.general.indieShift = (state.general.indieShift || 0) + (c.id === win.id ? INDIE.debateWin : INDIE.debateLoss); continue; }
       const t = activeThirdParty(state).find(x => x.from === c.id);
       if (!t) continue;
       state.general.thirdBoost = state.general.thirdBoost || {};
@@ -107,6 +110,7 @@ export function debateField(state, debate) {
     const parties = ['D', 'R'].filter(p => !(debate.skippedBy === p && !(debate.joinFlag && state.flags?.[debate.joinFlag] && state.nominees[p] === state.playerId)));
     field = parties.map(p => state.candidates[state.nominees[p]]).filter(Boolean);
     for (const t of activeThirdParty(state)) if (debate.independents?.includes(t.from) && state.candidates[t.from]) field.push(state.candidates[t.from]);
+    if (inDebates(state)) field.push(state.candidates[state.playerId]); // an independent polling high enough gets in
   } else return [];
   if (debate.participants) {
     const want = new Set(debate.participants.map(x => (x === 'D' || x === 'R' ? state.nominees[x] : x)).filter(Boolean));

@@ -18,7 +18,7 @@ export function nightSteps(game) {
   const called = {};
   for (const h of hours) {
     const closing = e.states.filter(s => (close[s.code] ?? 20) === h).map(s => s.code);
-    for (const code of closing) if (Math.abs(res[code].margin) >= TOO_CLOSE) called[code] = res[code].winner;
+    for (const code of closing) if ((res[code].lead ?? Math.abs(res[code].margin)) >= TOO_CLOSE) called[code] = res[code].winner;
     steps.push({ hour: h, label: hourLabel(h), closing, called: { ...called } });
   }
   for (const s of e.states) called[s.code] = res[s.code].winner;

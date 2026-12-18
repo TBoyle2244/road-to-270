@@ -1,5 +1,6 @@
 import { getElection } from '../data/index.js';
 import { getEvent, effectParts, realHistory } from '../engine/events.js';
+import { ballotDeadline, onBallot, petitionCost } from '../engine/independent.js';
 import { generalMargin } from '../engine/general.js';
 import { placeInfo, money } from '../engine/util.js';
 import { ACTION_LABELS, COST, slotCost, actionCost } from '../engine/actions.js';
@@ -66,9 +67,36 @@ export function eventSheet(game, id, mode = 'before') {
   </div>`;
 }
 
+// Independents: which states you are on the ballot in, and petition drives for the rest.
+export function ballotSheet(game, queue = [], left = 0) {
+  const e = getElection(game.year);
+  const me = game.candidates[game.playerId];
+  const closed = game.date >= ballotDeadline(game);
+  const missing = e.states.filter(s => !onBallot(game, s.code)).sort((a, b) => b.ev - a.ev);
+  const budget = budgetLeft(game, me, queue);
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="b-title">
+    <h2 id="b-title">Ballot access ${helpLink('independent')}</h2>
+    <p>On the ballot in <b>${e.states.length - missing.length} of ${e.states.length}</b> states. ${closed ? 'The deadline has passed: anywhere you are missing, you only get write-in votes.' : `Deadline: <b>${fmtDate(ballotDeadline(game))}</b>. Your organization adds states every week, smallest first; a petition drive adds one right away.`}</p>
+    ${closed ? '' : missing.map(s => {
+      const cost = petitionCost(game, s.code);
+      const asked = queue.some(q => q.action === 'petition' && q.target === s.code);
+      return `<button class="opt" data-act="qsheet" data-action="petition" data-target="${s.code}" ${asked || left < 1 || budget < cost ? 'disabled' : ''}>${esc(s.name)} (${s.ev} electoral votes)<small>${money(cost)} · 1 action${asked ? ' · already planned this week' : ''}</small></button>`;
+    }).join('')}
+    <button class="opt" data-act="close">Close</button></div>`;
+}
+
 export function vpSheet(game) {
   const e = getElection(game.year);
   const p = game.playerParty;
+  if (p === 'I') {
+    return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vp-title">
+    <div class="dateline">${fmtDate(game.date)}</div>
+    <h2 id="vp-title">Pick a running mate ${helpLink('independent')}</h2>
+    <p>Both parties have their tickets. Now choose yours. A running mate adds support in their home state.</p>
+    ${(e.independent?.vpShortlist || []).map(v => `<button class="opt" data-act="vp" data-id="${v.id}">${esc(v.name)}
+      <small>${esc(placeInfo(game.year, v.home).name)} (${placeInfo(game.year, v.home).ev} electoral votes) · ${ideologyWord(v.ideology)}</small></button>`).join('')}
+  </div>`;
+  }
   const conv = game.convention?.[p];
   const ballots = conv ? (conv.ballots > 1 ? `after ${conv.ballots} ballots` : 'on the first ballot') : '';
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vp-title">

@@ -144,6 +144,21 @@ export default {
     { id: 'creed', name: 'Clarke Reed', title: 'Mississippi Republican chairman', party: 'R', home: 'MS', weight: 3, ideology: 60, real: 'Wavered, then went with Ford' },
   ],
 
+  // A celebrity independent you can run as. Invented for the game: no such person ran.
+  independent: {
+    ballotDeadline: '1976-08-31',
+    candidates: [
+      { id: 'holloway', name: 'Buck Holloway', title: 'Star of a hit TV Western (game character)', home: 'OK', ideology: 15, baseShare: 24,
+        blurb: 'Twenty seasons as America\'s favorite TV marshal made him a household name. He has never held office, has no party behind him, and is tired of Watergate politics.',
+        ratings: { money: 75, charisma: 95, organization: 15, debate: 45 } },
+    ],
+    vpShortlist: [
+      { id: 'ind-harmon', debate: 50, name: 'Gen. Walt Harmon (game)', home: 'VA', ideology: 25 },
+      { id: 'ind-price', debate: 55, name: 'Gov. Ellen Price (game)', home: 'OH', ideology: -10 },
+      { id: 'ind-shaw', debate: 45, name: 'Martin Shaw, business executive (game)', home: 'IL', ideology: 10 },
+    ],
+  },
+
   // Year-specific text for the How to Play guide and FAQ.
   guide: {
     delegateRules: 'Proportional (most states): delegates split by vote share. Democrats needed at least 15% to win any; Republicans had no national minimum. Loophole primaries (Democrats in Illinois, Pennsylvania and Texas): the winner of each congressional district takes that district\'s delegates, so a narrow statewide win can bring a landslide in delegates. Winner-take-all (Republicans in California and Maryland): the statewide winner takes everything. Uncommitted (Republicans in Mississippi, Iowa and New York): delegates go to the convention unpledged.',

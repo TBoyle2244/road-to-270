@@ -9,7 +9,7 @@ export function eventTargets(state, ev) {
     return made !== undefined && (ev.after.choice === undefined || made === ev.after.choice);
   });
   if (ev.requiresVp && !Object.values(state.vp).some(v => v && v.id === ev.requiresVp)) return [];
-  const inPlay = c => (state.phase === 'general' ? state.nominees[c.party] === c.id : c.active);
+  const inPlay = c => (state.phase === 'general' ? state.nominees[c.party] === c.id || (c.party === 'I' && c.active) : c.active);
   if (ev.target === 'both') return all.filter(inPlay);
   if (ev.target === 'D' || ev.target === 'R') {
     if (ev.requiresVp) return all.filter(c => c.party === ev.target && state.nominees[c.party] === c.id);
@@ -42,7 +42,10 @@ export function applyEffects(state, c, effects = {}, withShift = true) {
   if (effects.money) c.money += effects.money;
   if (effects.flag) (state.flags = state.flags || {})[effects.flag] = true;
   if (effects.org) c.org = Math.max(1, Math.min(100, c.org + effects.org));
-  if (effects.nationalShift && withShift) state.general.shift += effects.nationalShift * (c.party === 'D' ? 1 : -1);
+  if (effects.nationalShift && withShift) {
+    if (c.party === 'I') state.general.indieShift = (state.general.indieShift || 0) + effects.nationalShift;
+    else state.general.shift += effects.nationalShift * (c.party === 'D' ? 1 : -1);
+  }
 }
 
 const aiChoice = ev => ev.choices.reduce((best, ch, i) => {

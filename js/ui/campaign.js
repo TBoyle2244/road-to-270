@@ -9,7 +9,8 @@ import { LIMITS } from '../engine/limits.js';
 import { finance, inGeneral } from '../engine/finance.js';
 import { VERSION } from '../version.js';
 import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
-import { board, waitingFor, viewState } from './board.js';
+import { board, waitingFor, viewState, indieRace, indieStateShares } from './board.js';
+import { isIndie, onBallot, ballotDeadline, indieVpDate, INDIE } from '../engine/independent.js';
 
 const HELP = {
   fundraise: 'Raise money from donors',
@@ -54,10 +55,16 @@ function campaignTab(app) {
   const g = app.game;
   const e = getElection(g.year);
   const me = g.candidates[g.playerId];
-  const general = g.phase === 'general' || g.nominees[me.party] === me.id;
+  const indie = me.party === 'I';
+  const general = g.phase === 'general' || g.nominees[me.party] === me.id || indie;
   const need = e.delegatesToWin[me.party];
 
-  const status = general
+  const race = indie ? indieRace(g) : null;
+  const status = indie
+    ? `<p>Independent candidate. Running mate: <b>${esc(g.vp.I?.name || `you pick after the conventions (${fmtShort(indieVpDate(g))})`)}</b></p>
+       <p>National race: <b>you ${race.pct.I.toFixed(0)}%</b> · D ${race.pct.D.toFixed(0)}% · R ${race.pct.R.toFixed(0)}%. You lead in states worth <b>${race.ev.I}</b> electoral votes (270 to win).</p>
+       <p>${race.pct.I >= INDIE.debateGate ? 'You poll high enough for the fall debates.' : `You need ${INDIE.debateGate}% nationally to get into the fall debates.`} On the ballot in ${e.states.filter(s => onBallot(g, s.code)).length} of ${e.states.length} states.</p>`
+    : general
     ? `<p>${partyName(me.party)} nominee. Running mate: <b>${esc(g.vp[me.party]?.name || '—')}</b></p>
        <p>National race: <b>${natLine(viewState(g))}</b>${waitingFor(g) ? ' (against your likely opponent)' : ''}. Election Day is ${fmtDate(e.electionDay)}.</p>`
     : `<p>Delegates: <b>${me.delegates}</b> of ${need} needed${g.phase === 'invisible' ? ` · Iowa votes ${fmtShort(e.calendar[0].date)}` : ''}</p>
@@ -87,7 +94,8 @@ function statsPanel(app) {
   const g = app.game;
   const e = getElection(g.year);
   const me = g.candidates[g.playerId];
-  const general = g.phase === 'general' || g.nominees[me.party] === me.id;
+  const indie = me.party === 'I';
+  const general = g.phase === 'general' || g.nominees[me.party] === me.id || indie;
   const used = planSlots(g, me, app.queue);
   const jobs = staffOf(g, me.id).length;
   const endorsers = endorserList(g).filter(x => x.party === me.party && x.candidate !== me.id);
@@ -99,14 +107,15 @@ function statsPanel(app) {
     ${(() => {
       const f = finance(g);
       if (inGeneral(g, me) && f.generalGrant) return meter('Public funds left', Math.max(0, me.money), f.generalGrant, 'Your whole general-election budget. No fundraising and no debt allowed.', { fmt: v => money(v) });
-      if (!general && isFinite(f.primaryLimit)) return meter('Primary spending', me.primarySpent || 0, f.primaryLimit, `The legal limit for the primaries, counting weekly costs. ${f.matchingFrozen ? 'Federal matching is frozen right now.' : f.matchingOn ? `Federal matching adds ${Math.round(f.matchingRate * 100)}% to each fundraiser.` : 'Federal matching starts January 1, 1976.'}`, { fmt: v => money(v) });
+      if (indie) return meter('Ballot access', e.states.filter(s => onBallot(g, s.code)).length, e.states.length, `States where your name is on the ballot. Deadline ${fmtShort(ballotDeadline(g))}; after that, the rest are write-in only.`);
+      if (!general && isFinite(f.primaryLimit)) return meter('Primary spending', me.primarySpent || 0, f.primaryLimit, `The legal limit for the primaries, counting weekly costs. ${f.matchingFrozen ? 'Federal matching is frozen right now.' : f.matchingOn ? `Federal matching adds ${Math.round(f.matchingRate * 100)}% to each fundraiser.` : `Federal matching starts ${fmtDate(e.rules?.primary?.matchingStart || e.startDate)}.`}`, { fmt: v => money(v) });
       return '';
     })()}
     ${meter('Organization', me.org, LIMITS.org, `Field offices and staff. Lifts you a little in every state; costs about ${money(me.org * 0.8)} a week.`)}
     ${meter('Momentum', me.momentum, LIMITS.momentum, 'Wins and good news push it up, losses and gaffes down. Fades toward zero each week.', { min: -LIMITS.momentum })}
     ${meter('Debate prep', me.prep, LIMITS.prep, 'Used up at your next debate. Each Debate prep adds 15.')}
     ${meter('Staff jobs', jobs, 6, 'Senior staff hired, out of six jobs.')}
-    ${meter('Endorsements', won, endorsers.length, 'Backers you have won, out of everyone in your party who could endorse.')}
+    ${indie ? '' : meter('Endorsements', won, endorsers.length, 'Backers you have won, out of everyone in your party who could endorse.')}
     <h3 style="margin-top:.8rem">Your skills</h3>
     ${meter('Charisma', r.charisma, LIMITS.rating, 'Rallies, endorsement odds, one-liners, and general-election appeal.')}
     ${meter('Fundraising', r.money, LIMITS.rating, 'How much each fundraiser brings in.')}
@@ -194,6 +203,20 @@ function trendChart(g) {
 
 function pollsTab(g) {
   const e = getElection(g.year);
+  if (isIndie(g)) {
+    const r = indieRace(g);
+    const v = viewState(g);
+    const rows = e.states.map(st => ({ st, sh: indieStateShares(g, st.code) }))
+      .map(x => ({ ...x, gap: Math.max(x.sh.D, x.sh.R) - x.sh.I })).sort((a, b) => a.gap - b.gap).slice(0, 12);
+    return `<section class="card"><h2>National, three ways ${helpLink('independent')}</h2>
+      <div class="next"><span>${esc(g.candidates[g.playerId].name)} (you)</span><b style="color:#7a3fa8">${r.pct.I.toFixed(1)}%</b></div>
+      <div class="next"><span>${esc(g.candidates[v.nominees.D]?.name || 'Democrat')}${g.nominees.D ? '' : ' (likely)'}</span><b style="color:var(--dem)">${r.pct.D.toFixed(1)}%</b></div>
+      <div class="next"><span>${esc(g.candidates[v.nominees.R]?.name || 'Republican')}${g.nominees.R ? '' : ' (likely)'}</span><b style="color:var(--rep)">${r.pct.R.toFixed(1)}%</b></div>
+      <p class="muted">Electoral votes if the election were today: you ${r.ev.I}, D ${r.ev.D}, R ${r.ev.R}. 270 wins; if no one gets 270, the House picks.</p></section>
+      <section class="card"><h2>Your best states</h2>${rows.map(({ st, sh, gap }) =>
+        `<div class="next"><span>${esc(st.name)} (${st.ev})${onBallot(g, st.code) ? '' : ' · not on ballot'}</span><b style="color:${gap < 0 ? '#7a3fa8' : 'inherit'}">you ${sh.I.toFixed(0)}% · ${gap < 0 ? `lead by ${(-gap).toFixed(0)}` : `${gap.toFixed(0)} behind`}</b></div>`).join('')}</section>
+      ${['D', 'R'].map(p => `<section class="card"><h2>${partyName(p)} race</h2>${bars(g, Object.entries(g.polls?.[p]?.national || {}).sort((a, b) => b[1] - a[1]).map(([id, val]) => ({ id, value: val, label: `${val.toFixed(0)}%` })), 60)}</section>`).join('')}`;
+  }
   if (g.phase === 'general' || (waitingFor(g) && waitingFor(g).leader)) {
     if (waitingFor(g)) g = viewState(g);
     const close = e.states.map(st => ({ st, m: generalMargin(g, st.code) }))

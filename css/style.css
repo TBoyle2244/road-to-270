@@ -280,3 +280,5 @@ details.faq p { margin: .4rem 0 0; }
 .exchange .dot { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; background: var(--c); margin-right: .35rem; vertical-align: -1px; }
 .exchange .delta, .debate .last .delta { position: static; display: inline-block; margin-left: 3px; }
 .debate .delta:not(.up):not(.down) { color: var(--muted); }
+.choice-row button.ind { border-color: #7a3fa8; color: #7a3fa8; }
+.choice-row button.on.ind { background: #7a3fa8; color: #fff; }

@@ -67,6 +67,16 @@ export function validateElection(e) {
     if (!(e.rules.moneyScale > 0)) err.push('rules moneyScale');
     if (!Array.isArray(e.rules.summary) || !e.rules.summary.length) err.push('rules summary');
   }
+  const stateCodes = new Set((e.states || []).map(s => s.code));
+  if (e.independent) {
+    const ind = e.independent;
+    if (!(ind.ballotDeadline < e.electionDay)) err.push('independent ballotDeadline');
+    for (const c of ind.candidates || []) {
+      if (!c.id || !c.name || !stateCodes.has(c.home) || !c.ratings || !/\(game/.test(c.title || '')) err.push(`independent ${c.id}`);
+    }
+    for (const v of ind.vpShortlist || []) if (!v.id || !stateCodes.has(v.home) || !/\(game\)/.test(v.name)) err.push(`independent vp ${v.id}`);
+    if (!(ind.vpShortlist || []).length) err.push('independent vpShortlist');
+  }
   const GUIDE_KEYS = ['delegateRules', 'matching', 'spendingReal', 'debatesIntro', 'eventsSpan', 'whoseEvents', 'historyExample', 'historyRepeat', 'whoFirst'];
   for (const k of GUIDE_KEYS) if (!e.guide?.[k]) err.push(`guide ${k}`);
   for (const ev of e.events || []) {

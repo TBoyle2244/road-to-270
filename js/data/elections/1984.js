@@ -128,6 +128,21 @@ export default {
     { id: 'gford84', name: 'Gerald Ford', title: 'Former President', party: 'R', home: 'MI', weight: 4, ideology: 25, real: 'Backed Reagan' },
   ],
 
+  // A celebrity independent you can run as. Invented for the game: no such person ran.
+  independent: {
+    ballotDeadline: '1984-08-31',
+    candidates: [
+      { id: 'sullivan', name: 'Mickey Sullivan', title: 'Host of the top late-night talk show (game character)', home: 'NY', ideology: -5, baseShare: 24,
+        blurb: 'Fifteen million people watch his monologue every night. He jokes that both parties are the punchline, and a lot of voters agree with him.',
+        ratings: { money: 75, charisma: 95, organization: 15, debate: 55 } },
+    ],
+    vpShortlist: [
+      { id: 'ind-okafor', debate: 55, name: 'Dr. Grace Okafor, surgeon and author (game)', home: 'MD', ideology: -10 },
+      { id: 'ind-dutton', debate: 50, name: 'Gov. Ray Dutton (game)', home: 'CO', ideology: 20 },
+      { id: 'ind-kowalski', debate: 45, name: 'Stan Kowalski, auto union leader (game)', home: 'MI', ideology: -20 },
+    ],
+  },
+
   // Year-specific text for the How to Play guide and FAQ.
   guide: {
     delegateRules: 'Democrats: delegates split by vote share, but you need at least 20% to win any, and some big states (Illinois, Pennsylvania, Maryland, New Jersey and California) ran "loophole" primaries where each district\'s winner takes its delegates. New in 1984: 568 superdelegates, party leaders and elected officials, declare after the last primaries and lean hard toward whoever leads. Republicans: Reagan was unopposed, so their contests are a formality.',
