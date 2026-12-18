@@ -43,7 +43,7 @@ export function phaseCheck(state) {
         const f = finance(state);
         c.active = true; c.prep = 0;
         // Public funding: the grant is the general-election budget; primary money stays behind.
-        if (f.generalGrant) c.money = (f.carryOver ? c.money : 0) + f.generalGrant;
+        if (f.generalGrant && !c.noGeneralGrant) c.money = (f.carryOver ? c.money : 0) + f.generalGrant;
       }
       else c.active = false;
     }

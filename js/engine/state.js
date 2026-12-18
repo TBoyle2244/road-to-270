@@ -20,6 +20,8 @@ function makeCandidate(c, startDate, e) {
     presence: {}, ads: {}, hits: {}, negativity: 0, prep: 0, endorsements: 0,
     ...(c.baseShare != null ? { baseShare: c.baseShare } : {}),
     ...(c.realNote ? { realNote: c.realNote } : {}),
+    ...(c.noMatching ? { noMatching: true } : {}),
+    ...(c.noGeneralGrant ? { noGeneralGrant: true } : {}),
   };
 }
 

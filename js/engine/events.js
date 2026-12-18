@@ -28,6 +28,8 @@ export function effectParts(effects = {}) {
   if (effects.nationalShift) add(effects.nationalShift, `${effects.nationalShift > 0 ? '+' : ''}${effects.nationalShift} in the national polls for your party`);
   if (effects.money) add(effects.money, `${effects.money > 0 ? '+' : '-'}$${Math.abs(effects.money)}K`);
   if (effects.org) add(effects.org, `${effects.org > 0 ? '+' : ''}${effects.org} organization`);
+  if (effects.noGeneralGrant === true) { helps.push('raise unlimited private money in the fall'); hurts.push('no public grant for the general election'); }
+  if (effects.noGeneralGrant === false) { helps.push('the full public grant in the fall'); hurts.push('no fundraising in the fall'); }
   return { helps, hurts };
 }
 
@@ -43,6 +45,7 @@ export function applyEffects(state, c, effects = {}, withShift = true) {
   if (effects.money) c.money += effects.money;
   if (effects.flag) (state.flags = state.flags || {})[effects.flag] = true;
   if (effects.org) c.org = Math.max(1, Math.min(100, c.org + effects.org));
+  if (effects.noGeneralGrant != null) c.noGeneralGrant = effects.noGeneralGrant;
   if (effects.nationalShift && withShift) {
     if (c.party === 'I') state.general.indieShift = (state.general.indieShift || 0) + effects.nationalShift;
     else state.general.shift += effects.nationalShift * (c.party === 'D' ? 1 : -1);

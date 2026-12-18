@@ -1,0 +1,436 @@
+// 2008 presidential election.
+// Sources: Wikipedia "2008 Democratic Party presidential primaries" (calendar, pledged delegates, 4,233 delegates and
+// 2,117 to win after Florida and Michigan were restored at half votes, candidate dates), "2008 Republican Party
+// presidential primaries" (calendar, delegates, winner-take-all states, 1,191 to win), "2008 United States presidential
+// election" (state results, conventions, debates, Nader and Barr), "Stephen Colbert 2008 presidential campaign";
+// FactCheck.org (the $42.05 million primary limit, the $84.1 million grant); FEC (McCain took the grant; Obama was the
+// first major-party nominee to turn it down, on June 19, 2008); national exit poll, November 4, 2008.
+// Electoral votes follow the 2000 census. Maine and Nebraska are modeled winner-take-all; in real life Obama won one
+// Nebraska elector (the 2nd district).
+// Democrats: delegates split by vote share above 15%; Florida and Michigan count at half strength; Texas's primary and
+// caucus are one contest. Superdelegates are the rest of the 4,233. Republicans: winner-take-all where the source says so.
+// Candidate ratings, ideology, issue appeal and state leans are game estimates, not historical figures.
+// lean: + favors Democrats, - favors Republicans, before candidate home-state effects. Leans are the real 2008
+// Obama-minus-McCain margin with the home-state and regional pull removed, shifted 3 points toward McCain (see docs).
+
+const S = (code, name, ev, lean, region) => ({ code, name, ev, lean, region });
+const C = (date, state, party, delegates, type, rule = 'proportional') => ({ date, state, party, delegates, type, rule });
+
+export default {
+  year: 2008,
+  startDate: '2007-09-10',
+  electionDay: '2008-11-04',
+  conventions: { D: '2008-08-25', R: '2008-09-01' },
+  houseControl: 'D',
+  incumbentParty: 'R',
+  parties: { D: 'Democratic', R: 'Republican' },
+  delegatesToWin: { D: 2117, R: 1191 },
+  thresholds: { D: 15, R: 0 },
+  ruleNotes: {
+    proportional: 'Delegates split by vote share.',
+    district: 'Delegates are elected directly in each congressional district, so a strong statewide win brings most of them.',
+    wta: 'Winner-take-all: the statewide winner takes every delegate.',
+    uncommitted: 'Delegates go to the convention uncommitted and choose a side there.',
+  },
+  superdelegates: { D: { count: 840, date: '2008-06-04' } },
+
+  realNominees: { D: { name: 'Barack Obama', vp: 'Joe Biden' }, R: { name: 'John McCain', vp: 'Sarah Palin' } },
+  realWinners: { AL: 'R', AK: 'R', AZ: 'R', AR: 'R', CA: 'D', CO: 'D', CT: 'D', DE: 'D', DC: 'D', FL: 'D', GA: 'R', HI: 'D', ID: 'R', IL: 'D', IN: 'D', IA: 'D', KS: 'R', KY: 'R', LA: 'R', ME: 'D', MD: 'D', MA: 'D', MI: 'D', MN: 'D', MS: 'R', MO: 'R', MT: 'R', NE: 'R', NV: 'D', NH: 'D', NJ: 'D', NM: 'D', NY: 'D', NC: 'D', ND: 'R', OH: 'D', OK: 'R', OR: 'D', PA: 'D', RI: 'D', SC: 'R', SD: 'R', TN: 'R', TX: 'R', UT: 'R', VT: 'D', VA: 'D', WA: 'D', WV: 'R', WI: 'D', WY: 'R' },
+  historicalResult: 'In real life, Barack Obama beat John McCain 365 to 173 electoral votes, 52.9% to 45.7%, and became the first Black president. He won Indiana, North Carolina and one Nebraska elector. Ralph Nader won 0.6% and Libertarian Bob Barr 0.4%.',
+  blurb: 'President Bush is deeply unpopular, the Iraq war is in its fifth year, and housing prices are starting to fall. On the Democratic side, Senator Hillary Clinton is the heavy favorite, but first-term Senator Barack Obama is drawing huge crowds and raising record money. Republicans have no front-runner: Rudy Giuliani leads the polls, Mitt Romney has the money, Fred Thompson just jumped in, Mike Huckabee is rising in Iowa, and John McCain\'s campaign nearly went broke this summer.',
+
+  // Issue weights: the most important issue facing the country, national exit poll of November 4, 2008: the economy
+  // 63%, Iraq 10%, terrorism 9%, health care 9%, energy policy 7%. Taxes were not on the list; its weight is a game estimate.
+  // Appeal numbers and regional numbers (salience) are game estimates.
+  issueSource: 'national exit poll, November 2008',
+  issues: [
+    { id: 'economy', name: 'The economy', weight: 2.0, salience: { NE: 1, South: 1, Midwest: 1.2, West: 1.1 }, options: [
+      { id: 'changeEcon', label: 'Change: help the middle class and rein in Wall Street', lean: -25, appeal: { D: 2.5, R: -1, general: 2 }, regions: { Midwest: 1, NE: 0.5 } },
+      { id: 'lowtax', label: 'Cut taxes and spending to get the economy moving', lean: 40, appeal: { D: -1.5, R: 2.5, general: 0.5 }, regions: { South: 1, West: 0.5 } } ] },
+    { id: 'iraq', name: 'Iraq', weight: 0.8, salience: { NE: 1.1, South: 1, Midwest: 1, West: 1 }, options: [
+      { id: 'withdraw', label: 'End the war: bring combat troops home within 16 months', lean: -35, appeal: { D: 3, R: -1.5, general: 1 }, regions: { NE: 1, West: 1 } },
+      { id: 'surge', label: 'The surge is working: win in Iraq', lean: 45, appeal: { D: -2, R: 3, general: 0.5 }, regions: { South: 1 } } ] },
+    { id: 'terror', name: 'Terrorism', weight: 0.8, salience: { NE: 1.1, South: 1.1, Midwest: 1, West: 0.9 }, options: [
+      { id: 'readyday1', label: 'A commander in chief ready on day one', lean: 40, appeal: { D: 0.5, R: 2.5, general: 1 }, regions: { South: 1 } },
+      { id: 'diplomacy', label: 'Talk to our enemies and restore America\'s standing', lean: -30, appeal: { D: 2, R: -1, general: 0.5 }, regions: { NE: 0.5, West: 0.5 } } ] },
+    { id: 'health', name: 'Health care', weight: 0.8, salience: { NE: 1.1, South: 1, Midwest: 1, West: 1 }, options: [
+      { id: 'universal08', label: 'Lower costs and make sure every American can get covered', lean: -35, appeal: { D: 2.5, R: -1, general: 1.5 }, regions: { NE: 1, Midwest: 0.5 } },
+      { id: 'credit', label: 'A $5,000 tax credit to buy your own insurance', lean: 35, appeal: { D: -1, R: 2, general: 0 }, regions: { South: 0.5, West: 0.5 } } ] },
+    { id: 'energy', name: 'Energy and gas prices', weight: 0.7, salience: { NE: 0.9, South: 1.1, Midwest: 1, West: 1.1 }, options: [
+      { id: 'drill', label: 'Drill here, drill now: more offshore drilling', lean: 40, appeal: { D: -1, R: 2.5, general: 1 }, regions: { South: 1, West: 0.5 } },
+      { id: 'green', label: 'A new clean-energy economy and five million green jobs', lean: -30, appeal: { D: 2.5, R: -1, general: 0.5 }, regions: { West: 1, NE: 0.5 } } ] },
+    { id: 'taxes', name: 'Taxes', weight: 0.5, salience: { NE: 1, South: 1.1, Midwest: 1, West: 1 }, options: [
+      { id: 'cut95', label: 'A tax cut for 95% of workers; higher taxes above $250,000', lean: -20, appeal: { D: 2, R: -1, general: 1 }, regions: { Midwest: 0.5 } },
+      { id: 'nohikes', label: 'No tax hikes on anyone: don\'t "spread the wealth"', lean: 40, appeal: { D: -1, R: 2.5, general: 0.5 }, regions: { South: 1 } } ] },
+  ],
+
+  debateQuestions: {
+    economy: 'Wall Street is in crisis and Americans are losing their homes. What would you do?',
+    iraq: 'Should we set a date to bring the troops home from Iraq?',
+    terror: 'Would you meet with the leaders of Iran without preconditions?',
+    health: 'How would you cover the 46 million Americans without health insurance?',
+    energy: 'Gas is four dollars a gallon. Should we drill offshore?',
+    taxes: 'Will you raise anyone\'s taxes?',
+  },
+
+  candidates: [
+    { id: 'obama', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'diplomacy', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'Barack Obama', party: 'D', home: 'IL', title: 'U.S. Senator, Illinois', ideology: -30, noMatching: true, noGeneralGrant: true,
+      ratings: { money: 90, charisma: 95, organization: 85, debate: 65 }, historicalExit: null },
+    { id: 'hclinton', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'readyday1', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'Hillary Clinton', party: 'D', home: 'NY', title: 'U.S. Senator, New York', ideology: -25, noMatching: true,
+      ratings: { money: 90, charisma: 60, organization: 85, debate: 70 }, historicalExit: '2008-06-07' },
+    { id: 'edwards08', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'diplomacy', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'John Edwards', party: 'D', home: 'NC', title: 'Former Senator from North Carolina', ideology: -40,
+      ratings: { money: 55, charisma: 65, organization: 55, debate: 65 }, historicalExit: '2008-01-30' },
+    { id: 'richardson', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'diplomacy', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'Bill Richardson', party: 'D', home: 'NM', title: 'Governor of New Mexico', ideology: -20,
+      ratings: { money: 45, charisma: 45, organization: 40, debate: 40 }, historicalExit: '2008-01-10' },
+    { id: 'biden08', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'readyday1', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'Joe Biden', party: 'D', home: 'DE', title: 'U.S. Senator, Delaware', ideology: -20,
+      ratings: { money: 35, charisma: 55, organization: 30, debate: 65 }, historicalExit: '2008-01-03' },
+    { id: 'dodd', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'diplomacy', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'Chris Dodd', party: 'D', home: 'CT', title: 'U.S. Senator, Connecticut', ideology: -25,
+      ratings: { money: 45, charisma: 35, organization: 30, debate: 55 }, historicalExit: '2008-01-03' },
+    { id: 'kucinich08', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'diplomacy', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'Dennis Kucinich', party: 'D', home: 'OH', title: 'U.S. Representative, Ohio', ideology: -80,
+      ratings: { money: 15, charisma: 45, organization: 20, debate: 60 }, historicalExit: '2008-01-23' },
+    { id: 'gravel', stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'diplomacy', health: 'universal08', energy: 'green', taxes: 'cut95' }, name: 'Mike Gravel', party: 'D', home: 'AK', title: 'Former Senator from Alaska', ideology: -60,
+      ratings: { money: 5, charisma: 35, organization: 5, debate: 50 }, historicalExit: '2008-03-26' },
+    { id: 'mccain08', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'John McCain', party: 'R', home: 'AZ', title: 'U.S. Senator, Arizona', ideology: 25, noMatching: true,
+      ratings: { money: 60, charisma: 70, organization: 60, debate: 60 }, historicalExit: null },
+    { id: 'romney08', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Mitt Romney', party: 'R', home: 'MA', title: 'Former Governor of Massachusetts', ideology: 40, noMatching: true,
+      ratings: { money: 90, charisma: 55, organization: 75, debate: 65 }, historicalExit: '2008-02-07' },
+    { id: 'huckabee', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Mike Huckabee', party: 'R', home: 'AR', title: 'Former Governor of Arkansas', ideology: 55,
+      ratings: { money: 25, charisma: 75, organization: 35, debate: 70 }, historicalExit: '2008-03-04' },
+    { id: 'giuliani', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Rudy Giuliani', party: 'R', home: 'NY', title: 'Former Mayor of New York', ideology: 20, noMatching: true,
+      ratings: { money: 75, charisma: 60, organization: 50, debate: 60 }, historicalExit: '2008-01-30' },
+    { id: 'fthompson', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Fred Thompson', party: 'R', home: 'TN', title: 'Former Senator from Tennessee and actor', ideology: 50, entryDate: '2007-09-06',
+      ratings: { money: 50, charisma: 45, organization: 35, debate: 45 }, historicalExit: '2008-01-22' },
+    { id: 'rpaul', stances: { economy: 'lowtax', iraq: 'withdraw', terror: 'diplomacy', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Ron Paul', party: 'R', home: 'TX', title: 'U.S. Representative, Texas', ideology: 60,
+      ratings: { money: 50, charisma: 55, organization: 40, debate: 55 }, historicalExit: '2008-06-12' },
+    { id: 'hunter', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Duncan Hunter', party: 'R', home: 'CA', title: 'U.S. Representative, California', ideology: 60,
+      ratings: { money: 15, charisma: 30, organization: 15, debate: 45 }, historicalExit: '2008-01-19' },
+    { id: 'brownback', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Sam Brownback', party: 'R', home: 'KS', title: 'U.S. Senator, Kansas', ideology: 70,
+      ratings: { money: 20, charisma: 35, organization: 25, debate: 45 }, historicalExit: '2007-10-19' },
+    { id: 'tancredo', stances: { economy: 'lowtax', iraq: 'surge', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' }, name: 'Tom Tancredo', party: 'R', home: 'CO', title: 'U.S. Representative, Colorado', ideology: 75,
+      ratings: { money: 15, charisma: 35, organization: 15, debate: 45 }, historicalExit: '2007-12-20' },
+  ],
+
+  staff: [
+    { id: 'dplouffe', skill: 5, name: 'David Plouffe', role: 'manager', with: 'obama' },
+    { id: 'daxelrod', skill: 5, name: 'David Axelrod', role: 'admaker', with: 'obama' },
+    { id: 'jbenenson', skill: 4, name: 'Joel Benenson', role: 'pollster', with: 'obama' },
+    { id: 'rgibbs', skill: 4, name: 'Robert Gibbs', role: 'press', with: 'obama' },
+    { id: 'ppritzker', skill: 5, name: 'Penny Pritzker', role: 'fundraiser', with: 'obama' },
+    { id: 'psolisdoyle', skill: 3, name: 'Patti Solis Doyle', role: 'manager', with: 'hclinton' },
+    { id: 'mpenn08', skill: 4, name: 'Mark Penn', role: 'pollster', with: 'hclinton' },
+    { id: 'hwolfson', skill: 4, name: 'Howard Wolfson', role: 'press', with: 'hclinton' },
+    { id: 'rdavis08', skill: 3, name: 'Rick Davis', role: 'manager', with: 'mccain08' },
+    { id: 'sschmidt', skill: 4, name: 'Steve Schmidt', role: 'organizer', with: 'mccain08' },
+    { id: 'bmcinturff', skill: 4, name: 'Bill McInturff', role: 'pollster', with: 'mccain08' },
+    { id: 'bmyers', skill: 3, name: 'Beth Myers', role: 'manager', with: 'romney08' },
+    { id: 'g-manager1', skill: 3, name: 'A veteran campaign manager (game)', role: 'manager' },
+    { id: 'g-manager2', skill: 2, name: 'A young hotshot manager (game)', role: 'manager' },
+    { id: 'g-press', skill: 3, name: 'A former cable news producer (game)', role: 'press' },
+    { id: 'g-press2', skill: 2, name: 'A political blogger (game)', role: 'press' },
+    { id: 'g-pollster', skill: 3, name: 'A data-analytics whiz (game)', role: 'pollster' },
+    { id: 'g-admaker', skill: 3, name: 'A viral-video producer (game)', role: 'admaker' },
+    { id: 'g-organizer', skill: 3, name: 'A community organizer (game)', role: 'organizer' },
+    { id: 'g-organizer2', skill: 2, name: 'A megachurch volunteer network (game)', role: 'organizer' },
+    { id: 'g-fund1', skill: 3, name: 'A Wall Street finance chair (game)', role: 'fundraiser' },
+    { id: 'g-fund2', skill: 3, name: 'An online small-dollar fundraiser (game)', role: 'fundraiser' },
+  ],
+
+  endorsers: [
+    { id: 'tkennedy08', name: 'Ted Kennedy', title: 'U.S. Senator, Massachusetts', party: 'D', home: 'MA', weight: 5, ideology: -60, real: 'Endorsed Obama on January 28, 2008, with Caroline Kennedy' },
+    { id: 'oprah', name: 'Oprah Winfrey', title: 'Talk show host', party: 'D', home: 'IL', weight: 4, ideology: -30, real: 'Campaigned for Obama in Iowa, New Hampshire and South Carolina in December 2007' },
+    { id: 'edwardsEnd', name: 'John Edwards', title: 'Former Senator from North Carolina', party: 'D', home: 'NC', weight: 3, ideology: -40, real: 'Endorsed Obama on May 14, 2008' },
+    { id: 'richardsonEnd', name: 'Bill Richardson', title: 'Governor of New Mexico', party: 'D', home: 'NM', weight: 3, ideology: -20, real: 'Endorsed Obama in March 2008' },
+    { id: 'strickland', name: 'Ted Strickland', title: 'Governor of Ohio', party: 'D', home: 'OH', weight: 3, ideology: -20, real: 'Backed Clinton' },
+    { id: 'rendell', name: 'Ed Rendell', title: 'Governor of Pennsylvania', party: 'D', home: 'PA', weight: 3, ideology: -20, real: 'Backed Clinton' },
+    { id: 'giulianiEnd', name: 'Rudy Giuliani', title: 'Former Mayor of New York', party: 'R', home: 'NY', weight: 4, ideology: 20, real: 'Dropped out and endorsed McCain on January 30, 2008' },
+    { id: 'arnold08', name: 'Arnold Schwarzenegger', title: 'Governor of California', party: 'R', home: 'CA', weight: 4, ideology: 10, real: 'Endorsed McCain before Super Tuesday' },
+    { id: 'crist', name: 'Charlie Crist', title: 'Governor of Florida', party: 'R', home: 'FL', weight: 4, ideology: 10, real: 'Endorsed McCain days before the Florida primary' },
+    { id: 'chucknorris', name: 'Chuck Norris', title: 'Actor', party: 'R', home: 'TX', weight: 2, ideology: 60, real: 'Backed Huckabee and appeared in his ads' },
+    { id: 'robertson08', name: 'Pat Robertson', title: 'Religious broadcaster', party: 'R', home: 'VA', weight: 3, ideology: 85, real: 'Endorsed Giuliani in November 2007' },
+  ],
+
+  thirdParty: [
+    { id: 'nader08', name: 'Ralph Nader', title: 'Independent', home: 'CT', ideology: -65, startDate: '2008-02-24',
+      share: 0.6, draws: { D: 0.7, R: 0.3 },
+      real: 'Won 0.6% of the national vote and no states',
+      guide: 'Nader ran a fourth time, as an independent, and won 0.6%.', guideHurts: 'He pulls a little more from the Democrat.' },
+    { id: 'barr08', name: 'Bob Barr', title: 'Libertarian Party nominee', home: 'GA', ideology: 50, startDate: '2008-05-25',
+      share: 0.4, draws: { D: 0.3, R: 0.7 },
+      real: 'Won 0.4% of the national vote and no states',
+      guide: 'A former Republican congressman from Georgia, Barr won the Libertarian nomination and 0.4% of the vote.', guideHurts: 'He pulls a little more from the Republican.' },
+  ],
+
+  // Run as an independent: Stephen Colbert, a what-if. He announced on October 16, 2007 (in character, on his show) that
+  // he would run in South Carolina; the state's Democratic Party kept him off its ballot on November 1, and he quit November 5.
+  independent: {
+    ballotDeadline: '2008-08-31',
+    candidates: [
+      { id: 'colbert08', name: 'Stephen Colbert', title: 'Comedian, host of The Colbert Report (What-if)', home: 'SC', ideology: 0, baseShare: 18,
+        stances: { economy: 'changeEcon', iraq: 'withdraw', terror: 'readyday1', health: 'credit', energy: 'drill', taxes: 'nohikes' },
+        blurb: 'What-if: "South Carolina\'s favorite son" announces on his own show that he is running for president, in his home state only. In real life the state\'s Democrats kept him off their ballot and he quit two weeks later. Here he keeps going, as an independent, with a slogan of "first to secede, first to succeed."',
+        strengths: 'Strengths: famous, very funny, and huge with young voters online. Weaknesses: nobody knows if he is serious, no organization, no money of his own in the race, and no ballot access yet.',
+        realNote: 'In real life he announced on October 16, 2007, was kept off the South Carolina ballot, and quit on November 5.',
+        ratings: { money: 40, charisma: 90, organization: 10, debate: 70 } },
+    ],
+    vpShortlist: [
+      { id: 'ind-anchor08', debate: 55, name: 'A retired network news anchor (game)', home: 'NY', ideology: 0 },
+      { id: 'ind-gov08', debate: 55, name: 'A former two-term governor (game)', home: 'CO', ideology: 5 },
+      { id: 'ind-gen08', debate: 50, name: 'A retired Army general (game)', home: 'VA', ideology: 10 },
+    ],
+  },
+
+  guide: {
+    delegateRules: 'Democrats: delegates split by vote share, and you need at least 15% to win any. Florida and Michigan broke party rules by voting early, so their delegates count half. About 840 superdelegates declare after the last primaries and lean toward whoever leads. Republicans: many states give every delegate to the winner; elsewhere delegates split by vote share.',
+    lateEntrants: 'Fred Thompson entered on September 6, 2007. He gets six weeks to build support before low polls can push him out.',
+    matching: 'Matching money started January 1, 2008. Obama, Clinton, McCain, Romney and Giuliani turned it down to spend without limits.',
+    matchingHurts: 'Taking matching money means the spending limit applies.',
+    spendingReal: 'about 42.1 million',
+    debatesIntro: 'the real Democratic debates in Philadelphia, Manchester, Myrtle Beach and Philadelphia again; the Republican debates in Dearborn, St. Petersburg (CNN\'s YouTube debate), Manchester and the Reagan Library; the three Obama–McCain debates in Oxford, Nashville and Hempstead; and the Biden–Palin debate in St. Louis.',
+    eventsSpan: '2007–08',
+    whoseEvents: 'Play as Obama and you face Jeremiah Wright, "bitter" voters and the choice to turn down public money; play as Clinton and you face New Hampshire and the Bosnia story; play as McCain and you face the financial crash and the choice of Sarah Palin.',
+    historyExample: 'Obama won Iowa; Clinton came back to win New Hampshire five days later.',
+    realMoment: 'Some debates include a choice that really happened. Play Clinton in Philadelphia and you may be offered her answer on driver\'s licenses.',
+    realMomentHurts: 'History says give a straight answer.',
+    historyRepeat: 'Clinton can beat Obama, Romney, Huckabee or Giuliani can beat McCain, and McCain can win in November.',
+    whoFirst: 'Barack Obama is the easiest start: charisma, money and a country that wants change. Hillary Clinton is the front-runner. John McCain has a hard road: a broke campaign in the fall of 2007 and an unpopular president. Stephen Colbert (Independent) is a what-if.',
+  },
+
+  pollClose: { GA: 19, IN: 19, KY: 19, SC: 19, VT: 19, VA: 19, FL: 19, OH: 19.5, WV: 19.5, NC: 19.5,
+    AL: 20, CT: 20, DE: 20, DC: 20, IL: 20, ME: 20, MD: 20, MA: 20, MS: 20, MO: 20, NH: 20, NJ: 20, OK: 20, PA: 20, RI: 20, TN: 20, TX: 20,
+    AR: 20.5, AZ: 21, CO: 21, KS: 21, LA: 21, MI: 21, MN: 21, NE: 21, NM: 21, NY: 21, ND: 21, SD: 21, WI: 21, WY: 21,
+    IA: 22, MT: 22, NV: 22, UT: 22, CA: 23, ID: 23, OR: 23, WA: 23, HI: 23, AK: 25 },
+
+  rules: {
+    moneyScale: 1,
+    primary: { matching: true, matchingRate: 0.5, matchingStart: '2008-01-01', spendingLimit: 42050 },
+    general: { publicGrant: 84100, privateFundraising: false, carryOver: false },
+    summary: [
+      'Individuals could give a candidate up to $2,300 per election.',
+      'In the primaries, the government matched individual contributions up to $250 each.',
+      'Candidates taking matching funds could spend about $42.05 million in the primaries. Every leading candidate turned the money down.',
+      'Each major-party nominee could take $84.1 million in public funds for the general election. McCain took it; Obama turned it down, the first major-party nominee ever to do so, and raised $745.7 million in all.',
+    ],
+  },
+
+  // Real finalists: Obama's three; McCain's list, from which he picked Sarah Palin.
+  vpShortlist: {
+    D: [
+      { id: 'biden', debate: 70, name: 'Joe Biden', home: 'DE', ideology: -20 },
+      { id: 'kaine', debate: 55, name: 'Tim Kaine', home: 'VA', ideology: -15 },
+      { id: 'bayh', debate: 50, name: 'Evan Bayh', home: 'IN', ideology: -10 },
+    ],
+    R: [
+      { id: 'palin', debate: 40, name: 'Sarah Palin', home: 'AK', ideology: 65 },
+      { id: 'pawlenty', debate: 55, name: 'Tim Pawlenty', home: 'MN', ideology: 35 },
+      { id: 'romneyVp', debate: 60, name: 'Mitt Romney', home: 'MA', ideology: 40 },
+      { id: 'liebermanVp', debate: 55, name: 'Joe Lieberman', home: 'CT', ideology: 0 },
+      { id: 'ridge08', debate: 50, name: 'Tom Ridge', home: 'PA', ideology: 20 },
+    ],
+  },
+
+  states: [
+    S('AL', 'Alabama', 9, -25, 'South'), S('AK', 'Alaska', 3, -23, 'West'), S('AZ', 'Arizona', 10, -4, 'West'),
+    S('AR', 'Arkansas', 6, -23, 'South'), S('CA', 'California', 55, 23, 'West'), S('CO', 'Colorado', 9, 8, 'West'),
+    S('CT', 'Connecticut', 7, 19, 'NE'), S('DE', 'Delaware', 3, 22, 'NE'), S('DC', 'District of Columbia', 3, 100, 'NE'),
+    S('FL', 'Florida', 27, 0, 'South'), S('GA', 'Georgia', 15, -8, 'South'), S('HI', 'Hawaii', 4, 44, 'West'),
+    S('ID', 'Idaho', 4, -26, 'West'), S('IL', 'Illinois', 21, 14, 'Midwest'), S('IN', 'Indiana', 11, -4, 'Midwest'),
+    S('IA', 'Iowa', 7, 5, 'Midwest'), S('KS', 'Kansas', 6, -20, 'Midwest'), S('KY', 'Kentucky', 8, -19, 'South'),
+    S('LA', 'Louisiana', 9, -22, 'South'), S('ME', 'Maine', 4, 14, 'NE'), S('MD', 'Maryland', 10, 22, 'NE'),
+    S('MA', 'Massachusetts', 12, 23, 'NE'), S('MI', 'Michigan', 17, 11, 'Midwest'), S('MN', 'Minnesota', 10, 5, 'Midwest'),
+    S('MS', 'Mississippi', 6, -16, 'South'), S('MO', 'Missouri', 11, -5, 'Midwest'), S('MT', 'Montana', 3, -3, 'West'),
+    S('NE', 'Nebraska', 5, -20, 'Midwest'), S('NV', 'Nevada', 5, 12, 'West'), S('NH', 'New Hampshire', 4, 7, 'NE'),
+    S('NJ', 'New Jersey', 15, 13, 'NE'), S('NM', 'New Mexico', 5, 14, 'West'), S('NY', 'New York', 31, 24, 'NE'),
+    S('NC', 'North Carolina', 15, -3, 'South'), S('ND', 'North Dakota', 3, -14, 'Midwest'), S('OH', 'Ohio', 20, 0, 'Midwest'),
+    S('OK', 'Oklahoma', 7, -34, 'South'), S('OR', 'Oregon', 7, 15, 'West'), S('PA', 'Pennsylvania', 21, 7, 'NE'),
+    S('RI', 'Rhode Island', 4, 25, 'NE'), S('SC', 'South Carolina', 8, -12, 'South'), S('SD', 'South Dakota', 3, -13, 'Midwest'),
+    S('TN', 'Tennessee', 11, -18, 'South'), S('TX', 'Texas', 34, -15, 'South'), S('UT', 'Utah', 5, -29, 'West'),
+    S('VT', 'Vermont', 3, 34, 'NE'), S('VA', 'Virginia', 13, 3, 'South'), S('WA', 'Washington', 11, 16, 'West'),
+    S('WV', 'West Virginia', 5, -16, 'South'), S('WI', 'Wisconsin', 10, 9, 'Midwest'), S('WY', 'Wyoming', 3, -33, 'West')
+  ],
+
+  calendar: [
+    C('2008-01-03', 'IA', 'D', 45, 'caucus'), C('2008-01-08', 'NH', 'D', 22, 'primary'), C('2008-01-15', 'MI', 'D', 64, 'primary'),
+    C('2008-01-19', 'NV', 'D', 25, 'caucus'), C('2008-01-26', 'SC', 'D', 45, 'primary'), C('2008-01-29', 'FL', 'D', 93, 'primary'),
+    C('2008-02-05', 'AL', 'D', 52, 'primary'), C('2008-02-05', 'AK', 'D', 13, 'caucus'), C('2008-02-05', 'AZ', 'D', 56, 'primary'),
+    C('2008-02-05', 'AR', 'D', 35, 'primary'), C('2008-02-05', 'CA', 'D', 370, 'primary'), C('2008-02-05', 'CO', 'D', 55, 'caucus'),
+    C('2008-02-05', 'CT', 'D', 48, 'primary'), C('2008-02-05', 'DE', 'D', 15, 'primary'), C('2008-02-05', 'GA', 'D', 87, 'primary'),
+    C('2008-02-05', 'ID', 'D', 18, 'caucus'), C('2008-02-05', 'IL', 'D', 153, 'primary'), C('2008-02-05', 'KS', 'D', 32, 'caucus'),
+    C('2008-02-05', 'MA', 'D', 93, 'primary'), C('2008-02-05', 'MN', 'D', 72, 'caucus'), C('2008-02-05', 'MO', 'D', 72, 'primary'),
+    C('2008-02-05', 'NJ', 'D', 107, 'primary'), C('2008-02-05', 'NM', 'D', 26, 'primary'), C('2008-02-05', 'NY', 'D', 232, 'primary'),
+    C('2008-02-05', 'ND', 'D', 13, 'caucus'), C('2008-02-05', 'OK', 'D', 38, 'primary'), C('2008-02-05', 'TN', 'D', 68, 'primary'),
+    C('2008-02-05', 'UT', 'D', 23, 'primary'), C('2008-02-09', 'LA', 'D', 56, 'primary'), C('2008-02-09', 'NE', 'D', 24, 'caucus'),
+    C('2008-02-09', 'WA', 'D', 78, 'caucus'), C('2008-02-10', 'ME', 'D', 24, 'caucus'), C('2008-02-12', 'DC', 'D', 15, 'primary'),
+    C('2008-02-12', 'MD', 'D', 70, 'primary'), C('2008-02-12', 'VA', 'D', 83, 'primary'), C('2008-02-19', 'HI', 'D', 20, 'caucus'),
+    C('2008-02-19', 'WI', 'D', 74, 'primary'), C('2008-03-04', 'OH', 'D', 141, 'primary'), C('2008-03-04', 'RI', 'D', 21, 'primary'),
+    C('2008-03-04', 'TX', 'D', 193, 'primary'), C('2008-03-04', 'VT', 'D', 15, 'primary'), C('2008-03-08', 'WY', 'D', 12, 'caucus'),
+    C('2008-03-11', 'MS', 'D', 33, 'primary'), C('2008-04-22', 'PA', 'D', 158, 'primary'), C('2008-05-06', 'IN', 'D', 72, 'primary'),
+    C('2008-05-06', 'NC', 'D', 115, 'primary'), C('2008-05-13', 'WV', 'D', 28, 'primary'), C('2008-05-20', 'KY', 'D', 51, 'primary'),
+    C('2008-05-20', 'OR', 'D', 52, 'primary'), C('2008-06-01', 'PR', 'D', 55, 'primary'), C('2008-06-03', 'MT', 'D', 16, 'primary'),
+    C('2008-06-03', 'SD', 'D', 15, 'primary'),
+    C('2008-01-03', 'IA', 'R', 40, 'caucus'), C('2008-01-05', 'WY', 'R', 28, 'caucus'), C('2008-01-08', 'NH', 'R', 24, 'primary'),
+    C('2008-01-15', 'MI', 'R', 60, 'primary'), C('2008-01-19', 'NV', 'R', 34, 'caucus'), C('2008-01-19', 'SC', 'R', 47, 'primary', 'wta'),
+    C('2008-01-22', 'LA', 'R', 47, 'caucus'), C('2008-01-25', 'HI', 'R', 20, 'caucus'), C('2008-01-29', 'FL', 'R', 114, 'primary', 'wta'),
+    C('2008-02-01', 'ME', 'R', 21, 'caucus'), C('2008-02-05', 'AL', 'R', 48, 'primary'), C('2008-02-05', 'AK', 'R', 29, 'caucus'),
+    C('2008-02-05', 'AZ', 'R', 53, 'primary', 'wta'), C('2008-02-05', 'AR', 'R', 34, 'primary'), C('2008-02-05', 'CA', 'R', 173, 'primary', 'wta'),
+    C('2008-02-05', 'CO', 'R', 46, 'caucus'), C('2008-02-05', 'CT', 'R', 30, 'primary', 'wta'), C('2008-02-05', 'DE', 'R', 18, 'primary', 'wta'),
+    C('2008-02-05', 'GA', 'R', 72, 'primary', 'wta'), C('2008-02-05', 'IL', 'R', 70, 'primary'), C('2008-02-05', 'MA', 'R', 43, 'primary'),
+    C('2008-02-05', 'MN', 'R', 41, 'caucus'), C('2008-02-05', 'MO', 'R', 58, 'primary', 'wta'), C('2008-02-05', 'MT', 'R', 25, 'caucus', 'wta'),
+    C('2008-02-05', 'NJ', 'R', 52, 'primary', 'wta'), C('2008-02-05', 'NY', 'R', 101, 'primary', 'wta'), C('2008-02-05', 'ND', 'R', 26, 'caucus'),
+    C('2008-02-05', 'OK', 'R', 41, 'primary', 'wta'), C('2008-02-05', 'TN', 'R', 55, 'primary'), C('2008-02-05', 'UT', 'R', 36, 'primary', 'wta'),
+    C('2008-02-05', 'WV', 'R', 30, 'caucus', 'wta'), C('2008-02-09', 'KS', 'R', 39, 'caucus', 'wta'), C('2008-02-09', 'WA', 'R', 40, 'caucus'),
+    C('2008-02-12', 'DC', 'R', 19, 'primary', 'wta'), C('2008-02-12', 'MD', 'R', 37, 'primary', 'wta'), C('2008-02-12', 'VA', 'R', 63, 'primary', 'wta'),
+    C('2008-02-19', 'WI', 'R', 40, 'primary', 'wta'), C('2008-02-24', 'PR', 'R', 23, 'caucus', 'wta'), C('2008-03-04', 'OH', 'R', 88, 'primary', 'wta'),
+    C('2008-03-04', 'RI', 'R', 20, 'primary'), C('2008-03-04', 'TX', 'R', 140, 'primary'), C('2008-03-04', 'VT', 'R', 17, 'primary', 'wta'),
+    C('2008-03-11', 'MS', 'R', 39, 'primary', 'wta'), C('2008-04-22', 'PA', 'R', 74, 'primary'), C('2008-05-06', 'IN', 'R', 57, 'primary'),
+    C('2008-05-06', 'NC', 'R', 69, 'primary'), C('2008-05-13', 'NE', 'R', 33, 'primary'), C('2008-05-20', 'KY', 'R', 45, 'primary'),
+    C('2008-05-20', 'OR', 'R', 30, 'primary'), C('2008-05-27', 'ID', 'R', 32, 'primary'), C('2008-06-03', 'NM', 'R', 32, 'primary'),
+    C('2008-06-03', 'SD', 'R', 27, 'primary')
+  ],
+
+  debates: [
+    { date: '2007-10-09', phase: 'primary', party: 'R', title: 'Republican debate, Dearborn', topics: ['economy', 'taxes', 'health', 'energy'],
+      note: 'An economy debate in Michigan, Fred Thompson\'s first.' },
+    { date: '2007-10-30', phase: 'primary', party: 'D', title: 'Democratic debate, Philadelphia', topics: ['iraq', 'terror', 'health', 'economy'],
+      note: 'At Drexel University. The rest of the field went after Clinton.',
+      traps: [{ who: 'hclinton', issue: 'terror', label: 'Seem to take both sides on driver\'s licenses for illegal immigrants', points: -6,
+        feedback: 'Clinton\'s answer on New York\'s driver\'s-license plan seemed to go both ways, and rivals pounced. It was the first crack in her front-runner image. It really happened.' }] },
+    { date: '2007-11-28', phase: 'primary', party: 'R', title: 'CNN YouTube debate, St. Petersburg', topics: ['iraq', 'taxes', 'terror', 'health'],
+      note: 'Voters asked questions by video.' },
+    { date: '2008-01-05', phase: 'primary', party: 'D', title: 'Democratic debate, Manchester', topics: ['iraq', 'economy', 'health', 'energy'],
+      note: 'At Saint Anselm College, two days after Obama won Iowa.',
+      traps: [{ who: 'obama', issue: 'economy', label: 'When Clinton is asked about her likability, say "You\'re likable enough, Hillary"', points: -4,
+        feedback: 'The line came off as smug, and some think it helped Clinton win New Hampshire three days later. It really happened.' }] },
+    { date: '2008-01-05', phase: 'primary', party: 'R', title: 'Republican debate, Manchester', topics: ['iraq', 'economy', 'taxes', 'health'],
+      note: 'Same night, same stage, three days before New Hampshire.' },
+    { date: '2008-01-21', phase: 'primary', party: 'D', title: 'Democratic debate, Myrtle Beach', topics: ['economy', 'health', 'iraq', 'taxes'],
+      note: 'Five days before South Carolina. Obama and Clinton clashed sharply.' },
+    { date: '2008-01-30', phase: 'primary', party: 'R', title: 'Reagan Library debate, Simi Valley', topics: ['economy', 'iraq', 'taxes', 'terror'],
+      note: 'A week before Super Tuesday. McCain and Romney sparred over Iraq.' },
+    { date: '2008-04-16', phase: 'primary', party: 'D', title: 'Democratic debate, Philadelphia', topics: ['economy', 'iraq', 'taxes', 'energy'],
+      note: 'At the National Constitution Center, six days before Pennsylvania. The first hour was about Reverend Wright, flag pins and "bitter."' },
+    { date: '2008-09-26', phase: 'general', title: 'Obama–McCain debate, Oxford', topics: ['economy', 'iraq', 'terror', 'taxes'],
+      note: 'At the University of Mississippi. McCain had threatened to skip it over the financial crisis.' },
+    { date: '2008-10-02', phase: 'vp', title: 'Biden–Palin debate, St. Louis', topics: ['economy', 'energy', 'iraq'] },
+    { date: '2008-10-07', phase: 'general', title: 'Town hall debate, Nashville', topics: ['economy', 'health', 'energy', 'terror'],
+      note: 'At Belmont University.',
+      traps: [{ who: 'mccain08', issue: 'energy', label: 'Point at Obama and call him "that one"', points: -3,
+        feedback: 'McCain referred to Obama as "that one" while criticizing an energy bill. It became the clip of the night. It really happened.' }] },
+    { date: '2008-10-15', phase: 'general', title: 'Obama–McCain debate, Hempstead', topics: ['economy', 'taxes', 'health', 'energy'],
+      note: 'At Hofstra University. "Joe the Plumber" came up 26 times.' },
+  ],
+
+  events: [
+    { id: 'colbert-announce', date: '2007-10-16', target: 'colbert08', title: 'The announcement',
+      text: 'You have teased it for days. Tonight, on your own show, you will tell the country whether you are running.',
+      choices: [
+        { label: 'Announce, for South Carolina only: "first to secede, first to succeed"', effects: { momentum: 3 } },
+        { label: 'Announce a 50-state campaign', effects: { momentum: 1, org: 3 } },
+      ],
+      real: [{ who: 'colbert08', choice: 0, text: 'On October 16, 2007, Colbert announced on The Colbert Report that he would run, in his home state of South Carolina only.' }] },
+    { id: 'colbert-sc', date: '2007-11-01', target: 'colbert08', title: 'The South Carolina Democrats',
+      text: 'You paid the $2,500 filing fee for the South Carolina Democratic primary. The state party\'s executive council votes 13 to 3 to keep you off the ballot.',
+      choices: [
+        { label: 'Run as an independent anyway', effects: { momentum: 2 } },
+        { label: 'Drop out', effects: { momentum: -6, nationalShift: -6 } },
+      ],
+      real: [{ who: 'colbert08', choice: 1, text: 'The council rejected him on November 1, 2007, saying he was not a viable national candidate. Colbert ended his campaign on November 5.' }] },
+    { id: 'romney-faith', date: '2007-12-06', target: 'romney08', title: 'Faith in America',
+      text: 'Evangelical voters in Iowa are flocking to Huckabee, and some are uneasy about your Mormon faith.',
+      choices: [
+        { label: 'Give a major speech on faith and religious liberty', effects: { momentum: 1 } },
+        { label: 'Keep your focus on the economy', effects: {} },
+      ],
+      real: [{ who: 'romney08', choice: 0, text: 'Romney gave his "Faith in America" speech at the George Bush Presidential Library on December 6, 2007. Huckabee still won Iowa.' }] },
+    { id: 'giuliani-florida', date: '2007-12-15', target: 'giuliani', title: 'The Florida strategy',
+      text: 'Iowa looks lost to Huckabee and New Hampshire to McCain or Romney. Your team says to skip the early states and win big in Florida.',
+      choices: [
+        { label: 'Bet everything on Florida', effects: { money: 1000, momentum: -1 } },
+        { label: 'Fight in New Hampshire', effects: { money: -500 } },
+      ],
+      real: [{ who: 'giuliani', choice: 0, text: 'Giuliani largely skipped the early states. By Florida on January 29 he had fallen to third, and he quit the next day.' }] },
+    { id: 'clinton-tears', date: '2008-01-07', target: 'hclinton', title: 'A moment in Portsmouth',
+      text: 'You lost Iowa to Obama, and the polls show you losing New Hampshire tomorrow. At a coffee shop, a voter asks how you keep going.',
+      choices: [
+        { label: 'Answer from the heart: "I just don\'t want to see us fall backward"', effects: { momentum: 3 } },
+        { label: 'Give your stump answer', effects: {} },
+      ],
+      real: [{ who: 'hclinton', choice: 0, text: 'Clinton\'s voice broke as she answered on January 7, 2008. The next day she won New Hampshire, against every poll.' }] },
+    { id: 'kennedy', date: '2008-01-28', target: 'obama', title: 'The Kennedys',
+      text: 'Senator Ted Kennedy and Caroline Kennedy are ready to endorse you, a week before Super Tuesday.',
+      choices: [
+        { label: 'Hold a big rally together at American University', effects: { momentum: 3, org: 2 } },
+        { label: 'Accept the endorsement quietly', effects: { momentum: 1 } },
+      ],
+      real: [{ who: 'obama', choice: 0, text: 'The Kennedys endorsed Obama at American University on January 28, 2008, comparing him to John F. Kennedy.' }] },
+    { id: 'wright', date: '2008-03-13', target: 'obama', title: 'Reverend Wright',
+      text: 'TV networks are playing clips of sermons by your longtime pastor, Jeremiah Wright, including "God damn America."',
+      choices: [
+        { label: 'Give a major speech on race in America', effects: { momentum: 1, nationalShift: 1 } },
+        { label: 'Condemn the remarks in a statement and move on', effects: { momentum: -2 } },
+      ],
+      real: [{ who: 'obama', choice: 0, text: 'Obama gave "A More Perfect Union" in Philadelphia on March 18, 2008, condemning the remarks without disowning Wright. It was widely praised.' }] },
+    { id: 'bosnia', date: '2008-03-17', target: 'hclinton', title: 'Bosnia',
+      text: 'You want to show you are ready on day one. A speechwriter suggests telling the story of your 1996 trip to Bosnia.',
+      choices: [
+        { label: 'Say you landed under sniper fire and ran with your heads down', effects: { momentum: -3 } },
+        { label: 'Describe the trip plainly', effects: {} },
+      ],
+      real: [{ who: 'hclinton', choice: 0, text: 'Video showed Clinton greeted calmly on the tarmac. A week later she said she had "misspoken."' }] },
+    { id: 'bitter', date: '2008-04-11', target: 'obama', title: '"Bitter"',
+      text: 'A blogger reports that at a private fundraiser in San Francisco, you said small-town voters "get bitter" and "cling to guns or religion."',
+      choices: [
+        { label: 'Say you chose your words badly but stand by the point', effects: { momentum: -2 } },
+        { label: 'Apologize fully', effects: { momentum: -1, org: -1 } },
+      ],
+      real: [{ who: 'obama', choice: 0, text: 'Obama said he had worded it badly. Clinton hammered the remark and won Pennsylvania by 9 points.' }] },
+    { id: 'public-funds', date: '2008-06-19', target: 'obama', title: 'Take the public money?',
+      text: 'You have raised more than $265 million. You could take the $84.1 million public grant for the fall, as every nominee since 1976 has, or raise your own money with no limit.',
+      choices: [
+        { label: 'Turn it down and raise your own money', effects: { noGeneralGrant: true, money: 1000 } },
+        { label: 'Take the grant', effects: { noGeneralGrant: false } },
+      ],
+      real: [{ who: 'obama', choice: 0, text: 'On June 19, 2008, Obama became the first major-party nominee to turn down the grant. He went on to raise $745.7 million in all.' }] },
+    { id: 'berlin', date: '2008-07-24', target: 'obama', title: 'Berlin',
+      text: 'You are touring Iraq, Afghanistan and Europe. German officials say a speech in Berlin could draw a huge crowd.',
+      choices: [
+        { label: 'Speak to the crowd at the Victory Column', effects: { momentum: 2 } },
+        { label: 'Hold meetings and skip the big speech', effects: {} },
+      ],
+      real: [{ who: 'obama', choice: 0, text: 'About 200,000 people heard Obama in Berlin on July 24, 2008.' }] },
+    { id: 'celeb', date: '2008-07-30', target: 'mccain08', title: 'The "Celeb" ad',
+      text: 'After Berlin, your team has an ad comparing Obama to Britney Spears and Paris Hilton: "the biggest celebrity in the world."',
+      choices: [
+        { label: 'Run it', effects: { momentum: 2 } },
+        { label: 'Stay positive', effects: {} },
+      ],
+      real: [{ who: 'mccain08', choice: 0, text: 'McCain\'s "Celeb" ad ran on July 30, 2008. The race tightened in August.' }] },
+    { id: 'fundamentals', date: '2008-09-15', target: 'mccain08', title: 'Lehman Brothers',
+      text: 'Lehman Brothers has gone bankrupt and the stock market is plunging. You are speaking in Florida this morning.',
+      choices: [
+        { label: 'Say "the fundamentals of our economy are strong"', effects: { momentum: -3, nationalShift: -1 } },
+        { label: 'Say the economy is in crisis and you will fix Wall Street', effects: { momentum: 1 } },
+      ],
+      real: [{ who: 'mccain08', choice: 0, text: 'McCain said it on September 15, 2008, the day Lehman collapsed. Obama used the line for the rest of the campaign.' }] },
+    { id: 'suspend', date: '2008-09-24', target: 'mccain08', title: 'Suspend the campaign?',
+      text: 'Congress is fighting over a $700 billion bailout. You could suspend your campaign, go to Washington and threaten to skip the first debate.',
+      choices: [
+        { label: 'Suspend the campaign and fly to Washington', effects: { momentum: -2 } },
+        { label: 'Keep campaigning and say a president must do two things at once', effects: {} },
+      ],
+      real: [{ who: 'mccain08', choice: 0, text: 'McCain suspended his campaign on September 24, 2008. The White House meeting broke down, and he went to the debate anyway.' }] },
+    { id: 'couric', date: '2008-09-24', target: 'R', requiresVp: 'palin', title: 'The Couric interviews',
+      text: 'CBS anchor Katie Couric wants a long interview with your running mate.',
+      choices: [
+        { label: 'Say yes', effects: { momentum: -2, nationalShift: -1 } },
+        { label: 'Keep her to rallies and friendly outlets', effects: { org: -1 } },
+      ],
+      real: [{ who: 'mccain08', choice: 0, text: 'Palin\'s interviews with Couric aired in late September 2008. Her struggles to answer were widely mocked, including on Saturday Night Live.' }] },
+    { id: 'joe-plumber', date: '2008-10-12', target: 'obama', title: 'Joe the Plumber',
+      text: 'In Toledo, a plumber asks whether your tax plan will hurt his plans to buy a small business.',
+      choices: [
+        { label: 'Explain that you want to "spread the wealth around"', effects: { momentum: -1 } },
+        { label: 'Talk about your tax cut for 95% of workers', effects: {} },
+      ],
+      real: [{ who: 'obama', choice: 0, text: 'Obama told Joe Wurzelbacher it was good to "spread the wealth around." McCain made "Joe the Plumber" the center of the last debate.' }] },
+  ],
+};

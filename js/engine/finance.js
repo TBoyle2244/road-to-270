@@ -24,6 +24,9 @@ export function finance(state) {
 export const optedOut = (state, c) => !!c?.noMatching;
 export const primaryLimitFor = (state, c) => (optedOut(state, c) ? Infinity : finance(state).primaryLimit);
 
+// A nominee who turned down the general-election grant (Obama in 2008) raises private money all fall, with no cap.
+export const privateGeneralFor = (state, c) => finance(state).privateGeneral || !!c?.noGeneralGrant;
+
 // Is this candidate running a general-election campaign right now?
 export const inGeneral = (state, c) => state.phase === 'general' && state.nominees[c.party] === c.id;
 // Independents get no public money and no primary spending limit; they raise private money all year.
@@ -35,7 +38,7 @@ export function canAfford(state, c, amount) {
   if (amount <= 0) return true;
   const f = finance(state);
   if (isIndependent(c)) return c.money - amount >= (c.id === state.playerId ? diff(state).debtLimit : 0);
-  if (inGeneral(state, c)) return c.money - amount >= (f.privateGeneral && c.id === state.playerId ? diff(state).debtLimit : 0);
+  if (inGeneral(state, c)) return c.money - amount >= (privateGeneralFor(state, c) && c.id === state.playerId ? diff(state).debtLimit : 0);
   if ((c.primarySpent || 0) + amount > primaryLimitFor(state, c)) return false;
   const floor = c.id === state.playerId ? diff(state).debtLimit : 0;
   return c.money - amount >= floor;

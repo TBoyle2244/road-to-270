@@ -6,7 +6,7 @@ import { money } from '../engine/util.js';
 import { COST, budgetLeft, actionCost, attackTarget, backlashOf } from '../engine/actions.js';
 import { HIRE_COST, staffOf, upgrades } from '../engine/staff.js';
 import { LIMITS } from '../engine/limits.js';
-import { finance, inGeneral } from '../engine/finance.js';
+import { finance, inGeneral, privateGeneralFor } from '../engine/finance.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
@@ -208,7 +208,7 @@ export function board(app, left) {
     const jobsFilled = b.jobs ? staffOf(g, me.id).length + app.queue.filter(q => q.action === 'recruit').length : 0;
     const ups = b.jobs ? upgrades(g, me.id).length : 0;
     const fin = finance(g);
-    const noRaise = b.raise && inGeneral(g, me) && !fin.privateGeneral;
+    const noRaise = b.raise && inGeneral(g, me) && !privateGeneralFor(g, me);
     const onB = b.ballot ? e.states.filter(s => onBallot(g, s.code)).length : 0;
     const sub = b.ballot ? `${onB} of ${e.states.length} states` : b.jobs ? (jobsFilled >= 6 && ups ? 'Upgrade available' : `${jobsFilled} of 6 jobs`)
       : b.raise ? (noRaise ? 'Not allowed: public funds' : !inGeneral(g, me) && fin.matchingOn ? `+${Math.round(fin.matchingRate * 100)}% federal match` : fin.matchingFrozen ? 'Matching frozen' : '') : b.sub;

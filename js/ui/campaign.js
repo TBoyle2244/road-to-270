@@ -107,7 +107,7 @@ function statsPanel(app) {
     ${meter('Actions this week', ACTIONS_PER_WEEK - used, ACTIONS_PER_WEEK, 'Actions you still have to plan before ending the week.')}
     ${(() => {
       const f = finance(g);
-      if (inGeneral(g, me) && f.generalGrant) return meter('Public funds left', Math.max(0, me.money), f.generalGrant, 'Your whole general-election budget. No fundraising and no debt allowed.', { fmt: v => money(v) });
+      if (inGeneral(g, me) && f.generalGrant && !me.noGeneralGrant) return meter('Public funds left', Math.max(0, me.money), f.generalGrant, 'Your whole general-election budget. No fundraising and no debt allowed.', { fmt: v => money(v) });
       if (indie) return meter('Ballot access', e.states.filter(s => onBallot(g, s.code)).length, e.states.length, `States where your name is on the ballot. Deadline ${fmtShort(ballotDeadline(g))}; after that, the rest are write-in only.`);
       if (!general && isFinite(f.primaryLimit)) return meter('Primary spending', me.primarySpent || 0, f.primaryLimit, `The legal limit for the primaries, counting weekly costs. ${f.matchingFrozen ? 'Federal matching is frozen right now.' : f.matchingOn ? `Federal matching adds ${Math.round(f.matchingRate * 100)}% to each fundraiser.` : `Federal matching starts ${fmtDate(e.rules?.primary?.matchingStart || e.startDate)}.`}`, { fmt: v => money(v) });
       return '';
