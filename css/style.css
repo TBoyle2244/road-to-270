@@ -295,3 +295,8 @@ details.faq p { margin: .4rem 0 0; }
 .score .score-num { font-size: 1.6rem; margin: .2rem 0; }
 .new-best { font-weight: 700; color: #1d7a3e; }
 .records { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.achievements summary { list-style: none; cursor: pointer; }
+.achievements summary::-webkit-details-marker { display: none; }
+.achievements summary h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; }
+.achievements li.got b { color: #1d7a3e; }
+.odds { font-size: .92rem; background: var(--paper, #f4f6fa); border-radius: 10px; padding: .5rem .7rem; }

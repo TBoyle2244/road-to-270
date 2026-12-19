@@ -1,6 +1,7 @@
 import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX, PREP_WEIGHT } from '../engine/debates.js';
 import { INDIE, startShare } from '../engine/independent.js';
 import { SURROGATE } from '../engine/surrogates.js';
+import { ACHIEVEMENTS } from '../engine/achievements.js';
 import { issueRanking } from '../engine/issues.js';
 import { fmtDate } from './common.js';
 import { GENERAL_AD, NATIONAL_TV, ATTACK, COST } from '../engine/actions.js';
@@ -93,6 +94,8 @@ export function guideFor(year = YEARS[0]) {
   ]),
   S('general', 'General election', `${OPTOUT.length ? `A nominee who takes the public grant (${money(GRANT)} in game money) gets nothing else: no private fundraising and no spending past the grant. ${OPTOUT.map(c => c.name).join(' and ')} can turn it down instead and keep raising money.` : `Both nominees get the same public grant (${money(GRANT)} in game money) and nothing else: no private fundraising, no carrying over primary money, and no spending past the grant.`} Win 270 electoral votes.`, [
     I('Your score', 'When the votes are counted, you get a score: your electoral votes against what your side really won that year (independents really won none). Your best for each candidate and difficulty is saved on this device and shown on the start screen under Your records.', 'A reason to replay a year: beat history, then beat your best.', ''),
+    I('Achievements', `${ACHIEVEMENTS.length} goals across all your campaigns, from ${ACHIEVEMENTS.slice(0, 3).map(a => `${a.name} (${a.desc.replace(/\.$/, '').toLowerCase()})`).join(', ')} to ${ACHIEVEMENTS[ACHIEVEMENTS.length - 2].name} (${ACHIEVEMENTS[ACHIEVEMENTS.length - 2].desc.replace(/\.$/, '').toLowerCase()}). Unlocked ones show at the end of a game and on the start screen. Saved on this device.`, 'Something to chase after you have won a year.', ''),
+    I('History odds', 'The start screen shows how often the real winner\'s party wins, and how often both real nominees get nominated, when the computer plays every candidate (100 games per year). It shows how close a year really was in the game, not your own chances.', 'Tells you which years are toss-ups and which are long shots.', ''),
     I('What moves a state', 'How the state usually votes, your home state (big) and region (small, bigger in the South), your running mate\'s home state, charisma, being more moderate than your opponent, momentum, your rallies and ads there (capped so you can\'t buy a state forever), attack ads from either side, issue positions, endorsement boosts, and national swings from debates and events.', '', ''),
     ...(E.handoff ? [I(E.handoff.title || 'Stepping aside', E.handoff.guide, E.handoff.guideHelps || '', E.handoff.guideHurts || '')] : []),
     ...(E.thirdParty || []).map(t => I(t.name, t.guide || t.real, '', t.guideHurts || '')),

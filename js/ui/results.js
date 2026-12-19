@@ -6,6 +6,7 @@ import { historyDiff } from '../engine/history.js';
 import { loadPrevious } from '../engine/save.js';
 import { scoreOf, recordKey } from '../engine/score.js';
 import { loadRecords } from './records.js';
+import { ACHIEVEMENTS } from '../engine/achievements.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 
 // Your electoral votes against what your side really won.
@@ -71,6 +72,7 @@ export function resultsScreen(game) {
     <p class="muted">${esc(e.historicalResult || '')}</p>
   </section>
   ${scoreCard(game)}
+  ${(game.achieved || []).length ? `<section class="card"><h3>Achievement${game.achieved.length > 1 ? 's' : ''} unlocked</h3>${game.achieved.map(id => ACHIEVEMENTS.find(a => a.id === id)).filter(Boolean).map(a => `<p class="new-best">🏅 ${esc(a.name)}<br><span class="muted" style="font-weight:400">${esc(a.desc)}</span></p>`).join('')}</section>` : ''}
   ${historyCard(game)}
   ${game.aftermath?.results ? `<section class="card"><h3>How the race finished without you</h3>
     <p>${partyName('D')} nominee: <b>${esc(game.candidates[game.aftermath.nominees.D]?.name || '?')}</b>. ${partyName('R')} nominee: <b>${esc(game.candidates[game.aftermath.nominees.R]?.name || '?')}</b>.</p>

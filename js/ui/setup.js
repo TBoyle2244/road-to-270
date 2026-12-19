@@ -2,7 +2,9 @@ import { getElection, YEARS } from '../data/index.js';
 import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 import { getPrefs } from './prefs.js';
-import { loadRecords } from './records.js';
+import { loadRecords, loadProgress } from './records.js';
+import { ACHIEVEMENTS } from '../engine/achievements.js';
+import ODDS from '../data/odds.js';
 import { VERSION } from '../version.js';
 
 export const CUSTOM_POINTS = 240;
@@ -14,6 +16,24 @@ export function defaultSetup() {
 }
 
 export const pointsLeft = custom => CUSTOM_POINTS - Object.values(custom.ratings).reduce((a, b) => a + Number(b), 0);
+
+// Goals across all your campaigns.
+function achievementsCard() {
+  const p = loadProgress();
+  const n = Object.keys(p.unlocked).length;
+  return `<details class="card achievements"><summary><h2>Achievements <span class="muted">${n} of ${ACHIEVEMENTS.length}</span></h2></summary>
+    <ul class="records">${ACHIEVEMENTS.map(a => { const pr = a.progress?.(p); const got = !!p.unlocked[a.id];
+      return `<li class="${got ? 'got' : ''}">${got ? '🏅' : '○'} <b>${esc(a.name)}</b> <span class="muted">${esc(a.desc)}${pr && !got ? ` (${pr.have} of ${pr.of})` : ''}</span></li>`; }).join('')}</ul></details>`;
+}
+
+// How often history repeats when the computer plays everyone.
+export function oddsLine(year) {
+  const o = ODDS[year];
+  if (!o) return '';
+  const e = getElection(year);
+  const who = e.realNominees?.[o.realWinner]?.name || partyName(o.realWinner);
+  return `<p class="odds">History odds: when the computer plays every candidate, ${esc(who)}'s party wins <b>${o.repeat}%</b> of the time, and both real nominees win their nominations ${o.nominees}% of the time.</p>`;
+}
 
 // Your best results on this device, newest year first.
 function recordsCard() {
@@ -59,6 +79,7 @@ export function renderSetup(app, hasSave) {
     <div class="years">${yearBtns}</div>
     <p class="muted">Every election from ${YEARS[0]} to ${YEARS[YEARS.length - 1]}.</p>
     <p>${esc(e.blurb)}</p>
+    ${oddsLine(su.year)}
   </section>
   <section class="card stack">
     <h2>Pick a party</h2>
@@ -70,6 +91,7 @@ export function renderSetup(app, hasSave) {
   </section>
   ${field}
   ${recordsCard()}
+  ${achievementsCard()}
   <section class="card stack">
     <h2>Pick a difficulty ${helpLink('difficulty')}</h2>
     <div class="years diff">${Object.entries(DIFFICULTY).map(([k, d]) => `<button data-act="difficulty" data-level="${k}" class="${su.difficulty === k ? 'on' : ''}" aria-pressed="${su.difficulty === k}">${d.label}</button>`).join('')}</div>

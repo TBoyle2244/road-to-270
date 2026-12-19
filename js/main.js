@@ -21,7 +21,7 @@ import { stateSheet } from './ui/board.js';
 import { summarySheet } from './ui/summary.js';
 import { debateSheet, floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet, revealSheet, ballotSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, nightLength } from './ui/results.js';
-import { recordGame } from './ui/records.js';
+import { recordGame, recordAchievements } from './ui/records.js';
 import { surrogateSheet } from './ui/event-modal.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
@@ -115,6 +115,7 @@ function afterTurn() {
     try { g0.aftermath = simulateRest(g0); } catch { /* the end screen still works without it */ }
   }
   if (g0.results) recordGame(g0);
+  recordAchievements(g0);
   saveGame(app.game);
   const g = app.game;
   if (g.phase === 'results') {
