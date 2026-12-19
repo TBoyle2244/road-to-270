@@ -11,6 +11,7 @@ import { updatePolls } from './polls.js';
 import { runContestInPlace, checkDropoutsInPlace, superdelegatesInPlace } from './primaries.js';
 import { runDebateInPlace } from './debates.js';
 import { handoffInPlace } from './handoff.js';
+import { surrogateWeekInPlace } from './surrogates.js';
 import { playerInDebate } from './debatePlay.js';
 import { runConventionInPlace } from './convention.js';
 import { needsFloor } from './floor.js';
@@ -132,6 +133,7 @@ export function advanceWeek(input, playerActions = []) {
       aiTurnInPlace(state, c.id, rand);
     }
   }
+  surrogateWeekInPlace(state);
   upkeep(state);
 
   const prev = state.date;

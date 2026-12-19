@@ -2,6 +2,7 @@ import { getElection, YEARS } from '../data/index.js';
 import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 import { getPrefs } from './prefs.js';
+import { loadRecords } from './records.js';
 import { VERSION } from '../version.js';
 
 export const CUSTOM_POINTS = 240;
@@ -13,6 +14,14 @@ export function defaultSetup() {
 }
 
 export const pointsLeft = custom => CUSTOM_POINTS - Object.values(custom.ratings).reduce((a, b) => a + Number(b), 0);
+
+// Your best results on this device, newest year first.
+function recordsCard() {
+  const rows = Object.values(loadRecords()).sort((a, b) => b.year - a.year || b.best - a.best);
+  if (!rows.length) return '';
+  return `<section class="card stack"><h2>Your records</h2>
+    <ul class="records">${rows.slice(0, 12).map(r => `<li><b>${r.year}</b> ${esc(r.name)} · ${esc(DIFFICULTY[r.difficulty]?.label || r.difficulty)} · best ${r.best} EV <span class="muted">(${r.best - r.real >= 0 ? '+' : ''}${r.best - r.real} vs history) · won ${r.wins} of ${r.plays}</span></li>`).join('')}</ul></section>`;
+}
 
 export function renderSetup(app, hasSave) {
   const su = app.setup;
@@ -48,7 +57,7 @@ export function renderSetup(app, hasSave) {
   <section class="card stack">
     <h2>Pick an election</h2>
     <div class="years">${yearBtns}</div>
-    <p class="muted">More years are on the way. Every cycle from 1972 to 2024 is planned.</p>
+    <p class="muted">Every election from ${YEARS[0]} to ${YEARS[YEARS.length - 1]}.</p>
     <p>${esc(e.blurb)}</p>
   </section>
   <section class="card stack">
@@ -60,6 +69,7 @@ export function renderSetup(app, hasSave) {
     </div>
   </section>
   ${field}
+  ${recordsCard()}
   <section class="card stack">
     <h2>Pick a difficulty ${helpLink('difficulty')}</h2>
     <div class="years diff">${Object.entries(DIFFICULTY).map(([k, d]) => `<button data-act="difficulty" data-level="${k}" class="${su.difficulty === k ? 'on' : ''}" aria-pressed="${su.difficulty === k}">${d.label}</button>`).join('')}</div>

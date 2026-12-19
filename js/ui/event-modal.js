@@ -9,6 +9,7 @@ import { budgetLeft } from '../engine/actions.js';
 import { debateOptions, DEBATE_ROUNDS, advice, debateMeter, rivalFor, rivalOpening } from '../engine/debatePlay.js';
 import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX, debateField } from '../engine/debates.js';
 import { viewState } from './board.js';
+import { surrogatePlan } from '../engine/surrogates.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, fmtDate, fmtShort, partyName, pin, helpLink, colorOf } from './common.js';
 import { ideologyWord } from './setup.js';
@@ -304,5 +305,32 @@ export function withdrawSheet() {
     <p>This ends your campaign. You can start a new one afterward.</p>
     <button class="opt" data-act="withdraw">Drop out</button>
     <button class="opt primary" data-act="close">Keep campaigning</button>
+  </div>`;
+}
+
+// Send one surrogate somewhere (or back to auto).
+export function surrogateSheet(game, sid) {
+  const me = game.candidates[game.playerId];
+  const s = surrogatePlan(game, me).find(x => x.id === sid);
+  if (!s) return '';
+  const e = getElection(game.year);
+  const v = viewState(game);
+  const fall = me.party === 'I' || game.nominees[me.party] === me.id;
+  const seen = new Set();
+  const rows = fall
+    ? e.states.map(st => ({ code: st.code, name: st.name, m: generalMargin(v, st.code), ev: st.ev }))
+      .sort((a, b) => Math.abs(a.m) / a.ev - Math.abs(b.m) / b.ev)
+      .map(r => ({ code: r.code, label: r.name, note: `${r.ev} EV · ${r.m >= 0 ? 'D' : 'R'}+${Math.abs(r.m).toFixed(1)}` }))
+    : e.calendar.filter((c, i) => c.party === me.party && !game.contestsDone.includes(i) && !seen.has(c.state) && seen.add(c.state))
+      .map(c => ({ code: c.state, label: placeInfo(game.year, c.state).name, note: `${fmtShort(c.date)} · ${c.delegates} delegates` }));
+  const home = rows.find(r => r.code === s.home);
+  const list = home ? [home, ...rows.filter(r => r !== home)] : rows;
+  const cur = (game.surrogates || {})[sid] || 'auto';
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
+    <h2 id="s-title">Send ${esc(s.name)} ${helpLink('actions')}</h2>
+    <p class="muted">${esc(s.role)}. Campaigns for you every week for free, about ${Math.round(s.power * 10 / 11) * 10}% of one of your rallies, and double in ${esc(placeInfo(game.year, s.home)?.name || s.home)}, their home state.</p>
+    <button class="opt ${cur === 'auto' ? 'primary' : ''}" data-act="surr-set" data-id="${sid}" data-code="auto">Auto<small>${fall ? 'Goes wherever the race is closest' : 'Goes to your next contest'} each week</small></button>
+    ${list.map(r => `<button class="opt ${cur === r.code ? 'primary' : ''}" data-act="surr-set" data-id="${sid}" data-code="${r.code}">${esc(r.label)}<small>${esc(r.note)}${r.code === s.home ? ' · home state: counts double' : ''}</small></button>`).join('') || '<p>No states left.</p>'}
+    <button class="opt" data-act="close">Cancel</button>
   </div>`;
 }

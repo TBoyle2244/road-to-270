@@ -2,7 +2,7 @@
 import { getElection } from '../data/index.js';
 import { STATES } from './us-paths.js';
 import { generalMargin } from '../engine/general.js';
-import { money } from '../engine/util.js';
+import { money, placeInfo } from '../engine/util.js';
 import { COST, budgetLeft, actionCost, attackTarget, backlashOf } from '../engine/actions.js';
 import { HIRE_COST, staffOf, upgrades } from '../engine/staff.js';
 import { LIMITS } from '../engine/limits.js';
@@ -10,6 +10,7 @@ import { finance, inGeneral, privateGeneralFor } from '../engine/finance.js';
 import { diff } from '../engine/difficulty.js';
 import { esc, pin, colorOf, fmtShort, partyName, helpLink } from './common.js';
 import { marginColor } from './map.js';
+import { surrogatePlan } from '../engine/surrogates.js';
 import { isIndie, likelyNominees, indieShare, threeWay, leaderOf, onBallot, ballotDeadline, petitionCost, nationalIndie } from '../engine/independent.js';
 import { thirdPartyShare } from '../engine/general.js';
 import { issueRanking } from '../engine/issues.js';
@@ -228,6 +229,8 @@ export function board(app, left) {
     ${debate ? `<p class="board-note">Next debate ${fmtShort(debate.date)}: ${esc(debate.title)} · your prep ${me.prep} of ${LIMITS.prep}</p>` : ''}
     <div class="rounds-head">Actions ${helpLink('actions')}</div>
     <div class="rounds">${roundBtns}</div>
+    ${(() => { const sp = surrogatePlan(g, me); return sp.length ? `<div class="trail"><div class="rounds-head">On the trail for you ${helpLink('actions')}</div>
+    <div class="surrogates">${sp.map(s => `<button class="opt" data-act="surr-pick" data-id="${s.id}">${esc(s.name)}<small>${esc(s.role)} · ${s.auto ? 'Auto: ' : ''}${esc(placeInfo(g.year, s.target)?.name || s.target)}${s.target === s.home ? ' (home, double)' : ''} · free</small></button>`).join('')}</div></div>` : ''; })()}
   </section>`;
 }
 

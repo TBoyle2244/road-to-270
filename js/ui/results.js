@@ -4,6 +4,27 @@ import { usMap } from './board.js';
 import { nightSteps } from '../engine/night.js';
 import { historyDiff } from '../engine/history.js';
 import { loadPrevious } from '../engine/save.js';
+import { scoreOf, recordKey } from '../engine/score.js';
+import { loadRecords } from './records.js';
+import { DIFFICULTY } from '../engine/difficulty.js';
+
+// Your electoral votes against what your side really won.
+export function scoreCard(game) {
+  const s = scoreOf(game);
+  if (!s) return '';
+  const e = getElection(game.year);
+  const realName = s.side === 'I' ? 'Independents' : e.realNominees?.[s.side]?.name || partyName(s.side);
+  const vs = s.side === 'I' ? `No independent won a single electoral vote in ${game.year}.`
+    : `The real ${esc(realName)} won ${s.real}.`;
+  const verdict = s.diff > 0 ? `You beat history by <b>${s.diff}</b>.` : s.diff < 0 ? `You fell <b>${-s.diff}</b> short of history.` : 'You matched history exactly.';
+  const rec = loadRecords()[recordKey(game)];
+  const lvl = DIFFICULTY[game.difficulty || 'normal']?.label || 'Normal';
+  const best = game.scored?.newBest && game.scored.prevBest != null ? `<p class="new-best">New best as ${esc(game.candidates[game.playerId].name)} on ${lvl}! Old best: ${game.scored.prevBest}.</p>`
+    : rec ? `<p class="muted">Your best as ${esc(game.candidates[game.playerId].name)} on ${lvl}: ${rec.best} electoral votes · won ${rec.wins} of ${rec.plays}.</p>` : '';
+  return `<section class="card score"><h3>Your score</h3>
+    <p class="score-num"><b>${s.mine}</b> electoral votes</p>
+    <p>${vs} ${verdict}</p>${best}</section>`;
+}
 
 export function electionNight(game, step) {
   const e = getElection(game.year);
@@ -49,6 +70,7 @@ export function resultsScreen(game) {
     <p>${esc(o.text)}</p>${evLine}${delLine}
     <p class="muted">${esc(e.historicalResult || '')}</p>
   </section>
+  ${scoreCard(game)}
   ${historyCard(game)}
   ${game.aftermath?.results ? `<section class="card"><h3>How the race finished without you</h3>
     <p>${partyName('D')} nominee: <b>${esc(game.candidates[game.aftermath.nominees.D]?.name || '?')}</b>. ${partyName('R')} nominee: <b>${esc(game.candidates[game.aftermath.nominees.R]?.name || '?')}</b>.</p>

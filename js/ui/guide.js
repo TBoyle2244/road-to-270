@@ -1,5 +1,6 @@
 import { DEBATE_MOMENTUM, GENERAL_DEBATE_MAX, VP_DEBATE_MAX, PREP_WEIGHT } from '../engine/debates.js';
 import { INDIE, startShare } from '../engine/independent.js';
+import { SURROGATE } from '../engine/surrogates.js';
 import { issueRanking } from '../engine/issues.js';
 import { fmtDate } from './common.js';
 import { GENERAL_AD, NATIONAL_TV, ATTACK, COST } from '../engine/actions.js';
@@ -34,6 +35,7 @@ export function guideFor(year = YEARS[0]) {
     I('Weekly costs', 'Every week your campaign pays for its organization and its senior staff.', '', 'Bigger organizations and more staff cost more each week, even if you do nothing.'),
   ]),
   S('actions', 'Actions', 'What each button does.', [
+    I('Surrogates (On the trail for you)', `Your running mate and your ${SURROGATE.endorsers} biggest endorsers campaign for you every week, for free, without using an action. A running mate adds about ${Math.round(SURROGATE.vp / 10 * 100)}% of a rally; an endorser adds ${SURROGATE.endorser} point per point of their weight (2 to 5). In their own home state they count ${SURROGATE.home}× as much. Leave them on Auto (the closest states in the fall, your next contest in the primaries) or tap one to send them somewhere. Running mates join once they're picked; endorsers once they back you. Your rivals' surrogates campaign too.`, 'Free support every week, and a running mate from a swing state can work it twice as hard.', 'Small next to your own rallies, and only as good as the endorsers you land.'),
     I('Raise money', 'Fundraise. About $60K plus 3× your fundraising skill, more with endorsements, a finance chair and federal matching money. Not allowed in the general election, where nominees live on public money.', 'Money pays for everything else. One fundraiser a week usually covers your weekly costs.', 'Uses an action you could spend campaigning.'),
     I('Hold a rally (tap a state)', '$15K. Raises your support in that one state. Charisma makes rallies stronger; a field organizer adds 25%.', 'The cheapest way to win a specific state.', 'You have to be there: a rally outside your current region costs an extra action to travel. Rally support fades about 15% a week.'),
     I('National TV address', `A prime-time speech on all three networks reaches the whole country at once. Costs $${NATIONAL_TV.primaryCost}K in the primaries ($${NATIONAL_TV.generalCost}K in the general) and 1 action. In the primaries it adds ${NATIONAL_TV.momentum} momentum, which lifts you in every state. In the general it moves you up to ${NATIONAL_TV.general} points nationwide per address (at most ${NATIONAL_TV.cap} points at once). An ad maker adds 30%.`, 'The one action that helps everywhere at once.', 'Expensive, and the effect fades about 30% a week, so it works best close to a big vote.'),
@@ -90,6 +92,7 @@ export function guideFor(year = YEARS[0]) {
     I('Running mate', `Choose from your party's real ${E.year} shortlist.`, 'Their home state shifts about 4 points your way, and they represent you in the VP debate.', 'A weak debater can lose the VP debate.'),
   ]),
   S('general', 'General election', `${OPTOUT.length ? `A nominee who takes the public grant (${money(GRANT)} in game money) gets nothing else: no private fundraising and no spending past the grant. ${OPTOUT.map(c => c.name).join(' and ')} can turn it down instead and keep raising money.` : `Both nominees get the same public grant (${money(GRANT)} in game money) and nothing else: no private fundraising, no carrying over primary money, and no spending past the grant.`} Win 270 electoral votes.`, [
+    I('Your score', 'When the votes are counted, you get a score: your electoral votes against what your side really won that year (independents really won none). Your best for each candidate and difficulty is saved on this device and shown on the start screen under Your records.', 'A reason to replay a year: beat history, then beat your best.', ''),
     I('What moves a state', 'How the state usually votes, your home state (big) and region (small, bigger in the South), your running mate\'s home state, charisma, being more moderate than your opponent, momentum, your rallies and ads there (capped so you can\'t buy a state forever), attack ads from either side, issue positions, endorsement boosts, and national swings from debates and events.', '', ''),
     ...(E.handoff ? [I(E.handoff.title || 'Stepping aside', E.handoff.guide, E.handoff.guideHelps || '', E.handoff.guideHurts || '')] : []),
     ...(E.thirdParty || []).map(t => I(t.name, t.guide || t.real, '', t.guideHurts || '')),

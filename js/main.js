@@ -21,6 +21,8 @@ import { stateSheet } from './ui/board.js';
 import { summarySheet } from './ui/summary.js';
 import { debateSheet, floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet, revealSheet, ballotSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, nightLength } from './ui/results.js';
+import { recordGame } from './ui/records.js';
+import { surrogateSheet } from './ui/event-modal.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
 const root = document.getElementById('app');
@@ -83,7 +85,7 @@ function render() {
     else if (g.pendingDebate != null || g.liveDebate) sheet = debateSheet(g);
     else if (g.floor) sheet = floorSheet(g);
     else if (g.awaitingVp) sheet = vpSheet(g);
-    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue), app.queue), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue), ballot: () => ballotSheet(g, app.queue, ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue)), foldwarn: () => foldSheet(g, app.sheet.after) }[app.sheet.kind]?.() || withdrawSheet();
+    else if (app.sheet) sheet = { state: () => stateSheet(g, app.sheet.code, queueLoc(), ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue), app.queue), target: () => targetSheet(g, app.sheet.action, app.queue), hire: () => hireSheet(g, app.queue), endorse: () => endorseSheet(g, app.queue), ballot: () => ballotSheet(g, app.queue, ACTIONS_PER_WEEK - planSlots(g, g.candidates[g.playerId], app.queue)), foldwarn: () => foldSheet(g, app.sheet.after), surrogate: () => surrogateSheet(g, app.sheet.id) }[app.sheet.kind]?.() || withdrawSheet();
   }
   if (app.flash) {
     const f = typeof app.flash === 'string' ? { text: app.flash } : app.flash;
@@ -112,6 +114,7 @@ function afterTurn() {
   if (g0.phase === 'results' && !g0.results && !g0.aftermath) {
     try { g0.aftermath = simulateRest(g0); } catch { /* the end screen still works without it */ }
   }
+  if (g0.results) recordGame(g0);
   saveGame(app.game);
   const g = app.game;
   if (g.phase === 'results') {
@@ -191,6 +194,8 @@ const handlers = {
     app.sheet = null;
   },
   sheet: d => { app.sheet = { kind: d.kind }; },
+  'surr-pick': d => { app.sheet = { kind: 'surrogate', id: d.id }; },
+  'surr-set': d => { app.game.surrogates = { ...(app.game.surrogates || {}), [d.id]: d.code }; saveGame(app.game); app.sheet = null; },
   state: d => {
     if (app.screen !== 'game' || app.game.phase === 'results') return;
     app.sheet = { kind: 'state', code: d.code };
