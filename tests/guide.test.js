@@ -23,7 +23,7 @@ test('guide numbers match the game', () => {
 });
 
 test('guide renders every section and the FAQ', () => {
-  const html = guideScreen(false);
+  const html = guideScreen(false, null, 1976);
   for (const s of GUIDE) assert.ok(html.includes(s.title.replace('&', '&amp;')), s.title);
   assert.ok(FAQ.length >= 10);
   assert.ok(html.includes('guide-close'));
@@ -43,7 +43,7 @@ test('every ? link points at a real guide section', async () => {
 });
 
 test('guide opens at the requested section', () => {
-  const html = guideScreen(true, 'debates');
+  const html = guideScreen(true, 'debates', 1976);
   assert.match(html, /id="g-debates" open/);
   assert.doesNotMatch(html, /id="g-week" open/);
 });
@@ -62,7 +62,7 @@ test('guide names the real 1976 delegate rules', () => {
 
 test('guide states the real debate momentum numbers', async () => {
   const { DEBATE_MOMENTUM } = await import('../js/engine/debates.js');
-  const html = guideScreen(true, 'debates');
+  const html = guideScreen(true, 'debates', 1976);
   assert.ok(html.includes(`winner gains ${DEBATE_MOMENTUM.first} momentum`));
   assert.ok(html.includes(`last place ${DEBATE_MOMENTUM.last}`));
 });
@@ -70,7 +70,7 @@ test('guide states the real debate momentum numbers', async () => {
 test('guide states general ad prices and debate swing from the engine', async () => {
   const { GENERAL_AD } = await import('../js/engine/actions.js');
   const { GENERAL_DEBATE_MAX, VP_DEBATE_MAX } = await import('../js/engine/debates.js');
-  const all = guideScreen(true, 'debates') + guideScreen(true, 'actions');
+  const all = guideScreen(true, 'debates', 1976) + guideScreen(true, 'actions', 1976);
   assert.ok(all.includes(`$${GENERAL_AD.base}K plus $${GENERAL_AD.perElector}K per electoral vote`));
   assert.ok(all.includes(`up to ${GENERAL_DEBATE_MAX} points nationwide`));
   assert.ok(all.includes(`worth up to ${VP_DEBATE_MAX} points`));
@@ -79,7 +79,7 @@ test('guide states general ad prices and debate swing from the engine', async ()
 test('guide states national TV and endorsement baggage numbers from the engine', async () => {
   const { NATIONAL_TV } = await import('../js/engine/actions.js');
   const { ENDORSE_BAGGAGE } = await import('../js/engine/staff.js');
-  const html = guideScreen(true, 'actions') + guideScreen(true, 'endorsements');
+  const html = guideScreen(true, 'actions', 1976) + guideScreen(true, 'endorsements', 1976);
   assert.ok(html.includes(`$${NATIONAL_TV.primaryCost}K in the primaries ($${NATIONAL_TV.generalCost}K in the general)`));
   assert.ok(html.includes(`adds ${NATIONAL_TV.momentum} momentum`));
   assert.ok(html.includes(`up to ${ENDORSE_BAGGAGE} points per point of their weight`));
@@ -87,7 +87,7 @@ test('guide states national TV and endorsement baggage numbers from the engine',
 
 test('guide ranks issues by the national weights in the data', async () => {
   const { issueRanking } = await import('../js/engine/issues.js');
-  const html = guideScreen(true, 'issues');
+  const html = guideScreen(true, 'issues', 1976);
   const names = issueRanking(1976, null).map(r => r.issue.name);
   assert.ok(html.includes(names.join(', ')));
   assert.equal(names[0], 'Jobs and the economy');

@@ -99,7 +99,7 @@ test('a whole independent campaign plays to election night with three-way result
 });
 
 test('guide shows the independent rules from the engine', () => {
-  const html = guideScreen(true, 'independent');
+  const html = guideScreen(true, 'independent', 1976);
   assert.ok(html.includes(`$${INDIE.petitionBase}K plus $${INDIE.petitionPerElector}K per electoral vote`));
   assert.ok(html.includes(`at least ${INDIE.debateGate}% nationally`));
   assert.ok(html.includes(`adds ${INDIE.debateWin} points`));
