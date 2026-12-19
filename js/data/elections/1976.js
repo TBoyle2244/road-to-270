@@ -7,7 +7,8 @@
 // Ford Library 1976 primaries exhibit; Colby College thesis on Texas 1976). States without a confirmed special rule use
 // the party default: Democrats proportional with a 15% threshold, Republicans proportional with no threshold.
 // Candidate ratings, ideology and state leans are game estimates, not historical figures.
-// lean: + favors Democrats, - favors Republicans, before candidate home-state effects.
+// lean: + favors Democrats, - favors Republicans, before candidate home-state effects. All leans moved 6 points
+// toward the Democrats (re-tuned in v1.36.0 so that with the computer playing everyone, the real winner's party is favored).
 
 const S = (code, name, ev, lean, region) => ({ code, name, ev, lean, region });
 const C = (date, state, party, delegates, type, rule = 'proportional') => ({ date, state, party, delegates, type, rule });
@@ -233,23 +234,23 @@ export default {
   },
 
   states: [
-    S('AL', 'Alabama', 9, 0, 'South'), S('AK', 'Alaska', 3, -24, 'West'), S('AZ', 'Arizona', 6, -18, 'West'),
-    S('AR', 'Arkansas', 6, 18, 'South'), S('CA', 'California', 45, -4, 'West'), S('CO', 'Colorado', 7, -14, 'West'),
-    S('CT', 'Connecticut', 8, -7, 'NE'), S('DE', 'Delaware', 3, 3, 'NE'), S('DC', 'District of Columbia', 3, 63, 'NE'),
-    S('FL', 'Florida', 17, -7, 'South'), S('GA', 'Georgia', 12, 12, 'South'), S('HI', 'Hawaii', 4, 1, 'West'),
-    S('ID', 'Idaho', 4, -25, 'West'), S('IL', 'Illinois', 26, -4, 'Midwest'), S('IN', 'Indiana', 13, -10, 'Midwest'),
-    S('IA', 'Iowa', 8, -3, 'Midwest'), S('KS', 'Kansas', 7, -9, 'Midwest'), S('KY', 'Kentucky', 9, -5, 'South'),
-    S('LA', 'Louisiana', 10, -6, 'South'), S('ME', 'Maine', 4, -3, 'NE'), S('MD', 'Maryland', 10, 4, 'NE'),
-    S('MA', 'Massachusetts', 14, 14, 'NE'), S('MI', 'Michigan', 21, -3, 'Midwest'), S('MN', 'Minnesota', 10, 8, 'Midwest'),
-    S('MS', 'Mississippi', 7, -10, 'South'), S('MO', 'Missouri', 12, 1, 'Midwest'), S('MT', 'Montana', 4, -9, 'West'),
-    S('NE', 'Nebraska', 5, -23, 'Midwest'), S('NV', 'Nevada', 3, -7, 'West'), S('NH', 'New Hampshire', 4, -14, 'NE'),
-    S('NJ', 'New Jersey', 17, -4, 'NE'), S('NM', 'New Mexico', 4, -4, 'West'), S('NY', 'New York', 41, 2, 'NE'),
-    S('NC', 'North Carolina', 13, -1, 'South'), S('ND', 'North Dakota', 3, -8, 'Midwest'), S('OH', 'Ohio', 25, -2, 'Midwest'),
-    S('OK', 'Oklahoma', 8, -13, 'South'), S('OR', 'Oregon', 6, -2, 'West'), S('PA', 'Pennsylvania', 27, 1, 'NE'),
-    S('RI', 'Rhode Island', 4, 9, 'NE'), S('SC', 'South Carolina', 8, 1, 'South'), S('SD', 'South Dakota', 4, -3, 'Midwest'),
-    S('TN', 'Tennessee', 10, 1, 'South'), S('TX', 'Texas', 26, -9, 'South'), S('UT', 'Utah', 4, -31, 'West'),
-    S('VT', 'Vermont', 3, -13, 'NE'), S('VA', 'Virginia', 12, -13, 'South'), S('WA', 'Washington', 9, -6, 'West'),
-    S('WV', 'West Virginia', 6, 10, 'South'), S('WI', 'Wisconsin', 11, 0, 'Midwest'), S('WY', 'Wyoming', 3, -22, 'West'),
+    S('AL', 'Alabama', 9, 6, 'South'), S('AK', 'Alaska', 3, -18, 'West'), S('AZ', 'Arizona', 6, -12, 'West'),
+    S('AR', 'Arkansas', 6, 24, 'South'), S('CA', 'California', 45, 2, 'West'), S('CO', 'Colorado', 7, -8, 'West'),
+    S('CT', 'Connecticut', 8, -1, 'NE'), S('DE', 'Delaware', 3, 9, 'NE'), S('DC', 'District of Columbia', 3, 63, 'NE'),
+    S('FL', 'Florida', 17, -1, 'South'), S('GA', 'Georgia', 12, 18, 'South'), S('HI', 'Hawaii', 4, 7, 'West'),
+    S('ID', 'Idaho', 4, -19, 'West'), S('IL', 'Illinois', 26, 2, 'Midwest'), S('IN', 'Indiana', 13, -4, 'Midwest'),
+    S('IA', 'Iowa', 8, 3, 'Midwest'), S('KS', 'Kansas', 7, -3, 'Midwest'), S('KY', 'Kentucky', 9, 1, 'South'),
+    S('LA', 'Louisiana', 10, 0, 'South'), S('ME', 'Maine', 4, 3, 'NE'), S('MD', 'Maryland', 10, 10, 'NE'),
+    S('MA', 'Massachusetts', 14, 20, 'NE'), S('MI', 'Michigan', 21, 3, 'Midwest'), S('MN', 'Minnesota', 10, 14, 'Midwest'),
+    S('MS', 'Mississippi', 7, -4, 'South'), S('MO', 'Missouri', 12, 7, 'Midwest'), S('MT', 'Montana', 4, -3, 'West'),
+    S('NE', 'Nebraska', 5, -17, 'Midwest'), S('NV', 'Nevada', 3, -1, 'West'), S('NH', 'New Hampshire', 4, -8, 'NE'),
+    S('NJ', 'New Jersey', 17, 2, 'NE'), S('NM', 'New Mexico', 4, 2, 'West'), S('NY', 'New York', 41, 8, 'NE'),
+    S('NC', 'North Carolina', 13, 5, 'South'), S('ND', 'North Dakota', 3, -2, 'Midwest'), S('OH', 'Ohio', 25, 4, 'Midwest'),
+    S('OK', 'Oklahoma', 8, -7, 'South'), S('OR', 'Oregon', 6, 4, 'West'), S('PA', 'Pennsylvania', 27, 7, 'NE'),
+    S('RI', 'Rhode Island', 4, 15, 'NE'), S('SC', 'South Carolina', 8, 7, 'South'), S('SD', 'South Dakota', 4, 3, 'Midwest'),
+    S('TN', 'Tennessee', 10, 7, 'South'), S('TX', 'Texas', 26, -3, 'South'), S('UT', 'Utah', 4, -25, 'West'),
+    S('VT', 'Vermont', 3, -7, 'NE'), S('VA', 'Virginia', 12, -7, 'South'), S('WA', 'Washington', 9, 0, 'West'),
+    S('WV', 'West Virginia', 6, 16, 'South'), S('WI', 'Wisconsin', 11, 6, 'Midwest'), S('WY', 'Wyoming', 3, -16, 'West'),
   ],
 
   calendar: [

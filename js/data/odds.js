@@ -4,19 +4,19 @@ export default {
   "1976": {
     "games": 100,
     "realWinner": "D",
-    "repeat": 27,
+    "repeat": 82,
     "nominees": 18
   },
   "1980": {
     "games": 100,
     "realWinner": "R",
-    "repeat": 42,
+    "repeat": 75,
     "nominees": 73
   },
   "1984": {
     "games": 100,
     "realWinner": "R",
-    "repeat": 38,
+    "repeat": 81,
     "nominees": 78
   },
   "1988": {
@@ -40,13 +40,13 @@ export default {
   "2000": {
     "games": 100,
     "realWinner": "R",
-    "repeat": 16,
+    "repeat": 66,
     "nominees": 87
   },
   "2004": {
     "games": 100,
     "realWinner": "R",
-    "repeat": 49,
+    "repeat": 84,
     "nominees": 65
   },
   "2008": {
