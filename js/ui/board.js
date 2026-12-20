@@ -119,7 +119,12 @@ export function usMap(game, party, opts = {}) {
   const cells = opts.cells || stateCells(game, party);
   const me = game.candidates[game.playerId];
   let shapes = '', labels = '', callouts = '';
+  const inYear = new Set(getElection(game.year).states.map(s => s.code));
   for (const [code, s] of Object.entries(STATES)) {
+    if (!inYear.has(code)) {
+      if (code !== 'DC') shapes += `<path d="${s.d}" class="st none"><title>${code}: not a state in ${game.year}</title></path>`;
+      continue;
+    }
     const cell = cells[code] || {};
     const here = me.location === code && !opts.cells;
     shapes += `<path d="${s.d}" fill="${cell.fill || '#eef1f6'}" class="st${cell.hatch ? ' hatch' : ''}${here ? ' here' : ''}" data-act="state" data-code="${code}"><title>${esc(cell.title || code)}</title></path>`;
@@ -128,7 +133,7 @@ export function usMap(game, party, opts = {}) {
       labels += `<g class="evl" pointer-events="none"><circle cx="${s.c[0]}" cy="${s.c[1]}" r="13" class="${cell.dark ? 'dk' : ''}"/><text x="${s.c[0]}" y="${s.c[1] + 4.5}">${cell.label}</text></g>`;
     }
   }
-  CALLOUTS.forEach((code, i) => {
+  CALLOUTS.filter(code => inYear.has(code)).forEach((code, i) => {
     const s = STATES[code], cell = cells[code] || {};
     const y = 150 + i * 34, x = 1000;
     callouts += `<line x1="${s.c[0]}" y1="${s.c[1]}" x2="${x - 16}" y2="${y}" class="lead"/>

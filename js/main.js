@@ -22,6 +22,7 @@ import { summarySheet } from './ui/summary.js';
 import { debateSheet, floorSheet, eventSheet, vpSheet, targetSheet, withdrawSheet, hireSheet, endorseSheet, revealSheet, ballotSheet } from './ui/event-modal.js';
 import { electionNight, resultsScreen, nightLength } from './ui/results.js';
 import { recordGame, recordAchievements } from './ui/records.js';
+import { eraText } from './engine/era.js';
 import { surrogateSheet } from './ui/event-modal.js';
 
 const app = { screen: 'setup', setup: defaultSetup(), game: null, queue: [], tab: 'campaign', mapParty: null, sheet: null, night: 0 };
@@ -70,11 +71,13 @@ if ('serviceWorker' in navigator) {
 
 function render() {
   const g = app.game;
-  if (app.screen === 'guide') root.innerHTML = guideScreen(!!g, app.guideFocus, g?.year || app.setup?.year);
+  const yr = app.screen === 'setup' ? app.setup?.year : g?.year || app.setup?.year;
+  const era = html => (yr ? eraText(html, yr) : html);
+  if (app.screen === 'guide') root.innerHTML = era(guideScreen(!!g, app.guideFocus, g?.year || app.setup?.year));
   else if (app.screen === 'setup') root.innerHTML = renderSetup(app, !!loadGame());
-  else if (app.screen === 'night') root.innerHTML = electionNight(g, app.night);
-  else if (app.screen === 'results' && app.tab !== 'news') root.innerHTML = resultsScreen(g);
-  else root.innerHTML = renderGame(app);
+  else if (app.screen === 'night') root.innerHTML = era(electionNight(g, app.night));
+  else if (app.screen === 'results' && app.tab !== 'news') root.innerHTML = era(resultsScreen(g));
+  else root.innerHTML = era(renderGame(app));
 
   // Modal priority: things the game is waiting on first.
   let sheet = '';
@@ -92,7 +95,7 @@ function render() {
     root.insertAdjacentHTML('afterbegin', `<div class="flash ${f.ok ? 'ok' : ''}" role="status">${f.text.replace(/</g, '&lt;')}</div>`);
     app.flash = null;
   }
-  modal.innerHTML = sheet;
+  modal.innerHTML = g ? eraText(sheet, g.year) : sheet;
   modal.hidden = !sheet;
   if (sheet) modal.querySelector('button')?.focus();
 }

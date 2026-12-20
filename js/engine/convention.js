@@ -42,7 +42,8 @@ export function runConventionInPlace(state, party, rand) {
   const inParty = Object.values(cands).filter(c => c.party === party);
   const pool = Object.fromEntries(inParty.map(c => [c.id, c.delegates]));
   const total = Object.values(pool).reduce((a, b) => a + b, 0);
-  const need = Math.min(e.delegatesToWin[party], Math.floor(total / 2) + 1);
+  // Democrats needed two-thirds of the delegates until 1936 (nominationShare in the data).
+  const need = e.nominationShare?.[party] ? Math.ceil(total * e.nominationShare[party]) : Math.min(e.delegatesToWin[party], Math.floor(total / 2) + 1);
   let contenders = inParty.filter(c => c.active && c.delegates > 0).map(c => c.id);
   if (!contenders.length) contenders = inParty.sort((a, b) => b.delegates - a.delegates).slice(0, 2).map(c => c.id);
 

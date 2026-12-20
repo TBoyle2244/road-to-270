@@ -8,12 +8,17 @@ export const HANDOFF_MOMENTUM = 3; // the bump a fresh nominee got in real life
 
 export function handoffInPlace(state, force = false) {
   const h = getElection(state.year).handoff;
-  if (!h || state.handoffDone || state.date < h.date) return false;
+  if (!h || state.handoffDone || (!force && state.date < h.date)) return false;
   const from = state.candidates[h.from], to = state.candidates[h.to];
   if (!from || !to) return false;
   if (from.id === state.playerId && !force) return false; // the player decides through an event
   state.handoffDone = true;
-  if (!from.active) return false; // already out of the race: nothing to hand over
+  if (!from.active) { // already out (1968: Johnson withdrew a month before Humphrey entered): the heir just enters
+    if (to.active || to.exitReason) return false;
+    to.active = true; to.entryDate = null;
+    log(state, `${to.name} enters the race.`);
+    return true;
+  }
   to.active = true; to.exitReason = null; to.entryDate = null;
   to.delegates += from.delegates; from.delegates = 0;
   to.money += Math.max(0, from.money); from.money = Math.min(0, from.money);

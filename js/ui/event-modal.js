@@ -1,3 +1,4 @@
+import { needs as floorNeeds } from '../engine/floor.js';
 import { getElection } from '../data/index.js';
 import { getEvent, effectParts, realHistory } from '../engine/events.js';
 import { ballotDeadline, onBallot, petitionCost } from '../engine/independent.js';
@@ -200,7 +201,7 @@ export function floorSheet(game) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
   const people = Object.values(game.candidates).filter(c => c.party === f.party && c.delegates > 0).sort((a, b) => b.delegates - a.delegates);
-  const need = Math.min(e.delegatesToWin[f.party], Math.floor(people.reduce((a, c) => a + c.delegates, 0) / 2) + 1);
+  const need = floorNeeds(game, f.party);
   const others = people.filter(c => c.id !== me.id);
   const vpable = others.filter(c => !c.uncommitted);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="f-title">

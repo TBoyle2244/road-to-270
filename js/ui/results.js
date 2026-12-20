@@ -1,10 +1,13 @@
 import { getElection } from '../data/index.js';
 import { esc, fmtDate, partyName, pin, helpLink, I_COLOR } from './common.js';
+
+const T_COLOR = '#d98a1c'; // a third party that carries states
 import { usMap } from './board.js';
 import { nightSteps } from '../engine/night.js';
 import { historyDiff } from '../engine/history.js';
 import { loadPrevious } from '../engine/save.js';
 import { scoreOf, recordKey } from '../engine/score.js';
+import { electoral } from '../engine/era.js';
 import { loadRecords } from './records.js';
 import { ACHIEVEMENTS } from '../engine/achievements.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
@@ -33,7 +36,8 @@ export function electionNight(game, step) {
   const cur = steps[Math.min(step, steps.length - 1)];
   const revealed = {}, closeNow = [];
   const indie = game.results?.ev?.I !== undefined;
-  const ev = indie ? { D: 0, R: 0, I: 0 } : { D: 0, R: 0 };
+  const T = game.results?.ev?.T !== undefined ? (e.thirdParty || []).find(t => t.carries) : null;
+  const ev = indie ? { D: 0, R: 0, I: 0 } : T ? { D: 0, R: 0, T: 0 } : { D: 0, R: 0 };
   const closedSoFar = new Set(steps.slice(0, Math.min(step, steps.length - 1) + 1).flatMap(s => s.closing));
   for (const st of e.states) {
     if (cur.called[st.code]) { revealed[st.code] = { winner: cur.called[st.code] }; ev[cur.called[st.code]] += st.ev; }
@@ -44,10 +48,10 @@ export function electionNight(game, step) {
   return `<div class="bunting"></div><section class="card">
     <div class="dateline">${fmtDate(e.electionDay)} · ${cur.label}</div>
     <h1>Election night ${helpLink('general')}</h1>
-    <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b>${indie ? ` · <b style="color:${I_COLOR}">${esc(game.candidates[game.playerId].name)} ${ev.I}</b>` : ''} <span class="muted">(270 to win)</span></p>
-    <div class="ev-bar"><div style="width:${ev.D / 5.38}%;background:var(--dem)"></div>${indie ? `<div style="width:${ev.I / 5.38}%;background:${I_COLOR}"></div>` : ''}<div style="flex:1"></div><div style="width:${ev.R / 5.38}%;background:var(--rep)"></div></div>
+    <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b>${indie ? ` · <b style="color:${I_COLOR}">${esc(game.candidates[game.playerId].name)} ${ev.I}</b>` : ''}${T ? ` · <b style="color:${T_COLOR}">${esc(T.name)} ${ev.T}</b>` : ''} <span class="muted">(${electoral(game.year).toWin} to win)</span></p>
+    <div class="ev-bar"><div style="width:${ev.D / electoral(game.year).total * 100}%;background:var(--dem)"></div>${indie ? `<div style="width:${ev.I / electoral(game.year).total * 100}%;background:${I_COLOR}"></div>` : ''}${T ? `<div style="width:${ev.T / electoral(game.year).total * 100}%;background:${T_COLOR}"></div>` : ''}<div style="flex:1"></div><div style="width:${ev.R / electoral(game.year).total * 100}%;background:var(--rep)"></div></div>
     ${usMap(game, 'D', { cells: Object.fromEntries(e.states.map(st => [st.code, revealed[st.code]
-      ? { fill: { D: '#2f5fbf', R: '#c23b3b', I: I_COLOR }[revealed[st.code].winner], label: st.ev, dark: true, title: st.name }
+      ? { fill: { D: '#2f5fbf', R: '#c23b3b', I: I_COLOR, T: T_COLOR }[revealed[st.code].winner], label: st.ev, dark: true, title: st.name }
       : closeNow.includes(st.code) ? { fill: 'url(#hatch)', label: st.ev, title: `${st.name}: too close to call` } : { fill: '#e3e8f0', label: '', title: st.name }])) })}
     <p class="muted">${closeNow.length ? `Too close to call: ${closeNow.join(', ')}. ` : ''}Poll-closing times are approximate.</p>
     <div class="pad"><button class="primary" style="width:100%" data-act="${done ? 'results' : 'skip-night'}">${done ? 'See the result' : 'Skip to the end'}</button></div>
@@ -63,7 +67,9 @@ export function resultsScreen(game) {
   const headline = { won: 'You won the presidency', lost: 'You lost the election', 'lost-nomination': 'You lost the nomination', withdrew: 'Your campaign is over' }[o.type];
   const third = game.results?.thirdParty ? Object.entries(game.results.thirdParty).filter(([id]) => id !== 'indie').map(([id, v]) => `${esc((e.thirdParty || []).find(t => t.id === id)?.name || id)} ${v.toFixed(1)}%`).join(', ') : '';
   const indieLine = game.results?.ev?.I !== undefined ? ` You (independent): <b style="color:${I_COLOR}">${game.results.ev.I}</b> electoral votes, ${(game.results.thirdParty?.indie || 0).toFixed(1)}% of the vote.` : '';
-  const evLine = game.results ? `<p>Electoral votes: <b style="color:var(--dem)">${game.results.ev.D}</b> to <b style="color:var(--rep)">${game.results.ev.R}</b>.${indieLine}${third ? ` Other independents: ${third}.` : ''}</p>` : '';
+  const carrierName = (e.thirdParty || []).find(t => t.carries)?.name;
+  const tLine = game.results?.ev?.T ? ` ${esc(carrierName)}: <b style="color:${T_COLOR}">${game.results.ev.T}</b> electoral votes.` : '';
+  const evLine = game.results ? `<p>Electoral votes: <b style="color:var(--dem)">${game.results.ev.D}</b> to <b style="color:var(--rep)">${game.results.ev.R}</b>.${tLine}${indieLine}${third ? ` Third parties: ${third}.` : ''}</p>` : '';
   const delLine = o.type !== 'won' && o.type !== 'lost' && me.party !== 'I' ? `<p>You finished with ${me.delegates} delegates.</p>` : '';
   return `<div class="bunting"></div><section class="card stack" style="text-align:center">
     ${pin(game, game.playerId)}

@@ -14,7 +14,8 @@ const total = (state, party) => inParty(state, party).reduce((a, c) => a + c.del
 
 export function needs(state, party) {
   const e = getElection(state.year);
-  return Math.min(e.delegatesToWin[party], Math.floor(total(state, party) / 2) + 1);
+  const t = total(state, party);
+  return e.nominationShare?.[party] ? Math.ceil(t * e.nominationShare[party]) : Math.min(e.delegatesToWin[party], Math.floor(t / 2) + 1);
 }
 
 // Contested: nobody has a majority, or a rival's majority is thin enough to pry loose.

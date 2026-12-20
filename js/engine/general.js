@@ -1,4 +1,5 @@
 import { getElection } from '../data/index.js';
+import { electoral } from './era.js';
 import { clone, placeInfo, regionOf, log } from './util.js';
 import { gauss } from './rng.js';
 import { issueFit } from './issues.js';
@@ -101,25 +102,40 @@ export const marginToPoll = m => ({ D: 50 + m / 2, R: 50 - m / 2 });
 // 270 wins. With no majority (a tie, or an independent carrying states), the House decides;
 // the game gives it to the party that controls the House.
 export function decideWinner(ev, houseControl) {
-  const total = (ev.D || 0) + (ev.R || 0) + (ev.I || 0);
+  const total = Object.values(ev).reduce((a, b) => a + (b || 0), 0);
   const need = Math.floor(total / 2) + 1;
-  for (const p of ['D', 'R', 'I']) if ((ev[p] || 0) >= need) return p;
-  if (!ev.I) { if (ev.D > ev.R) return 'D'; if (ev.R > ev.D) return 'R'; }
+  for (const p of ['D', 'R', 'I', 'T']) if ((ev[p] || 0) >= need) return p;
+  if (!ev.I && !ev.T) { if (ev.D > ev.R) return 'D'; if (ev.R > ev.D) return 'R'; }
   return houseControl;
 }
+
+// A strong third party (marked carries: true in the data) wins a state when it out-polls both parties there.
+// Its electoral votes are counted as 'T'. Returns the carrier's id, or null.
+export function thirdPartyCarries(state, code, margin) {
+  if (isIndie(state) && indieOf(state)?.active) return null;
+  for (const t of activeThirdParty(state).filter(t => t.carries)) {
+    const sh = thirdPartyShare(state, code, t.id);
+    const rest = 100 - thirdPartyShare(state, code);
+    if (sh > rest / 2 + Math.abs(margin) * rest / 200) return t.id;
+  }
+  return null;
+}
+export const carrierOf = state => activeThirdParty(state).find(t => t.carries) || null;
 
 export function electionNight(state, rand) {
   const e = getElection(state.year);
   const national = gauss(rand) * 2;
   const results = {};
   const indie = isIndie(state) && indieOf(state)?.active;
-  const ev = indie ? { D: 0, R: 0, I: 0 } : { D: 0, R: 0 };
+  const carrier = !indie && carrierOf(state);
+  const ev = indie ? { D: 0, R: 0, I: 0 } : carrier ? { D: 0, R: 0, T: 0 } : { D: 0, R: 0 };
   const nationalI = indie ? gauss(rand) * 1.5 : 0;
   for (const st of e.states) {
     const margin = generalMargin(state, st.code) + national + gauss(rand) * 3;
     if (!indie) {
-      const winner = margin >= 0 ? 'D' : 'R';
-      results[st.code] = { winner, margin };
+      const t = carrier && thirdPartyCarries(state, st.code, margin + gauss(rand) * 2);
+      const winner = t ? 'T' : margin >= 0 ? 'D' : 'R';
+      results[st.code] = t ? { winner, margin, carrier: t } : { winner, margin };
       ev[winner] += st.ev;
       continue;
     }
@@ -130,7 +146,7 @@ export function electionNight(state, rand) {
     ev[winner] += st.ev;
   }
   const winner = decideWinner(ev, e.houseControl);
-  const noMajority = indie && !['D', 'R', 'I'].some(p => (ev[p] || 0) >= 270);
+  const noMajority = (indie || !!ev.T) && !Object.keys(ev).some(p => (ev[p] || 0) >= electoral(state.year).toWin);
   const thirdParty = {};
   for (const t of activeThirdParty(state)) {
     let w = 0, sum = 0;
@@ -142,7 +158,7 @@ export function electionNight(state, rand) {
     for (const st of e.states) { sum += results[st.code].shares.I * st.ev; w += st.ev; }
     thirdParty.indie = sum / w;
   }
-  return { results, ev, winner, tie: !indie && ev.D === ev.R, noMajority, thirdParty };
+  return { results, ev, winner, tie: !indie && !ev.T && ev.D === ev.R, noMajority, thirdParty };
 }
 
 // Mutates state.
@@ -151,13 +167,13 @@ export function finishElection(state, rand) {
   const night = electionNight(state, rand);
   state.results = night;
   state.phase = 'results';
-  const nomineeOf = p => (p === 'I' ? state.candidates[state.playerId] : state.candidates[state.nominees[p]]);
+  const nomineeOf = p => (p === 'I' ? state.candidates[state.playerId] : p === 'T' ? { name: carrierOf(state)?.name || 'The third party' } : state.candidates[state.nominees[p]]);
   const winnerName = nomineeOf(night.winner).name;
   const won = night.winner === state.playerParty;
-  const tieNote = night.tie ? ' The Electoral College ties 269–269 and the House decides.' : '';
+  const tieNote = night.tie ? ` The Electoral College ties ${night.ev.D}–${night.ev.R} and the House decides.` : '';
   const others = Object.keys(night.ev).filter(p => p !== night.winner).sort((a, b) => night.ev[b] - night.ev[a]);
   const score = [night.winner, ...others].map(p => night.ev[p]).join('–');
-  const houseNote = night.noMajority ? ` No one reached 270 electoral votes, so the House chose, and the ${e.parties[e.houseControl]} House picked its nominee.` : '';
+  const houseNote = night.noMajority ? ` No one reached ${electoral(state.year).toWin} electoral votes, so the House chose, and the ${e.parties[e.houseControl]} House picked its nominee.` : '';
   state.outcome = { type: won ? 'won' : 'lost', text: `${winnerName} wins the presidency, ${score}.${tieNote}${houseNote}` };
   log(state, `Election Day ${e.electionDay}: ${state.outcome.text}`);
 }

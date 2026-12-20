@@ -300,3 +300,4 @@ details.faq p { margin: .4rem 0 0; }
 .achievements summary h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; }
 .achievements li.got b { color: #1d7a3e; }
 .odds { font-size: .92rem; background: var(--paper, #f4f6fa); border-radius: 10px; padding: .5rem .7rem; }
+.usmap .st.none { fill: #fafbfc; stroke-dasharray: 3 3; pointer-events: none; }

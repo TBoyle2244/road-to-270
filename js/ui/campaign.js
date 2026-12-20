@@ -1,4 +1,5 @@
 import { getElection } from '../data/index.js';
+import { electoral } from '../engine/era.js';
 import { ACTION_LABELS, COST, NEEDS_TARGET, planSlots, slotCost, budgetLeft, projectedMoney, weeklyCost } from '../engine/actions.js';
 import { ACTIONS_PER_WEEK } from '../engine/state.js';
 import { nationalMargin, generalMargin, thirdPartyShare, activeThirdParty } from '../engine/general.js';
@@ -63,7 +64,7 @@ function campaignTab(app) {
   const race = indie ? indieRace(g) : null;
   const status = indie
     ? `<p>Independent candidate. Running mate: <b>${esc(g.vp.I?.name || `you pick after the conventions (${fmtShort(indieVpDate(g))})`)}</b></p>
-       <p>National race: <b>you ${race.pct.I.toFixed(0)}%</b> · D ${race.pct.D.toFixed(0)}% · R ${race.pct.R.toFixed(0)}%. You lead in states worth <b>${race.ev.I}</b> electoral votes (270 to win).</p>
+       <p>National race: <b>you ${race.pct.I.toFixed(0)}%</b> · D ${race.pct.D.toFixed(0)}% · R ${race.pct.R.toFixed(0)}%. You lead in states worth <b>${race.ev.I}</b> electoral votes (${electoral(game.year).toWin} to win).</p>
        <p>${race.pct.I >= INDIE.debateGate ? 'You poll high enough for the fall debates.' : `You need ${INDIE.debateGate}% nationally to get into the fall debates.`} On the ballot in ${e.states.filter(s => onBallot(g, s.code)).length} of ${e.states.length} states.</p>`
     : general
     ? `<p>${partyName(me.party)} nominee. Running mate: <b>${esc(g.vp[me.party]?.name || '—')}</b></p>
@@ -213,7 +214,7 @@ function pollsTab(g) {
       <div class="next"><span>${esc(g.candidates[g.playerId].name)} (you)</span><b style="color:#7a3fa8">${r.pct.I.toFixed(1)}%</b></div>
       <div class="next"><span>${esc(g.candidates[v.nominees.D]?.name || 'Democrat')}${g.nominees.D ? '' : ' (likely)'}</span><b style="color:var(--dem)">${r.pct.D.toFixed(1)}%</b></div>
       <div class="next"><span>${esc(g.candidates[v.nominees.R]?.name || 'Republican')}${g.nominees.R ? '' : ' (likely)'}</span><b style="color:var(--rep)">${r.pct.R.toFixed(1)}%</b></div>
-      <p class="muted">Electoral votes if the election were today: you ${r.ev.I}, D ${r.ev.D}, R ${r.ev.R}. 270 wins; if no one gets 270, the House picks.</p></section>
+      <p class="muted">Electoral votes if the election were today: you ${r.ev.I}, D ${r.ev.D}, R ${r.ev.R}. ${electoral(game.year).toWin} wins; if no one gets ${electoral(game.year).toWin}, the House picks.</p></section>
       <section class="card"><h2>Your best states</h2>${rows.map(({ st, sh, gap }) =>
         `<div class="next"><span>${esc(st.name)} (${st.ev})${onBallot(g, st.code) ? '' : ' · not on ballot'}</span><b style="color:${gap < 0 ? '#7a3fa8' : 'inherit'}">you ${sh.I.toFixed(0)}% · ${gap < 0 ? `lead by ${(-gap).toFixed(0)}` : `${gap.toFixed(0)} behind`}</b></div>`).join('')}</section>
       ${['D', 'R'].map(p => `<section class="card"><h2>${partyName(p)} race</h2>${bars(g, Object.entries(g.polls?.[p]?.national || {}).sort((a, b) => b[1] - a[1]).map(([id, val]) => ({ id, value: val, label: `${val.toFixed(0)}%` })), 60)}</section>`).join('')}`;
