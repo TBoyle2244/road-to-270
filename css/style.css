@@ -46,6 +46,10 @@ select, input { min-height: 44px; border: 2px solid var(--line); border-radius: 
 .pin { --c: var(--dem); width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%), var(--c); color: #fff; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px var(--c), 0 3px 0 rgba(23,36,74,.35); font: 800 .95rem/1 var(--slab); text-transform: uppercase; letter-spacing: .02em; padding: 0 8px; text-align: center; }
 .pin.sm { width: 40px; height: 40px; font-size: .42rem; letter-spacing: 0; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--c), 0 2px 0 rgba(23,36,74,.3); padding: 0 3px; }
 .pin.out { filter: grayscale(1); opacity: .5; }
+.pin.long { font-size: .78rem; letter-spacing: 0; }
+.pin.xlong { font-size: .62rem; letter-spacing: 0; }
+.pin.sm.long, .pin.md.long { font-size: .36rem; }
+.pin.sm.xlong, .pin.md.xlong { font-size: .3rem; }
 .badge-pick[aria-pressed="true"] .pin { outline: 4px solid var(--gold); outline-offset: 3px; }
 
 /* Header */

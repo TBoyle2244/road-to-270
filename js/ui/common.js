@@ -27,7 +27,9 @@ export const lastName = name => {
 export function pin(game, id, size = '') {
   const c = game.candidates[id];
   const out = !c.active && game.phase !== 'general' && game.phase !== 'results';
-  return `<span class="pin ${size} ${out ? 'out' : ''}" style="--c:${colorOf(game, id)}" aria-hidden="true">${esc(lastName(c.name))}</span>`;
+  const name = lastName(c.name);
+  const fit = name.length > 9 ? 'xlong' : name.length > 6 ? 'long' : ''; // shrink long names so they fit the button
+  return `<span class="pin ${size} ${fit} ${out ? 'out' : ''}" style="--c:${colorOf(game, id)}" aria-hidden="true">${esc(name)}</span>`;
 }
 
 export const fmtDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

@@ -35,6 +35,7 @@ export default {
 
   realNominees: { D: { name: 'George McGovern', vp: 'Sargent Shriver' }, R: { name: 'Richard Nixon', vp: 'Spiro Agnew' } },
   realWinners: { AL: 'R', AK: 'R', AZ: 'R', AR: 'R', CA: 'R', CO: 'R', CT: 'R', DE: 'R', DC: 'D', FL: 'R', GA: 'R', HI: 'R', ID: 'R', IL: 'R', IN: 'R', IA: 'R', KS: 'R', KY: 'R', LA: 'R', ME: 'R', MD: 'R', MA: 'D', MI: 'R', MN: 'R', MS: 'R', MO: 'R', MT: 'R', NE: 'R', NV: 'R', NH: 'R', NJ: 'R', NM: 'R', NY: 'R', NC: 'R', ND: 'R', OH: 'R', OK: 'R', OR: 'R', PA: 'R', RI: 'R', SC: 'R', SD: 'R', TN: 'R', TX: 'R', UT: 'R', VT: 'R', VA: 'R', WA: 'R', WV: 'R', WI: 'R', WY: 'R' },
+  realElectoral: { D: 17, R: 520 }, // the real electoral vote, including split and faithless electors
   historicalResult: 'In real life, President Nixon beat George McGovern 520 to 17 electoral votes and 60.7% to 37.5%, winning every state but Massachusetts. One Virginia elector voted for the Libertarian John Hospers. Five months earlier, burglars tied to Nixon\'s campaign had been arrested at the Watergate; the scandal forced him to resign in 1974.',
   blurb: 'Vietnam is still going, President Nixon has just opened the door to China, and the Democrats are running under new rules that put the nomination in the hands of primary voters. Front-runner Ed Muskie faces George McGovern\'s antiwar army, Hubert Humphrey\'s old coalition, and George Wallace, back as a Democrat. Shirley Chisholm is the first Black woman to seek a major party\'s nomination.',
 

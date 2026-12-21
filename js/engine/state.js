@@ -42,7 +42,7 @@ export function newGame({ year, party, playerId, custom, seed = Date.now() % 214
   // Uncommitted delegates are held by a bloc that never campaigns and picks a side at the convention.
   for (const [party, ideology] of [['D', -30], ['R', 40]]) {
     candidates[`uncommitted-${party}`] = { ...makeCandidate({ id: `uncommitted-${party}`, name: 'Uncommitted delegates', party, home: e.states[0].code,
-      ideology, ratings: { money: 1, charisma: 1, organization: 1, debate: 1 } }, e.startDate, e), active: false, exitReason: 'uncommitted', uncommitted: true };
+      ideology: e.uncommittedIdeology?.[party] ?? ideology, ratings: { money: 1, charisma: 1, organization: 1, debate: 1 } }, e.startDate, e), active: false, exitReason: 'uncommitted', uncommitted: true };
   }
   let pid = playerId;
   if (custom) {

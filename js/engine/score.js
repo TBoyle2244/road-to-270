@@ -4,6 +4,8 @@ import { getElection } from '../data/index.js';
 // Electoral votes a side really won (by the game's state map; independents really won none).
 export function realEV(year, side) {
   const e = getElection(year);
+  // The real count when faithless or unpledged electors split a state the game counts whole.
+  if (e.realElectoral?.[side] != null) return e.realElectoral[side];
   return e.states.filter(s => e.realWinners?.[s.code] === side).reduce((a, s) => a + s.ev, 0);
 }
 

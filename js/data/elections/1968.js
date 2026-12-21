@@ -34,6 +34,7 @@ export default {
 
   realNominees: { D: { name: 'Hubert Humphrey', vp: 'Edmund Muskie' }, R: { name: 'Richard Nixon', vp: 'Spiro Agnew' } },
   realWinners: { AL: 'T', AK: 'R', AZ: 'R', AR: 'T', CA: 'R', CO: 'R', CT: 'D', DE: 'R', DC: 'D', FL: 'R', GA: 'T', HI: 'D', ID: 'R', IL: 'R', IN: 'R', IA: 'R', KS: 'R', KY: 'R', LA: 'T', ME: 'D', MD: 'D', MA: 'D', MI: 'D', MN: 'D', MS: 'T', MO: 'R', MT: 'R', NE: 'R', NV: 'R', NH: 'R', NJ: 'R', NM: 'R', NY: 'D', NC: 'R', ND: 'R', OH: 'R', OK: 'R', OR: 'R', PA: 'D', RI: 'D', SC: 'R', SD: 'R', TN: 'R', TX: 'D', UT: 'R', VT: 'R', VA: 'R', WA: 'D', WV: 'D', WI: 'R', WY: 'R' },
+  realElectoral: { D: 191, R: 301, T: 46 }, // the real electoral vote, including split and faithless electors
   historicalResult: 'In real life, Richard Nixon beat Vice President Hubert Humphrey 301 to 191 electoral votes, 43.4% to 42.7%. George Wallace won 13.5% and carried five Southern states with 46 electoral votes. Humphrey had not run in a single primary.',
   blurb: 'The country is at war in Vietnam and at war with itself. President Johnson is running for a second full term, but Senator Eugene McCarthy is challenging him over the war, and Robert Kennedy is weighing a run. Richard Nixon is attempting a comeback. Governor George Wallace of Alabama is building a third party.',
 

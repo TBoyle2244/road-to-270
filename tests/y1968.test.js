@@ -21,7 +21,7 @@ const fall = seed => {
 test('1968 validates with real totals; Wallace really carried five states', () => {
   assert.deepEqual(validateElection(e), []);
   assert.equal(electoral(1968).toWin, 270);
-  assert.equal(realEV(1968, 'T'), 45, 'AL, AR, GA, LA, MS (plus one faithless NC elector in real life)');
+  assert.equal(realEV(1968, 'T'), 46, 'AL, AR, GA, LA, MS plus one faithless North Carolina elector');
   assert.equal(e.calendar.filter(c => c.party === 'R').reduce((a, c) => a + c.delegates, 0), 1325);
   assert.ok(e.calendar.filter(c => c.rule === 'uncommitted').length > 60, 'most delegates were picked by party leaders');
 });
