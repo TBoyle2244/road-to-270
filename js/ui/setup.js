@@ -1,5 +1,5 @@
 import { getElection, YEARS } from '../data/index.js';
-import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink } from './common.js';
+import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink, pinFit } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 import { getPrefs } from './prefs.js';
 import { loadRecords, loadProgress } from './records.js';
@@ -58,7 +58,7 @@ export function renderSetup(app, hasSave) {
       ${su.party === 'I' ? '<p class="muted">No party, no primaries, no public money. You campaign for November all year, get your name on each state\'s ballot, and try to win states three ways.</p>' : ''}
       <div class="field">
         ${list.map((c, i) => `<button class="badge-pick" data-act="pick" data-id="${c.id}" aria-pressed="${su.pick === c.id}">
-          <span class="pin" style="--c:${colors[su.party][i % colors[su.party].length]}">${esc(lastName(c.name))}</span>${esc(c.name)}</button>`).join('')}
+          <span class="pin ${pinFit(lastName(c.name))}" style="--c:${colors[su.party][i % colors[su.party].length]}">${esc(lastName(c.name))}</span>${esc(c.name)}</button>`).join('')}
         <button class="badge-pick" data-act="pick" data-id="custom" aria-pressed="${su.pick === 'custom'}">
           <span class="pin" style="--c:#d4951a">You</span>Create your own</button>
       </div>

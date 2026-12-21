@@ -50,6 +50,8 @@ select, input { min-height: 44px; border: 2px solid var(--line); border-radius: 
 .pin.xlong { font-size: .62rem; letter-spacing: 0; }
 .pin.sm.long, .pin.md.long { font-size: .36rem; }
 .pin.sm.xlong, .pin.md.xlong { font-size: .3rem; }
+.pin.xxlong { font-size: .55rem; }
+.pin.sm.xxlong, .pin.md.xxlong { font-size: .27rem; }
 .badge-pick[aria-pressed="true"] .pin { outline: 4px solid var(--gold); outline-offset: 3px; }
 
 /* Header */
