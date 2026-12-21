@@ -168,7 +168,7 @@ export function faqFor(year = YEARS[0]) {
   ['How do I put it on my home screen?', 'In Safari, tap Share, then Add to Home Screen.'],
   ['How do I know I have the newest version?', `The version number is at the bottom of the start screen and on the Team tab. Tap "Check for updates" on the start screen; if a newer version is out, tap "Update now" and the game reloads with the new version. This guide is for version ${VERSION}.`],
   ['Does it work without WiFi?', 'Yes, after you have opened it once while online. The game saves a copy of itself on your phone, so it opens and plays in airplane mode. Only "Check for updates" needs a connection, and the fonts fall back to your phone\'s own.'],
-  ['Which years can I play?', `${YEARS.join(', ')} for now. Other years from 1972 to 2024 are planned.`],
+  ['Which years can I play?', `${YEARS.join(', ')}. The elections from 1900 to 1960 are being added one at a time.`],
 ];
 }
 

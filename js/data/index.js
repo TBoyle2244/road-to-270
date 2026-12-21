@@ -1,3 +1,4 @@
+import e1964 from './elections/1964.js';
 import e1968 from './elections/1968.js';
 import e1972 from './elections/1972.js';
 import e1976 from './elections/1976.js';
@@ -14,7 +15,7 @@ import e2016 from './elections/2016.js';
 import e2020 from './elections/2020.js';
 import e2024 from './elections/2024.js';
 
-const ELECTIONS = { 1968: e1968, 1972: e1972, 1976: e1976, 1980: e1980, 1984: e1984, 1988: e1988, 1992: e1992, 1996: e1996, 2000: e2000, 2004: e2004, 2008: e2008, 2012: e2012, 2016: e2016, 2020: e2020, 2024: e2024 };
+const ELECTIONS = { 1964: e1964, 1968: e1968, 1972: e1972, 1976: e1976, 1980: e1980, 1984: e1984, 1988: e1988, 1992: e1992, 1996: e1996, 2000: e2000, 2004: e2004, 2008: e2008, 2012: e2012, 2016: e2016, 2020: e2020, 2024: e2024 };
 
 export const YEARS = Object.keys(ELECTIONS).map(Number).sort((a, b) => a - b);
 
