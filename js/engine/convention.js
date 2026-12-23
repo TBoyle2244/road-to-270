@@ -45,7 +45,10 @@ export function runConventionInPlace(state, party, rand) {
   // Democrats needed two-thirds of the delegates until 1936 (nominationShare in the data).
   const need = e.nominationShare?.[party] ? Math.ceil(total * e.nominationShare[party]) : Math.min(e.delegatesToWin[party], Math.floor(total / 2) + 1);
   let contenders = inParty.filter(c => c.active && c.delegates > 0).map(c => c.id);
-  if (!contenders.length) contenders = inParty.sort((a, b) => b.delegates - a.delegates).slice(0, 2).map(c => c.id);
+  // No one won delegates outright (1948: every Democratic delegation went uncommitted): the active candidates contend,
+  // never the uncommitted bloc itself.
+  if (!contenders.length) contenders = inParty.filter(c => c.active && !c.uncommitted).map(c => c.id);
+  if (!contenders.length) contenders = inParty.filter(c => !c.uncommitted).sort((a, b) => b.delegates - a.delegates).slice(0, 2).map(c => c.id);
 
   const leader = () => contenders.reduce((a, b) =>
     pool[b] > pool[a] || (pool[b] === pool[a] && cands[b].momentum > cands[a].momentum) ? b : a);
