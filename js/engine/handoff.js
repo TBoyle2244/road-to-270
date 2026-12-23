@@ -11,7 +11,7 @@ export function handoffInPlace(state, force = false) {
   if (!h || state.handoffDone || (!force && state.date < h.date)) return false;
   const from = state.candidates[h.from], to = state.candidates[h.to];
   if (!from || !to) return false;
-  if (from.id === state.playerId && !force) return false; // the player decides through an event
+  if (from.id === state.playerId && from.active && !force) return false; // an active player decides through an event
   state.handoffDone = true;
   if (!from.active) { // already out (1968: Johnson withdrew a month before Humphrey entered): the heir just enters
     if (to.active || to.exitReason) return false;

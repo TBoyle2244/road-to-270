@@ -15,7 +15,7 @@ for (const year of years.length ? years : YEARS) {
   const e = getElection(year);
   const realWinner = realEV(year, 'D') > realEV(year, 'R') ? 'D' : 'R';
   // Watch as a minor real candidate who sits out, so every real contender is run by the computer.
-  const extra = e.candidates.filter(c => c.historicalExit).sort((a, b) => a.historicalExit.localeCompare(b.historicalExit))[0] || e.candidates[e.candidates.length - 1];
+  const extra = e.candidates.filter(c => c.historicalExit && c.id !== e.handoff?.from).sort((a, b) => a.historicalExit.localeCompare(b.historicalExit))[0] || e.candidates[e.candidates.length - 1];
   let repeat = 0, nominees = 0, done = 0;
   for (let seed = 1; seed <= N; seed++) {
     const g = newGame({ year, party: extra.party, playerId: extra.id, seed: seed * 7919 });
