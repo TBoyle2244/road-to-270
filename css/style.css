@@ -54,13 +54,14 @@ select, input { min-height: 44px; border: 2px solid var(--line); border-radius: 
 .pin.sm.xxlong, .pin.md.xxlong { font-size: .27rem; }
 .badge-pick[aria-pressed="true"] .pin { outline: 4px solid var(--gold); outline-offset: 3px; }
 
-/* Header */
-.top { position: sticky; top: 0; z-index: 5; background: var(--navy); color: #fff; padding: .6rem 1rem; display: flex; align-items: center; gap: .75rem; }
+/* Header and tabs stick together, so the tabs stay below the header however tall it gets */
+.masthead { position: sticky; top: 0; z-index: 5; }
+.top { background: var(--navy); color: #fff; padding: .6rem 1rem; display: flex; align-items: center; gap: .75rem; }
 .top .when { flex: 1; }
 .top .when b { font-family: var(--slab); font-size: 1.05rem; display: block; }
 .top .when span { font-size: .8rem; opacity: .8; }
-.top .cash { font: 700 1.1rem var(--slab); }
-.tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 56px; z-index: 4; }
+.top .cash { font: 700 1.1rem var(--slab); white-space: nowrap; flex: none; }
+.tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--line); }
 .tabs button { flex: 1; padding: .5rem .2rem; font-size: .9rem; border: 0; border-radius: 0; background: none; border-bottom: 3px solid transparent; font-weight: 600; }
 .tabs button.on { border-bottom-color: var(--gold); }
 
@@ -197,6 +198,16 @@ h1 { font-weight: 700; text-transform: uppercase; }
 }
 
 .top .help { min-height: 36px; width: 36px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: transparent; color: #fff; font: 700 1rem var(--slab); flex: none; }
+/* Header buttons: music, sound effects, help */
+.top { gap: .5rem; padding-left: .6rem; padding-right: .6rem; }
+.top .when { min-width: 0; }
+.top-btns { display: flex; gap: .25rem; flex: none; }
+.top .snd { position: relative; width: 32px; min-height: 36px; padding: 0; display: grid; place-items: center; border: 2px solid #fff; border-radius: 8px; background: transparent; color: #fff; }
+.top .snd[aria-pressed="false"] { border-style: dashed; }
+.top .snd[aria-pressed="false"]::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 3px; margin-top: -1.5px; background: currentColor; box-shadow: 0 0 0 1.5px #0e1630; transform: rotate(-45deg); }
+.sheet-sound { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+.sound-row { margin: .75rem; }
+.sheet-sound button, .sound-row button, .title .years button { font-size: .9rem; }
 details.guide summary, details.faq summary { cursor: pointer; list-style: none; }
 details.guide summary::-webkit-details-marker, details.faq summary::-webkit-details-marker { display: none; }
 details.guide summary h2 { display: flex; justify-content: space-between; align-items: center; margin: 0; }

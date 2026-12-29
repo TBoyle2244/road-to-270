@@ -1,5 +1,5 @@
 import { getElection } from '../data/index.js';
-import { esc, fmtDate, partyName, pin, helpLink, I_COLOR } from './common.js';
+import { esc, fmtDate, partyName, pin, helpLink, I_COLOR, soundButtons } from './common.js';
 
 const T_COLOR = '#d98a1c'; // a third party that carries states
 import { usMap } from './board.js';
@@ -45,7 +45,7 @@ export function electionNight(game, step) {
   }
   const D = game.candidates[game.nominees.D], R = game.candidates[game.nominees.R];
   const done = step >= steps.length - 1;
-  return `<div class="bunting"></div><section class="card">
+  return `<section class="card">
     <div class="dateline">${fmtDate(e.electionDay)} · ${cur.label}</div>
     <h1>Election night ${helpLink('general')}</h1>
     <p><b style="color:var(--dem)">${esc(D.name)} ${ev.D}</b> · <b style="color:var(--rep)">${esc(R.name)} ${ev.R}</b>${indie ? ` · <b style="color:${I_COLOR}">${esc(game.candidates[game.playerId].name)} ${ev.I}</b>` : ''}${T ? ` · <b style="color:${T_COLOR}">${esc(T.name)} ${ev.T}</b>` : ''} <span class="muted">(${electoral(game.year).toWin} to win)</span></p>
@@ -60,7 +60,7 @@ export function electionNight(game, step) {
 
 export const nightLength = game => nightSteps(game).length;
 
-export function resultsScreen(game) {
+export function resultsScreen(game, sound) {
   const e = getElection(game.year);
   const me = game.candidates[game.playerId];
   const o = game.outcome || { type: 'lost', text: '' };
@@ -91,6 +91,7 @@ export function resultsScreen(game) {
     ${loadPrevious() && game.phase === 'results' && !game.results ? '<button style="width:100%" data-act="go-back">Go back one week and try again</button>' : ''}
     <button class="primary" style="width:100%" data-act="new">Start a new campaign</button>
     <button style="width:100%" data-act="tab" data-tab="news">Read the campaign news</button>
+    ${soundButtons(sound)}
   </div>`;
 }
 

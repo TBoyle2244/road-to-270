@@ -32,7 +32,10 @@ let nightTimer = null;
 
 import { VERSION } from './version.js';
 import { createSound } from './sound/kit.js';
-import { SONGS, FX } from './sound/sounds.js';
+import { SONGS, FX, ACTION_SOUND, phoneFor, nightCue } from './sound/sounds.js';
+import { soundButtons, soundText } from './ui/common.js';
+import { nightSteps } from './engine/night.js';
+import { electoral } from './engine/era.js';
 
 const sound = createSound({ key: 'road-to-270', songs: SONGS, fx: FX });
 app.sound = sound.on;
@@ -48,7 +51,11 @@ function playMusic(g) {
 }
 const endMusic = g => [g.outcome?.type === 'won' ? 'win' : 'lose', 'office'];
 
-const ACTION_SOUND = { fundraise: 'money', campaignState: 'rally', runAds: 'ad', attackAds: 'ad', nationalAd: 'ad' };
+// Another event is waiting right after the one just answered: ring again, softly
+function ringAgain() {
+  const g = app.game;
+  if (!app.reveal && !app.summary && g.pending.length) setTimeout(() => { if (app.game === g) sound.sfx(phoneFor(g.year), 0); }, 350);
+}
 const OPENS = new Set(['tab', 'state', 'sheet', 'guide', 'guide-close', 'surr-pick', 'mapParty', 'results', 'summary-ok']);
 // The sound for what a tap just did: b = before, app = after
 function tapSound(act, b) {
@@ -56,9 +63,12 @@ function tapSound(act, b) {
   if (app.queue.length > b.queued) return sound.sfx(ACTION_SOUND[app.queue.at(-1).action] || 'plan', 0.4);
   if (act === 'unqueue' || (app.flash && !app.flash.ok)) return sound.sfx('undo');
   if (act === 'start') return sound.sfx('rally', 0.7);
-  if (act === 'vp' || act === 'floor') return sound.sfx('gavel');
+  if (act === 'vp') return sound.sfx('rally', 0.5);
+  // a floor move that ends in the running mate pick has its gavel in the 'convention' sound
+  if (act === 'floor') return g.awaitingVp && !g.floor ? undefined : sound.sfx('gavel');
   if (act === 'end-week' && g !== b.game) return weekSound(b.game, g);
-  if (act === 'summary-ok' && g?.pending.length) return sound.sfx('phone');
+  if (act === 'summary-ok' && g?.pending.length) return sound.sfx(phoneFor(g.year));
+  if (act === 'choose' || act === 'reveal-ok') ringAgain();
   const debate = g?.liveDebate?.result;
   if (debate && !b.debate) return sound.sfx(debate.winner === g.playerId ? 'rally' : 'applause', 0.6);
   if (act === 'choose' || act === 'debate') return sound.sfx('plan');
@@ -115,10 +125,14 @@ function render() {
   const g = app.game;
   const yr = app.screen === 'setup' ? app.setup?.year : g?.year || app.setup?.year;
   const era = html => (yr ? eraText(html, yr) : html);
-  if (app.screen === 'guide') root.innerHTML = era(guideScreen(!!g, app.guideFocus, g?.year || app.setup?.year));
+  if (app.screen === 'guide') root.innerHTML = era(guideScreen(!!g, app.guideFocus, g?.year || app.setup?.year, sound.on));
   else if (app.screen === 'setup') root.innerHTML = renderSetup(app, !!loadGame());
-  else if (app.screen === 'night') root.innerHTML = era(electionNight(g, app.night));
-  else if (app.screen === 'results' && app.tab !== 'news') root.innerHTML = era(resultsScreen(g));
+  else if (app.screen === 'night') {
+    // The switches sit above the part that redraws, so a tap on them is never lost
+    if (!document.getElementById('night-body')) root.innerHTML = `<div class="bunting"></div><div class="sound-row">${soundButtons(sound.on)}</div><div id="night-body"></div>`;
+    document.getElementById('night-body').innerHTML = era(electionNight(g, app.night));
+  }
+  else if (app.screen === 'results' && app.tab !== 'news') root.innerHTML = era(resultsScreen(g, sound.on));
   else root.innerHTML = era(renderGame(app));
 
   // Modal priority: things the game is waiting on first.
@@ -138,9 +152,45 @@ function render() {
     app.flash = null;
   }
   playMusic(g);
-  modal.innerHTML = g ? eraText(sheet, g.year) : sheet;
+  // Every sheet gets the sound switches at the bottom
+  const html = sheet && (g ? eraText(sheet, g.year) : sheet).replace(/<\/div>\s*$/, `<div class="sheet-sound">${soundButtons(sound.on)}</div></div>`);
+  modal.innerHTML = html;
   modal.hidden = !sheet;
   if (sheet) modal.querySelector('button')?.focus();
+  conventionSound(g);
+  chime(g);
+}
+
+// Gavel and crowd, once, when the floor fight or the running mate pick first appears
+function conventionSound(g) {
+  if (!g?.floor && !g?.awaitingVp) { app.convention = null; return; }
+  const shown = app.screen === 'game' && !app.summary && !app.reveal && !g.pending.length && g.pendingDebate == null && !g.liveDebate;
+  const which = g.floor ? 'floor' : 'vp';
+  if (!shown || app.convention === which) return;
+  app.convention = which;
+  sound.sfx('convention');
+}
+
+// New achievements, once, the first time the results show. Waits for the ending cheer to finish.
+function chime(g) {
+  if (app.screen !== 'results' || !g?.chime) return;
+  delete g.chime;
+  saveGame(g);
+  const wait = Math.max(1200, app.endingUntil ? app.endingUntil + 200 - performance.now() : 0);
+  setTimeout(() => { if (app.game === g) sound.sfx('achieve'); }, wait);
+}
+
+// The sound for going from one step of election night to another (from = null: nothing shown yet)
+const ENDINGS = { cheer: 2400, softGroan: 1200, rollCheer: 3100, rollGroan: 2100 };
+function nightSound(from, to, wait = 0) {
+  const g = app.game;
+  const steps = nightSteps(g);
+  const ev = Object.fromEntries(getElection(g.year).states.map(s => [s.code, s.ev]));
+  const last = steps.length - 1;
+  const cue = nightCue(from == null ? null : steps[from], steps[Math.min(to, last)], { side: g.playerParty, toWin: electoral(g.year).toWin, evOf: code => ev[code], won: g.outcome?.type === 'won' });
+  if (ENDINGS[cue.name]) app.endingUntil = performance.now() + wait + ENDINGS[cue.name];
+  // after the redraw, so a change of music does not undo the dip under a long sound
+  setTimeout(() => { if (app.game === g && app.screen !== 'setup') sound.sfx(cue.name, cue.size); }, wait);
 }
 
 function foldSheet(g, after) {
@@ -161,7 +211,9 @@ function afterTurn() {
     try { g0.aftermath = simulateRest(g0); } catch { /* the end screen still works without it */ }
   }
   if (g0.results) recordGame(g0);
+  const first = !g0.achieved;
   recordAchievements(g0);
+  if (first && g0.achieved?.length) g0.chime = true;
   saveGame(app.game);
   const g = app.game;
   if (g.phase === 'results') {
@@ -175,13 +227,16 @@ function startNight() {
   app.screen = 'night';
   app.night = 0;
   clearInterval(nightTimer);
+  app.endingUntil = 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { app.night = nightLength(app.game); return; }
+  // straight to the end: wait for the week sound before the ending
+  if (reduce) { app.night = nightLength(app.game); nightSound(null, app.night, 1100); return; }
   nightTimer = setInterval(() => {
+    if (app.screen !== 'night') return; // the count waits while How to Play is open
     const before = app.night; app.night += 1;
-    if (before < nightLength(app.game) - 1) sound.sfx('called');
     if (app.night >= nightLength(app.game) - 1) clearInterval(nightTimer);
     render();
+    nightSound(before, app.night);
   }, 1300);
 }
 
@@ -281,7 +336,17 @@ const handlers = {
     if (getPrefs().history === 'after' && ev && !ev.game && ev.real?.length) app.reveal = { id: d.id, i: Number(d.i) };
   },
   'reveal-ok': () => { app.reveal = null; },
-  sound: d => { sound.toggle(d.which); if (d.which === 'fx') sound.sfx('plan'); },
+  sound: d => {
+    sound.toggle(d.which);
+    if (d.which === 'fx') sound.sfx('plan');
+    // update every switch where it is, so nothing redraws or loses its place
+    for (const b of document.querySelectorAll('[data-act=sound]')) {
+      const on = sound.on[b.dataset.which];
+      b.setAttribute('aria-pressed', on);
+      if (!b.classList.contains('snd')) { b.classList.toggle('on', on); b.textContent = soundText(b.dataset.which, on); }
+    }
+    return true;
+  },
   'history-mode': d => { setPref('history', d.mode); },
   debate: d => {
     const r = rng(app.game.seed, app.game.rngState);
@@ -305,7 +370,7 @@ const handlers = {
     return true;
   },
   vp: d => { app.game = pickVP(app.game, app.game.playerParty, d.id); phaseCheck(app.game); saveGame(app.game); },
-  'skip-night': () => { clearInterval(nightTimer); app.night = nightLength(app.game); },
+  'skip-night': () => { clearInterval(nightTimer); const from = app.night; app.night = nightLength(app.game); nightSound(from, app.night); },
   results: () => { app.screen = 'results'; app.tab = 'campaign'; scrollTo(0, 0); },
   'go-back': () => { const p = loadPrevious(); if (!p) return; app.game = p; app.queue = []; app.tab = 'campaign'; app.screen = 'game'; app.summary = null; saveGame(p); scrollTo(0, 0); },
   new: () => { clearSave(); app.game = null; app.setup = defaultSetup(); app.screen = 'setup'; app.tab = 'campaign'; scrollTo(0, 0); },

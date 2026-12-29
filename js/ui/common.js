@@ -43,5 +43,15 @@ export const partyName = p => (p === 'D' ? 'Democratic' : p === 'I' ? 'Independe
 export const helpLink = section => `<button class="qmark" data-act="guide" data-section="${section}" aria-label="How this works">?</button>`;
 
 // Music and sound effects switches. on = { music, fx }
-export const soundButtons = (on = { music: true, fx: true }) => `<div class="years diff">${[['music', 'Music'], ['fx', 'Sound effects']]
-  .map(([k, l]) => `<button data-act="sound" data-which="${k}" class="${on[k] ? 'on' : ''}" aria-pressed="${on[k]}">${l} ${on[k] ? 'on' : 'off'}</button>`).join('')}</div>`;
+const SOUND_NAMES = { music: 'Music', fx: 'Sound effects' };
+export const soundText = (k, on) => `${SOUND_NAMES[k]} ${on ? 'on' : 'off'}`;
+export const soundButtons = (on = { music: true, fx: true }) => `<div class="years diff">${['music', 'fx']
+  .map(k => `<button data-act="sound" data-which="${k}" class="${on[k] ? 'on' : ''}" aria-pressed="${on[k]}">${soundText(k, on[k])}</button>`).join('')}</div>`;
+
+// The two small switches in the header. A line through the picture means off (css).
+const ICONS = {
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  fx: '<path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/>',
+};
+export const soundSwitches = (on = { music: true, fx: true }) => ['music', 'fx']
+  .map(k => `<button class="snd" data-act="sound" data-which="${k}" aria-label="${SOUND_NAMES[k]}" aria-pressed="${on[k]}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICONS[k]}</svg></button>`).join('');

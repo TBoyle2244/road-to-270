@@ -10,7 +10,7 @@ import { DEBATE_ROUNDS } from '../engine/debatePlay.js';
 import { SUPER_PULL } from '../engine/primaries.js';
 const fmtDay = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 // How to Play guide and FAQ. Numbers here match the engine; update both together.
-import { esc } from './common.js';
+import { esc, soundButtons } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 import { VERSION, CHANGELOG } from '../version.js';
 import { money } from '../engine/util.js';
@@ -167,7 +167,7 @@ export function faqFor(year = YEARS[0]) {
   ['Does the game save?', 'Yes, automatically after every week, in your phone\'s browser. Open it again and tap "Continue saved campaign." Clearing Safari\'s website data erases the save.'],
   ['How do I put it on my home screen?', 'In Safari, tap Share, then Add to Home Screen.'],
   ['How do I know I have the newest version?', `The version number is at the bottom of the start screen and on the Team tab. Tap "Check for updates" on the start screen; if a newer version is out, tap "Update now" and the game reloads with the new version. This guide is for version ${VERSION}.`],
-  ['How do I turn the music or sounds off?', 'Use the Music and Sound effects buttons on the start screen or the Team tab. The game remembers your choice. If you hear nothing on an iPhone, check that the silent switch on the side is off and the volume is up. Sound starts after your first tap. The victory music is "America the Beautiful"; the rest was written for the game.'],
+  ['How do I turn the music or sounds off?', 'During a campaign, tap the music note or the speaker at the top of the screen, next to the ? button; a line through one means it is off. There are also Music and Sound effects buttons on the start screen, the Team tab, election night, the results screen, this guide and the bottom of every pop-up. The game remembers your choice. If you hear nothing on an iPhone, check that the silent switch on the side is off and the volume is up. Sound starts after your first tap. The victory music is "America the Beautiful"; the rest was written for the game.'],
   ['Does it work without WiFi?', 'Yes, after you have opened it once while online. The game saves a copy of itself on your phone, so it opens and plays in airplane mode. Only "Check for updates" needs a connection, and the fonts fall back to your phone\'s own.'],
   ['Which years can I play?', `${YEARS.join(', ')}. The elections from 1900 to 1952 are being added one at a time.`],
 ];
@@ -178,7 +178,7 @@ export const FAQ = faqFor();
 
 export const GUIDE_IDS = GUIDE.map(s => s.id);
 
-export function guideScreen(hasGame, focus = null, year = YEARS[0]) {
+export function guideScreen(hasGame, focus = null, year = YEARS[0], sound) {
   const open = GUIDE_IDS.includes(focus) ? focus : GUIDE_IDS[0];
   const sections = guideFor(year).map(s => `<details class="card guide" id="g-${s.id}" ${s.id === open ? 'open' : ''}>
     <summary><h2>${esc(s.title)}</h2></summary>
@@ -192,6 +192,7 @@ export function guideScreen(hasGame, focus = null, year = YEARS[0]) {
   <header class="title"><h1 style="font-size:2.6rem">How to play</h1>
     <p>${focus ? 'Here is how that part works. Tap any other section to open it.' : 'Tap a section to open it.'}</p>
     <button data-act="guide-close">${hasGame ? 'Back to the campaign' : 'Back'}</button></header>
+  <div class="sound-row">${soundButtons(sound)}</div>
   ${sections}
   <section class="card"><h2>FAQ</h2>${faq}</section>
   <section class="card" id="g-whatsnew"><h2>What's new</h2>${CHANGELOG.map(c => `<div class="gitem"><h3>Version ${esc(c.version)}</h3><p>${esc(c.notes)}</p></div>`).join('')}</section>

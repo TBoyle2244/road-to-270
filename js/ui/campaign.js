@@ -9,7 +9,7 @@ import { diff } from '../engine/difficulty.js';
 import { LIMITS } from '../engine/limits.js';
 import { finance, inGeneral } from '../engine/finance.js';
 import { VERSION } from '../version.js';
-import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink, soundButtons } from './common.js';
+import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink, soundButtons, soundSwitches } from './common.js';
 import { board, waitingFor, viewState, indieRace, indieStateShares } from './board.js';
 import { isIndie, onBallot, ballotDeadline, indieVpDate, INDIE } from '../engine/independent.js';
 import { issueRanking } from '../engine/issues.js';
@@ -36,14 +36,14 @@ export function renderGame(app) {
   const tab = app.tab;
   const left = ACTIONS_PER_WEEK - planSlots(g, me, app.queue);
   const body = tab === 'team' ? teamTab(app, left) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : board(app, left);
-  return `<header class="top">
+  return `<div class="masthead"><header class="top">
       ${pin(g, g.playerId, 'sm')}
       <div class="when"><b>${fmtDate(g.date)}</b><span>${waitingFor(g) ? `Nominee · ${partyName(waitingFor(g).party)} convention ${fmtShort(waitingFor(g).date)}` : PHASE[g.phase]} · in ${esc(placeInfo(g.year, me.location).name)}</span></div>
       <div class="cash" title="Campaign money">${money(me.money)}</div>
-      <button class="help" data-act="guide" aria-label="How to play">?</button>
+      <div class="top-btns">${soundSwitches(app.sound)}<button class="help" data-act="guide" aria-label="How to play">?</button></div>
     </header>
     <nav class="tabs">${[['campaign', 'Map'], ['issues', 'Issues'], ['team', 'Team'], ['polls', 'Polls'], ['news', 'News']].map(([t, l]) =>
-      `<button data-act="tab" data-tab="${t}" class="${tab === t ? 'on' : ''}" aria-pressed="${tab === t}">${l}</button>`).join('')}</nav>
+      `<button data-act="tab" data-tab="${t}" class="${tab === t ? 'on' : ''}" aria-pressed="${tab === t}">${l}</button>`).join('')}</nav></div>
     ${body}
     ${g.phase === 'results' ? '' : tray(app)}`;
 }

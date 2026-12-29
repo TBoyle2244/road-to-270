@@ -47,6 +47,37 @@ const crowd = (k, t, size, dur) => {
   k.noise(t, dur, 0.1 + size * 0.22, 900, 'bandpass', { a: 0.25, f2: 1300, room: true }); k.noise(t + 0.1, dur * 0.9, 0.05 + size * 0.1, 2600, 'bandpass', { a: 0.3 });
   for (let i = 0; i < 8 + size * 26; i++) k.noise(t + 0.1 + Math.random() * dur * 0.8, 0.03, 0.05 + size * 0.07, 1400 + Math.random() * 900, 'bandpass', { q: 1.5 });
 };
+const gavel = (k, t) => { for (const d of [0, 0.32, 0.64]) { k.slide(t + d, 420, 180, 0.09, 0.5, 'triangle', true); k.noise(t + d, 0.05, 0.3, 1500, 'bandpass', { room: true }); } };
+const either = (a, b) => (Math.random() < 0.5 ? a : b); // so a repeated sound is not identical every time
+const cheer = (k, t) => { crowd(k, t, 0.9, 2.3); for (const d of [0.35, 1.1]) k.slide(t + d, 1700 + Math.random() * 200, 2400, 0.25, 0.04); };
+const sigh = (k, t) => { k.noise(t, 1.1, 0.16, 520, 'bandpass', { f2: 300, a: 0.25, q: 1.4, room: true }); for (const f of [190, 241]) k.slide(t + 0.05, f, f * 0.75, 1, 0.04, 'sawtooth', true); };
+const drumHit = (k, t) => { k.note('roll', 'c4', t, 0.6, 0.18); k.note('kick', 'c4', t + 0.64, 0.2, 0.35); for (const n of ['c4', 'g4', 'c5']) k.note('brass', n, t + 0.64, 0.18, 0.18); };
+// A telephone ring is quieter when size is small (a second call right after the first)
+const loud = size => 0.6 + 0.4 * (size ?? 1);
+
+// Which sound each planned action makes
+export const ACTION_SOUND = { fundraise: 'money', campaignState: 'rally', runAds: 'ad', attackAds: 'ad', nationalAd: 'ad' };
+// Bell telephones until the early 1980s, electronic ones after
+export const phoneFor = year => (year >= 1984 ? 'phoneNew' : 'phone');
+
+// The one sound for a step of election night, compared with the step shown before it (null if none was).
+// side = the player's side (D, R or I), evOf = state code to electoral votes, won = the player won the election.
+export function nightCue(prev, cur, { side, toWin, evOf, won }) {
+  const before = prev?.called || {};
+  const reached = called => {
+    const total = {};
+    for (const [code, who] of Object.entries(called)) total[who] = (total[who] || 0) + evOf(code);
+    return Object.values(total).some(n => n >= toWin);
+  };
+  const decided = !reached(before) && reached(cur.called);
+  if (cur.final) return { name: decided ? (won ? 'rollCheer' : 'rollGroan') : won ? 'cheer' : 'softGroan' };
+  if (decided) return { name: 'decided' };
+  const fresh = Object.keys(cur.called).filter(code => !before[code]);
+  const mine = fresh.filter(code => cur.called[code] === side).reduce((n, code) => n + evOf(code), 0);
+  if (mine) return { name: 'calledUs', size: Math.min(1, mine / 60) };
+  return { name: fresh.length ? 'calledThem' : 'tick' };
+}
+
 // Each effect gets the instruments, the start time and sometimes a size from 0 to 1. It returns its length in seconds.
 export const FX = {
   tap: (k, t) => { k.noise(t, 0.03, 0.1, 2200, 'bandpass'); },
@@ -56,11 +87,21 @@ export const FX = {
   money: (k, t) => { [0, 0.07, 0.14].forEach((d, i) => { k.slide(t + d, 2300 + i * 500, 2250 + i * 500, 0.22, 0.12, 'triangle'); }); k.noise(t + 0.2, 0.12, 0.12, 5000, 'highpass'); },
   rally: (k, t, size = 0.5) => { crowd(k, t, size, 1.5); return 1.6; },
   ad: (k, t) => { ['c5', 'e5', 'g5'].forEach((n, i) => k.note('organ', n, t + i * 0.12, 0.2, 0.22)); },
-  phone: (k, t) => { for (const s of [0, 0.42]) for (let i = 0; i < 7; i++) k.slide(t + s + i * 0.045, i % 2 ? 1320 : 1060, i % 2 ? 1320 : 1060, 0.06, 0.13, 'triangle'); },
+  phone: (k, t, size) => { for (const s of [0, 0.42]) for (let i = 0; i < 7; i++) k.slide(t + s + i * 0.045, i % 2 ? 1320 : 1060, i % 2 ? 1320 : 1060, 0.06, 0.13 * loud(size), 'triangle'); },
+  phoneNew: (k, t, size) => { for (const s of [0, 0.4]) for (let i = 0; i < 8; i++) { const f = i % 2 ? 1180 : 940; k.slide(t + s + i * 0.032, f, f, 0.045, 0.09 * loud(size)); } },
   week: (k, t) => { for (let i = 0; i < 9; i++) k.noise(t + i * 0.055 + Math.random() * 0.02, 0.025, 0.16, 2600, 'bandpass', { q: 2 }); k.slide(t + 0.58, 2100, 2080, 0.5, 0.14, 'triangle'); k.noise(t + 0.7, 0.2, 0.12, 900, 'bandpass', { f2: 3000, a: 0.08 }); },
-  gavel: (k, t) => { for (const d of [0, 0.32, 0.64]) { k.slide(t + d, 420, 180, 0.09, 0.5, 'triangle', true); k.noise(t + d, 0.05, 0.3, 1500, 'bandpass', { room: true }); } },
+  gavel,
+  convention: (k, t) => { gavel(k, t); crowd(k, t + 0.85, 0.45, 1.8); return 2.8; },
   applause: (k, t) => { crowd(k, t, 0.35, 1.3); return 1.4; },
   groan: (k, t) => { k.noise(t, 1.1, 0.24, 520, 'bandpass', { f2: 300, a: 0.2, q: 1.4, room: true }); for (const f of [190, 214, 241]) k.slide(t + 0.05, f, f * 0.72, 1, 0.06, 'sawtooth', true); return 1.2; },
-  called: (k, t) => { k.note('organ', 'g5', t, 0.1, 0.2); k.note('organ', 'c6', t + 0.11, 0.25, 0.22); },
+  // Election night. The ordinary steps stay under a second: the next one is 1.3 seconds away.
+  calledUs: (k, t, size = 0.3) => { const [a, b] = either(['g5', 'c6'], ['f5', 'a#5']); k.note('organ', a, t, 0.1, 0.2); k.note('organ', b, t + 0.11, 0.25, 0.22); crowd(k, t + 0.05, 0.05 + size * 0.3, 0.7); return 0.9; },
+  calledThem: (k, t) => { const [a, b] = either(['e4', 'c4'], ['d4', 'b3']); k.note('organ', a, t, 0.1, 0.16); k.note('organ', b, t + 0.13, 0.22, 0.16); return 0.45; },
+  tick: (k, t) => { k.noise(t, 0.03, 0.08, 1700 + Math.random() * 500, 'bandpass', { q: 2 }); k.slide(t, 120, 80, 0.22, 0.16); return 0.25; },
+  decided: (k, t) => { drumHit(k, t); return 1.1; },
+  cheer: (k, t) => { cheer(k, t); return 2.4; },
+  softGroan: (k, t) => { sigh(k, t); return 1.2; },
+  rollCheer: (k, t) => { drumHit(k, t); cheer(k, t + 0.68); return 3.1; },
+  rollGroan: (k, t) => { drumHit(k, t); sigh(k, t + 0.85); return 2.1; },
   achieve: (k, t) => { ['c5', 'e5', 'g5', 'c6'].forEach((n, i) => k.note('brass', n, t + i * 0.11, i === 3 ? 0.6 : 0.12, 0.3)); return 1.1; },
 };
