@@ -167,6 +167,7 @@ export function faqFor(year = YEARS[0]) {
   ['Does the game save?', 'Yes, automatically after every week, in your phone\'s browser. Open it again and tap "Continue saved campaign." Clearing Safari\'s website data erases the save.'],
   ['How do I put it on my home screen?', 'In Safari, tap Share, then Add to Home Screen.'],
   ['How do I know I have the newest version?', `The version number is at the bottom of the start screen and on the Team tab. Tap "Check for updates" on the start screen; if a newer version is out, tap "Update now" and the game reloads with the new version. This guide is for version ${VERSION}.`],
+  ['How do I turn the music or sounds off?', 'Use the Music and Sound effects buttons on the start screen or the Team tab. The game remembers your choice. If you hear nothing on an iPhone, check that the silent switch on the side is off and the volume is up. Sound starts after your first tap. The victory music is "America the Beautiful"; the rest was written for the game.'],
   ['Does it work without WiFi?', 'Yes, after you have opened it once while online. The game saves a copy of itself on your phone, so it opens and plays in airplane mode. Only "Check for updates" needs a connection, and the fonts fall back to your phone\'s own.'],
   ['Which years can I play?', `${YEARS.join(', ')}. The elections from 1900 to 1952 are being added one at a time.`],
 ];

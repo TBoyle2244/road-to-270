@@ -9,7 +9,7 @@ import { diff } from '../engine/difficulty.js';
 import { LIMITS } from '../engine/limits.js';
 import { finance, inGeneral } from '../engine/finance.js';
 import { VERSION } from '../version.js';
-import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink } from './common.js';
+import { esc, pin, colorOf, fmtDate, fmtShort, partyName, helpLink, soundButtons } from './common.js';
 import { board, waitingFor, viewState, indieRace, indieStateShares } from './board.js';
 import { isIndie, onBallot, ballotDeadline, indieVpDate, INDIE } from '../engine/independent.js';
 import { issueRanking } from '../engine/issues.js';
@@ -128,7 +128,7 @@ function statsPanel(app) {
 function teamTab(app, left) {
   const g = app.game;
   const me = g.candidates[g.playerId];
-  return `${campaignTab(app)}${teamCard(app, left)}<p class="muted pad">Difficulty: ${diff(g).label} ${helpLink('difficulty')} · Version ${VERSION}</p>${g.phase === 'general' || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
+  return `${campaignTab(app)}${teamCard(app, left)}<section class="card stack"><h3>Sound</h3>${soundButtons(app.sound)}</section><p class="muted pad">Difficulty: ${diff(g).label} ${helpLink('difficulty')} · Version ${VERSION}</p>${g.phase === 'general' || g.nominees[me.party] === me.id ? '' : '<div class="pad"><button data-act="withdraw-ask" style="width:100%;border-color:var(--line)">Drop out of the race</button></div>'}`;
 }
 
 function teamCard(app, left) {

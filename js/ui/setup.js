@@ -1,5 +1,5 @@
 import { getElection, YEARS } from '../data/index.js';
-import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink, pinFit } from './common.js';
+import { esc, partyName, lastName, D_COLORS, R_COLORS, helpLink, pinFit, soundButtons } from './common.js';
 import { DIFFICULTY } from '../engine/difficulty.js';
 import { getPrefs } from './prefs.js';
 import { loadRecords, loadProgress } from './records.js';
@@ -102,6 +102,7 @@ export function renderSetup(app, hasSave) {
     <div class="years diff">${[['before', 'Before I choose'], ['after', 'After I choose']].map(([k, l]) => `<button data-act="history-pref" data-mode="${k}" class="${getPrefs().history === k ? 'on' : ''}" aria-pressed="${getPrefs().history === k}">${l}</button>`).join('')}</div>
     <p>${getPrefs().history === 'after' ? 'You decide first, then see what the real candidate did. Better for a real test.' : 'Each event shows what the real candidate did before you pick. Better for learning the history.'}</p>
   </section>
+  <section class="card stack"><h2>Sound</h2>${soundButtons(app.sound)}</section>
   <div class="pad"><button class="primary" style="width:100%" data-act="start" ${canStart ? '' : 'disabled'}>${su.party ? `Start the ${partyName(su.party)} campaign` : 'Start the campaign'}</button></div>
   <footer class="version">
     <span>Version ${VERSION}</span>
