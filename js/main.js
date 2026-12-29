@@ -31,6 +31,48 @@ const modal = document.getElementById('modal');
 let nightTimer = null;
 
 import { VERSION } from './version.js';
+import { createSound } from './sound/kit.js';
+import { SONGS, FX } from './sound/sounds.js';
+
+const sound = createSound({ key: 'road-to-270', songs: SONGS, fx: FX });
+app.sound = sound.on;
+const theme = g => ((g?.year || app.setup.year) < 1960 ? 'swing' : 'trail');
+
+// Background music for the screen you are on
+function playMusic(g) {
+  if (app.screen === 'guide') return;
+  if (app.screen === 'night') sound.music(app.night >= nightLength(g) - 1 ? endMusic(g) : 'night');
+  else if (g?.phase === 'results') sound.music(endMusic(g));
+  else if (g && app.screen === 'game') sound.music(['office', theme(g)]);
+  else sound.music(theme(g));
+}
+const endMusic = g => [g.outcome?.type === 'won' ? 'win' : 'lose', 'office'];
+
+const ACTION_SOUND = { fundraise: 'money', campaignState: 'rally', runAds: 'ad', attackAds: 'ad', nationalAd: 'ad' };
+const OPENS = new Set(['tab', 'state', 'sheet', 'guide', 'guide-close', 'surr-pick', 'mapParty', 'results', 'summary-ok']);
+// The sound for what a tap just did: b = before, app = after
+function tapSound(act, b) {
+  const g = app.game;
+  if (app.queue.length > b.queued) return sound.sfx(ACTION_SOUND[app.queue.at(-1).action] || 'plan', 0.4);
+  if (act === 'unqueue' || (app.flash && !app.flash.ok)) return sound.sfx('undo');
+  if (act === 'start') return sound.sfx('rally', 0.7);
+  if (act === 'vp' || act === 'floor') return sound.sfx('gavel');
+  if (act === 'end-week' && g !== b.game) return weekSound(b.game, g);
+  if (act === 'summary-ok' && g?.pending.length) return sound.sfx('phone');
+  const debate = g?.liveDebate?.result;
+  if (debate && !b.debate) return sound.sfx(debate.winner === g.playerId ? 'rally' : 'applause', 0.6);
+  if (act === 'choose' || act === 'debate') return sound.sfx('plan');
+  sound.sfx(OPENS.has(act) ? 'open' : 'tap');
+}
+// The week ends; a moment later you hear how your primaries went
+function weekSound(prev, next) {
+  sound.sfx('week');
+  const e = getElection(next.year);
+  const mine = next.contestsDone.filter(i => !prev.contestsDone.includes(i) && e.calendar[i].party === next.playerParty && next.contestResults[i]);
+  if (!mine.length || next.phase === 'results') return;
+  const won = mine.filter(i => next.contestResults[i].winner === next.playerId).length;
+  setTimeout(() => sound.sfx(won ? 'rally' : 'groan', 0.4 + 0.6 * won / mine.length), 1100);
+}
 
 const newer = (a, b) => {
   const x = a.split('.').map(Number), y = b.split('.').map(Number);
@@ -95,6 +137,7 @@ function render() {
     root.insertAdjacentHTML('afterbegin', `<div class="flash ${f.ok ? 'ok' : ''}" role="status">${f.text.replace(/</g, '&lt;')}</div>`);
     app.flash = null;
   }
+  playMusic(g);
   modal.innerHTML = g ? eraText(sheet, g.year) : sheet;
   modal.hidden = !sheet;
   if (sheet) modal.querySelector('button')?.focus();
@@ -135,7 +178,8 @@ function startNight() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) { app.night = nightLength(app.game); return; }
   nightTimer = setInterval(() => {
-    app.night += 1;
+    const before = app.night; app.night += 1;
+    if (before < nightLength(app.game) - 1) sound.sfx('called');
     if (app.night >= nightLength(app.game) - 1) clearInterval(nightTimer);
     render();
   }, 1300);
@@ -237,6 +281,7 @@ const handlers = {
     if (getPrefs().history === 'after' && ev && !ev.game && ev.real?.length) app.reveal = { id: d.id, i: Number(d.i) };
   },
   'reveal-ok': () => { app.reveal = null; },
+  sound: d => { sound.toggle(d.which); if (d.which === 'fx') sound.sfx('plan'); },
   'history-mode': d => { setPref('history', d.mode); },
   debate: d => {
     const r = rng(app.game.seed, app.game.rngState);
@@ -272,7 +317,10 @@ document.addEventListener('click', ev => {
   if (el === modal) return;
   const h = handlers[el.dataset.act];
   if (!h) return;
-  if (!h(el.dataset)) render();
+  const before = { queued: app.queue.length, game: app.game, debate: app.game?.liveDebate?.result };
+  const handled = h(el.dataset);
+  if (el.dataset.act !== 'sound') tapSound(el.dataset.act, before);
+  if (!handled) render();
 });
 
 // Tap outside a sheet closes optional sheets (never events or the VP pick).

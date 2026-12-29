@@ -41,3 +41,7 @@ export const partyName = p => (p === 'D' ? 'Democratic' : p === 'I' ? 'Independe
 
 // Small ? that opens How to Play at one section.
 export const helpLink = section => `<button class="qmark" data-act="guide" data-section="${section}" aria-label="How this works">?</button>`;
+
+// Music and sound effects switches. on = { music, fx }
+export const soundButtons = (on = { music: true, fx: true }) => `<div class="years diff">${[['music', 'Music'], ['fx', 'Sound effects']]
+  .map(([k, l]) => `<button data-act="sound" data-which="${k}" class="${on[k] ? 'on' : ''}" aria-pressed="${on[k]}">${l} ${on[k] ? 'on' : 'off'}</button>`).join('')}</div>`;
