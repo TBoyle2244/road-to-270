@@ -192,7 +192,7 @@ const ROUND = [
   { act: 'action', action: 'nationalAd', label: 'National TV', sub: 'Whole country', cls: 'ring' },
 ];
 
-export function board(app, left) {
+export function board(app, left, planCard = '') {
   const g = app.game;
   const budget = budgetLeft(g, g.candidates[g.playerId], app.queue);
   const e = getElection(g.year);
@@ -231,6 +231,7 @@ export function board(app, left) {
     ${w ? `<p class="other-race">${partyName(w.party)} race: ${w.field.slice(0, 3).map(c => `${esc(c.name)} ${c.delegates}`).join(' · ')} <span class="muted">(${e.delegatesToWin[w.party]} to win). The map assumes ${esc(g.candidates[w.leader]?.name || '')} is your likely opponent.</span></p>` : ''}
     ${!general ? `<div class="party-toggle"><button data-act="mapParty" data-party="D" class="${party === 'D' ? 'on' : ''}">Democrats</button><button data-act="mapParty" data-party="R" class="${party === 'R' ? 'on' : ''}">Republicans</button></div>` : ''}
     ${usMap(g, party)}
+    ${planCard}
     ${debate ? `<p class="board-note">Next debate ${fmtShort(debate.date)}: ${esc(debate.title)} · your prep ${me.prep} of ${LIMITS.prep}</p>` : ''}
     <div class="rounds-head">Actions ${helpLink('actions')}</div>
     <div class="rounds">${roundBtns}</div>

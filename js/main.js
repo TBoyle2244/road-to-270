@@ -8,6 +8,7 @@ import { simulateDebate, startDebate, answerDebate } from './engine/debatePlay.j
 import { rng } from './engine/rng.js';
 import { updatePolls } from './engine/polls.js';
 import { NEEDS_TARGET, planSlots, projectedMoney } from './engine/actions.js';
+import { planWeek } from './engine/advisor.js';
 import { diff } from './engine/difficulty.js';
 import { simulateRest } from './engine/spectate.js';
 import { getEvent } from './engine/events.js';
@@ -254,6 +255,21 @@ function queueAction(action, target) {
 }
 
 const handlers = {
+  'plan-week': () => {
+    if (app.screen !== 'game' || app.game.phase === 'results') return;
+    const picks = planWeek(app.game, app.queue);
+    if (!picks.length) { app.flash = 'Your campaign manager has nothing sensible to add this week.'; return; }
+    app.queue = [...app.queue, ...picks];
+    app.tab = 'campaign'; // the reasons are under the map
+    scrollTo(0, 0);
+    render();
+    // On a short screen or with long reasons, scroll just enough to clear the tray, keeping the map.
+    const card = root.querySelector('.plan-card')?.getBoundingClientRect();
+    const tray = root.querySelector('.tray')?.getBoundingClientRect();
+    const head = root.querySelector('.masthead')?.getBoundingClientRect();
+    if (card && tray && card.bottom > tray.top) scrollBy(0, Math.min(card.bottom - tray.top + 6, card.top - (head?.bottom || 0)));
+    return true;
+  },
   year: d => { app.setup.year = Number(d.year); app.setup.pick = null; },
   party: d => { app.setup.party = d.party; app.setup.pick = null; },
   pick: d => { app.setup.pick = d.id; },
@@ -316,7 +332,7 @@ const handlers = {
   unqueue: d => { app.queue.splice(Number(d.i), 1); },
   close: () => { app.sheet = null; },
   'withdraw-ask': () => { app.sheet = { kind: 'withdraw' }; },
-  withdraw: () => { app.sheet = null; app.game = advanceWeek(app.game, [{ action: 'withdraw' }]); afterTurn(); return true; },
+  withdraw: () => { app.sheet = null; app.queue = []; app.game = advanceWeek(app.game, [{ action: 'withdraw' }]); afterTurn(); return true; },
   'end-week': d => {
     if (app.game.pending.length || app.game.awaitingVp || app.game.floor || app.game.pendingDebate != null || app.game.liveDebate) return;
     const me = app.game.candidates[app.game.playerId];

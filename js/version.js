@@ -1,7 +1,8 @@
 // Game version. Bump it (and version.json, and add a CHANGELOG entry) with every release.
-export const VERSION = '1.46.1';
+export const VERSION = '1.46.2';
 
 export const CHANGELOG = [
+  { version: '1.46.2', date: '2026-12-30', notes: 'New "Plan my week" button: your campaign manager fills your empty action slots and gives a plain reason for each pick, right under the map. It\'s optional, and you can drop any pick you don\'t like.' },
   { version: '1.46.1', date: '2026-12-29', notes: 'Election night now sounds different when you win states, lose them or someone reaches the winning number. Conventions, news and achievements have new sounds too, and you can turn music or sound effects off from any screen.' },
   { version: '1.46.0', date: '2026-12-29', notes: 'Music and sound effects. A parade band on the trail (a dance band before 1960), quiet piano while you plan, a ticking election night, and "America the Beautiful" if you win. Crowds cheer your rallies and primary wins, phones ring when news breaks, and gavels bang at the convention. Turn music or sounds off on the start screen or the Team tab.' },
   { version: '1.45.0', date: '2026-12-24', notes: 'New election: 1940. Franklin Roosevelt seeks a third term, which no president had ever won, against Wendell Willkie, a businessman who skipped every primary and won the Republican nomination on the sixth ballot. Also running: Thomas Dewey, Robert Taft, Arthur Vandenberg, John Nance Garner and James Farley. Real moments include the fall of France, the draft-Roosevelt convention, the fight over Henry Wallace, Willkie\'s speech in Elwood, the destroyers deal and Roosevelt\'s promise in Boston. Run as Gracie Allen, the radio comedian who really ran for the Surprise Party.' },

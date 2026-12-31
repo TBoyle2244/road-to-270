@@ -25,7 +25,7 @@ const HELP = {
   debatePrep: 'Get ready for the next debate',
 };
 
-const SHORT = { nationalAd: 'Nat. TV', recruit: 'Hire', fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', attackAds: 'Attack', debatePrep: 'Prep', giveSpeech: 'Speech', changeStance: 'Switch' };
+const SHORT = { petition: 'Petition', nationalAd: 'Nat. TV', recruit: 'Hire', fundraise: 'Raise $', hireStaff: 'Staff', campaignState: 'Rally', seekEndorsement: 'Endorse', runAds: 'Ads', attackAds: 'Attack', debatePrep: 'Prep', giveSpeech: 'Speech', changeStance: 'Switch' };
 const ISSUE_ACTIONS = new Set(['giveSpeech', 'changeStance', 'recruit', 'seekEndorsement']);
 
 const PHASE = { invisible: 'Before the primaries', primaries: 'Primary season', convention: 'Conventions', general: 'General election', results: 'Results' };
@@ -35,7 +35,7 @@ export function renderGame(app) {
   const me = g.candidates[g.playerId];
   const tab = app.tab;
   const left = ACTIONS_PER_WEEK - planSlots(g, me, app.queue);
-  const body = tab === 'team' ? teamTab(app, left) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : board(app, left);
+  const body = tab === 'team' ? teamTab(app, left) : tab === 'polls' ? pollsTab(g) : tab === 'news' ? newsTab(g) : tab === 'issues' ? issuesTab(app) : board(app, left, planCard(app));
   return `<div class="masthead"><header class="top">
       ${pin(g, g.playerId, 'sm')}
       <div class="when"><b>${fmtDate(g.date)}</b><span>${waitingFor(g) ? `Nominee · ${partyName(waitingFor(g).party)} convention ${fmtShort(waitingFor(g).date)}` : PHASE[g.phase]} · in ${esc(placeInfo(g.year, me.location).name)}</span></div>
@@ -293,6 +293,13 @@ function newsTab(g) {
     `<li><time>${fmtShort(l.date)}</time>${esc(l.text)}</li>`).join('')}</ul></section>`;
 }
 
+// The campaign manager's reasons, one per pick. They live on the queued picks, so removing a pick
+// (or ending the week) removes its reason too.
+function planCard(app) {
+  const rows = app.queue.map((a, i) => (a.why ? `<li><span>${esc(a.why)}</span><button data-act="unqueue" data-i="${i}" aria-label="Remove this pick">✕</button></li>` : '')).join('');
+  return rows ? `<section class="plan-card"><h3>Your manager's plan ${helpLink('week')}</h3><ul>${rows}</ul></section>` : '';
+}
+
 function tray(app) {
   const g = app.game;
   const me = g.candidates[g.playerId];
@@ -308,7 +315,8 @@ function tray(app) {
   const limit = diff(g).debtLimit;
   const warn = after < limit ? 'danger' : after < 0 ? 'debt' : '';
   const proj = `<div class="proj ${warn}">After this week: about ${after < 0 ? '-' : ''}${money(Math.abs(after))}${after < limit ? ` (below -${money(-limit)}: your campaign would fold)` : after < 0 ? ' (in debt)' : ''}</div>`;
-  return `<div class="tray">${proj}<div class="tray-inner"><div class="slots">${slots.join('')}</div>
+  const plan = planSlots(g, me, app.queue) < ACTIONS_PER_WEEK ? '<button class="plan-btn" data-act="plan-week">Plan my week</button>' : '';
+  return `<div class="tray"><div class="proj-row">${proj}${plan}</div><div class="tray-inner"><div class="slots">${slots.join('')}</div>
     <button class="endturn" data-act="end-week">End<br>week</button></div></div>`;
 }
 
